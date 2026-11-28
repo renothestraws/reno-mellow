@@ -1,8 +1,8 @@
 desc:RMampsim - ReNo Mellow NAM amp player (A2 models, cab IR loader, zero latency)
 //tags: amp simulator guitar bass neural amp modeler nam a2 capture cabinet impulse response ir zero latency
 //@author ReNo Mellow
-//@version 1.0
-//@changelog First release: NAM A2 player (Lite / Full), cab IR loader with MIC, IN CAL, post EQ, full rig detection (CAB off). Factory set: 17 NAM A2 models (default Hot Plexi Head) and 10 cab IRs (default British Vintage 4x12). Needs the IR Buddy package (Rescan, Capture for NAM).
+//@version 1.1
+//@changelog New ANTI HISS knob: 24 dB/oct low-pass (Butterworth, no resonance), OFF then 20 kHz down to 4 kHz, finest between 10 and 4 kHz.
 //@about
 //  # RMampsim
 //  Neural Amp Modeler (NAM) A2 player + cabinet impulse response, zero latency.
@@ -19,6 +19,8 @@ desc:RMampsim - ReNo Mellow NAM amp player (A2 models, cab IR loader, zero laten
 //    captured with a known input level (OFF = no calibration).
 //  - BASS / MID / TREBLE / PRESENCE: EQ after the amp. LEVEL: output. The model output is normalised from its loudness.
 //  - CABINET: the IRs of REAPER/Data/RM IR/Cab (click the cab name, or drop a .wav). Default: British Vintage 4x12.
+//  - ANTI HISS: 24 dB/oct low-pass after the cabinet (Butterworth, no resonance). OFF, then 20 kHz down to 4 kHz
+//    (3/4 of the travel between 10 and 4 kHz). Click the value to type a frequency (6000, 6k or 6).
 //    MIC moves the microphone from the center (bright) to the edge (dark). AMP off = cab IR loader only.
 //    Full rig / amp + cab captures already hold a cabinet: picking one switches the CAB off (back on with an amp-only model).
 //  - NAM models are made for 48 kHz: run the project at 48 kHz for the exact tone.
@@ -50,6 +52,7 @@ slider14:/RM IR/Cab:British Vintage 4x12.wav:Cab IR file (REAPER/Data/RM IR/Cab)
 slider15:1<0,1,1{Orange,Green}>-Theme (double-click the plug-in name)
 slider16:/RMIRIndex:amps.txt:-IR Buddy NAM index (REAPER/Data/RMIRIndex)
 slider17:/RMIRIndex:index.txt:-IR Buddy IR index (REAPER/Data/RMIRIndex)
+slider18:0<0,100,0.1>-Anti hiss (0 = off, then 20 kHz to 4 kHz)
 
 options:maxmem=16777216
 
@@ -73,6 +76,7 @@ FHB = 1581056; FIRC0 = 1581312; FIRC1 = 1581376;
 RESP = 1581568; NRESP = 88;
 FS = 1582700;                       // états des filtres (2 par biquad)
 C_MIC = 1582830; C_TMP = 1582870;
+C_AH = 1582950;                     // ANTI HISS : 2 x 5 coefficients
 C_EQ = 1582900;                     // 4 x 5 coefficients (graves, médiums, aigus, présence)
 NS_C = 1582960; NS_N = 1582970; NS_LD = 1582980; NS_IN = 1582990; NS_OFF = 1583000; NS_SR = 1583010;
 // moteur NAM : tables 1600000.., poids 1600256.., anneaux 1613000..1700000
@@ -4068,6 +4072,10 @@ function load_step() local(n, k, k1, t, acc, u, ui, c, nn, bud, y, e, pk, i, las
 );
 
 
+// ---- ANTI HISS : position du potard (0-100) <-> fréquence de coupure
+// 0 = OFF ; 0-25 : 20 kHz -> 10 kHz ; 25-100 : 10 kHz -> 4 kHz (les 3/4 de la course entre 10 et 4 kHz)
+function ah_freq(v) ( v < 0.05 ? 0 : v <= 25 ? 20000*pow(0.5, v/25) : 10000*pow(0.4, (min(v, 100) - 25)/75); );
+function ah_val(f) ( f = min(max(f, 4000), 20000); f >= 10000 ? 25*log(20000/f)/log(2) : 25 + 75*log(10000/f)/log(2.5); );
 // ---- paramètres -----------------------------------------------------------------------
 function update_params() local(g)
 (
@@ -4085,6 +4093,7 @@ function update_params() local(g)
   cab_on = slider10 >= 0.5;
   rbj_set(C_MIC, 4, 2000, 0.7, 3 - 12*slider12/100, srate);
   out_t = db2lin(slider7);
+  ah_t = ah_freq(slider18);
 );
 
 sm_a = 1 - exp(-1/(0.02*srate));
@@ -4112,6 +4121,15 @@ file_avail(0) >= 0 ? (
 update_params();
 
 @block
+// ANTI HISS : fréquence lissée (en log) puis coefficients Butterworth d'ordre 4 recalculés à chaque bloc
+ah_t2 = ah_freq(slider18);
+ah_t2 > 0 ? (
+  ah_f = ah_f > 0 ? ah_f*pow(ah_t2/ah_f, 0.35) : ah_t2;
+  rbj_set(C_AH, 0, ah_f, 0.5411961, 0, srate); rbj_set(C_AH + 5, 0, ah_f, 1.3065630, 0, srate);
+  ah_on = 1;
+) : (
+  ah_on ? ( ah_on = 0; ah_f = 0; memset(FS + 50, 0, 8); );
+);
 // modèle NAM : chargement (navigateur / projet) ou changement de taille Lite / Full
 // nouvelle instance (rien de sauvegardé) : modèle par défaut « Hot Plexi Head » s'il est indexé
 !def_done ? (
@@ -4204,6 +4222,11 @@ in_s += (in_t - in_s)*sm_a; norm_s += (norm_t - norm_s)*sm_a; out_s += (out_t - 
   w0 = bq1(w0, C_MIC, FS + 30); w1 = bq1(w1, C_MIC, FS + 32);
 ) : ( w0 = ya_; w1 = ya_; );
 
+// ANTI HISS (passe-bas 24 dB/oct)
+ah_on ? (
+  w0 = bq1(bq1(w0, C_AH, FS + 50), C_AH + 5, FS + 52);
+  w1 = bq1(bq1(w1, C_AH, FS + 54), C_AH + 5, FS + 56);
+);
 // sortie + écrêteur caché à 0 dBFS
 spl0 = min(max(w0*out_s, -1), 1);
 spl1 = min(max(w1*out_s, -1), 1);
@@ -4276,12 +4299,12 @@ function in_circ(cx,cy,r) ( sqr(mx - cx) + sqr(my - cy) <= r*r; );
 function set_sl(idx, v) ( v != slider(idx) ? ( slider(idx) = v; slider_automate(2^(idx-1)); ); );
 
 // ---- Table des potards : 1 INPUT, 2 BASS, 3 MID, 4 TREBLE, 5 PRESENCE, 6 LEVEL, 7 MIC, 8 IN CAL
-function k_sl(i) ( i == 1 ? 2 : i == 2 ? 3 : i == 3 ? 4 : i == 4 ? 5 : i == 5 ? 6 : i == 6 ? 7 : i == 7 ? 12 : 8; );
+function k_sl(i) ( i == 1 ? 2 : i == 2 ? 3 : i == 3 ? 4 : i == 4 ? 5 : i == 5 ? 6 : i == 6 ? 7 : i == 7 ? 12 : i == 9 ? 18 : 8; );
 function k_lo(i) ( i == 1 ? -24 : i <= 5 ? -12 : i == 6 ? -24 : 0; );
-function k_hi(i) ( i == 1 ? 24 : i <= 5 ? 12 : i == 6 ? 12 : i == 7 ? 100 : 30; );
+function k_hi(i) ( i == 1 ? 24 : i <= 5 ? 12 : i == 6 ? 12 : (i == 7 || i == 9) ? 100 : 30; );
 function k_df(i) ( i == 7 ? 25 : 0; );
 function k_st(i) ( i == 7 ? 1 : i == 8 ? 0.5 : 0.1; );
-function k_cx(i) ( i == 1 ? 110 : i == 2 ? 262 : i == 3 ? 374 : i == 4 ? 486 : i == 5 ? 598 : i == 6 ? 860 : i == 7 ? 566 : 872; );
+function k_cx(i) ( i == 1 ? 110 : i == 2 ? 262 : i == 3 ? 374 : i == 4 ? 486 : i == 5 ? 598 : i == 6 ? 860 : i == 7 ? 566 : i == 9 ? 730 : 872; );
 function k_cy(i) ( (i == 7 || i == 8) ? 362 : 200; );
 function k_r(i) ( i == 8 ? 24 : (i == 1 || i == 6) ? 30 : 26; );
 function k_vy(i) ( (i == 7 || i == 8) ? 408 : 252; );
@@ -4306,13 +4329,13 @@ function k_set_frac(i, f) local(lo, hi)
 function k_hit() local(i, r)
 (
   r = 0; i = 1;
-  loop(8, (r == 0 && in_circ(k_cx(i), k_cy(i), k_r(i) + 8)) ? r = i; i += 1;);
+  loop(9, (r == 0 && in_circ(k_cx(i), k_cy(i), k_r(i) + 8)) ? r = i; i += 1;);
   r;
 );
 function v_hit() local(i, r)
 (
   r = 0; i = 1;
-  loop(8, (r == 0 && in_rect(k_cx(i) - k_vw(i)/2, k_vy(i) - 10, k_vw(i), 20)) ? r = i; i += 1;);
+  loop(9, (r == 0 && in_rect(k_cx(i) - k_vw(i)/2, k_vy(i) - 10, k_vw(i), 20)) ? r = i; i += 1;);
   r;
 );
 function k_str(i) local(v)
@@ -4320,6 +4343,7 @@ function k_str(i) local(v)
   v = slider(k_sl(i));
   i == 7 ? ( v < 0.5 ? strcpy(#ks, "CENTER") : v > 99.5 ? strcpy(#ks, "EDGE") : sprintf(#ks, "%d %%", v); ) :
   i == 8 ? ( v < 0.25 ? strcpy(#ks, "OFF") : sprintf(#ks, "%+.1f dBu", v); ) :
+  i == 9 ? ( v < 0.05 ? strcpy(#ks, "OFF") : sprintf(#ks, "%.2f kHz", ah_freq(v)/1000); ) :
   sprintf(#ks, "%+.1f dB", v);
 );
 function pk_y(d, y, h) ( y + h*(1 - (min(max(d, -60), 3) + 60)/63); );
@@ -4404,8 +4428,9 @@ function kbx_pnum() local(i, n, c, v, frac, dv)
 function kbx_apply(i) local(v)
 (
   v = kbx_pnum();
-  (kbx_off && !kbx_ok && i == 8) ? k_put(8, 0);
-  kbx_ok ? k_put(i, v);
+  (kbx_off && !kbx_ok && (i == 8 || i == 9)) ? k_put(i, 0);
+  // ANTI HISS : saisie d'une fréquence (Hz, « 6k », ou kHz si < 100)
+  i == 9 ? ( kbx_ok ? ( v < 100 ? ( v *= 1000; ); k_put(9, ah_val(v)); ); ) : ( kbx_ok ? k_put(i, v); );
 );
 
 S  = floor(slider13 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider13 + 0.5);
@@ -4488,7 +4513,7 @@ text_l(616, 100, #s);
 
 gfx_setfont(4); col(0.92,0.93,0.95);
 text_c(110, 152, "INPUT"); text_c(262, 152, "BASS"); text_c(374, 152, "MID");
-text_c(486, 152, "TREBLE"); text_c(598, 152, "PRESENCE");
+text_c(486, 152, "TREBLE"); text_c(598, 152, "PRESENCE"); text_c(730, 152, "ANTI HISS");
 gfx_setfont(3); col(0.62,0.63,0.66); text_l(206, 128, "POST EQ"); col(0.25,0.26,0.29); rct(260, 128, 390, 1, 1);
 
 // ---- SORTIE ----------------------------------------------------------------------------
@@ -4572,7 +4597,7 @@ cal_use ? text_c(872, 322, "interface 0 dBFS =") : text_c(872, 322, "not used by
 
 // ---- Potards (dessin + valeurs) ------------------------------------------------------------
 ki = 1;
-loop(8,
+loop(9,
   fz = (ki <= 5) ? 0.5 : ki == 6 ? 24/36 : ki == 7 ? 0.25 : 0;
   draw_knob(k_cx(ki), k_cy(ki), k_r(ki), k_frac(ki), fz);
   (ki == 8 && !cal_use) ? ( col(0.115,0.12,0.13); gfx_a = 0.72; gfx_circle(PX(k_cx(ki)), PY(k_cy(ki)), (k_r(ki) + 14)*S, 1, 1); );
