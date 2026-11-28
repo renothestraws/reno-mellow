@@ -42,6 +42,7 @@ Glisser le fichier dans la fenêtre de REAPER pour l'installer.
 | Color | RM1982Sum | 1.4 | [RM1982Sum.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982Sum.ReaperPkg) |
 | Color | RM1982maximizer | 1.3 | [RM1982maximizer.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982maximizer.ReaperPkg) |
 | Color | RM808screamer | 1.0 | [RM808screamer.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM808screamer.ReaperPkg) |
+| Color | RMdeathzone | 1.0 | [RMdeathzone.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMdeathzone.ReaperPkg) |
 | Color | RMdrumsat | 1.1 | [RMdrumsat.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMdrumsat.ReaperPkg) |
 | Color | RMrodent | 1.0 | [RMrodent.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMrodent.ReaperPkg) |
 | Utility | RM1982Gain | 1.8 | [RM1982Gain.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982Gain.ReaperPkg) |

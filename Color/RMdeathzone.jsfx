@@ -1,0 +1,631 @@
+desc:RMdeathzone - ReNo Mellow High-Gain Distortion (circuit model)
+//tags: distortion high gain metal guitar pedal parametric eq
+//@author ReNo Mellow
+//@version 1.0
+//@changelog First release: high-gain distortion circuit model after the MT-2 schematic: two clipping stages (soft in the first stage, hard to ground with bias shift), DIST on both stages, V-shaped voicing (500 Hz scoop), LOW (proportional Q) / MIDDLE (inverse-proportional Q) / MID FREQ / HIGH, ANTI HISS low-pass 6..16 kHz, x4 oversampling (HQ x8) with no added latency, IN CAL -12..+24 dBu (default -4), true bypass footswitch.
+//@about Distorsion à très haut gain inspirée de la Boss MT-2 Metal Zone (marque citée uniquement comme référence). Modèle d'après le schéma : étage d'entrée à gyrateur (bosse vers 1 kHz), étage de gain DIST (x2 à x252), écrêtage dur par diodes, filtres post-distorsion (deux gyrateurs), égaliseur LOW / HIGH et MIDDLE semi-paramétrique (MID FREQ 200 Hz - 5 kHz), LEVEL. Latence nulle (HQ optionnel).
+//
+// ---------------------------------------------------------------------------
+// RMdeathzone - distorsion à très haut gain, modèle d'après le schéma (sans capture de référence : valeurs publiées + valeurs supposées signalées).
+//
+// Chaîne (en volts, d'après IN CAL) :
+//   passe-haut 106 Hz (15 nF / 100 k) -> étage 1 non inverseur : 220 k // 100 pF
+//   + 2 diodes (écrêtage doux) en contre-réaction, gyrateur vers la masse (passe-bande
+//   1 kHz, jusqu'à +36 dB au sommet, réglé aussi par DIST : 2e piste du potard)
+//   -> rails -> diviseur 10 k / 10 k + passe-bas 340 Hz -> passe-haut 48 Hz (33 nF / 100 k)
+//   -> étage 2 : gain 1 + (DIST + 1 k)/1 k (x2..x252), 47 pF -> rails
+//   -> 2,2 k + 2 diodes à la masse (écrêtage dur, résolu par Newton)
+//   -> plateau passe-bas -10 dB (supposé : 700 Hz / 2,2 kHz)
+//   -> gyrateurs post-distorsion 105 Hz (Q 1,2, effacé par LOW en atténuation) et 4,9 kHz (+6 dB supposés)
+//   -> LOW (105 Hz) / MIDDLE (MID FREQ) / HIGH (plateau) +-15 dB -> ANTI HISS (passe-bas 6..16 kHz, 24 dB/oct) -> LEVEL
+//   -> clipper caché 0 dBFS.
+// Suréchantillonnage IIR x4 (HQ : x8) des étages de gain et de l'écrêtage, sans latence ajoutée.
+// ---------------------------------------------------------------------------
+
+slider1:5<0,10,0.1>-Distortion
+slider2:5<0,10,0.1>-Level
+slider3:0<-15,15,0.1>-Low (dB)
+slider4:0<-15,15,0.1>-High (dB)
+slider5:0<-15,15,0.1>-Middle (dB)
+slider6:1000<200,5000,1>-Mid freq (Hz)
+slider7:-4<-12,24,0.1>-In cal (interface dBu at 0 dBFS)
+slider8:1<0,1,1{Off,On}>-On
+slider9:0<0,1,1{Off,On}>-HQ (oversampling x8 instead of x4, no latency)
+slider10:1<0,4,1{75%,100%,125%,150%,200%}>-Size
+slider11:16000<6000,16000,100>-Anti hiss (low-pass, Hz)
+slider12:1<0,1,1{Orange,Green}>-Theme (double-click the plug-in name)
+
+in_pin:Left In
+in_pin:Right In
+out_pin:Left Out
+out_pin:Right Out
+
+@init
+EPS = 0.000000000001;
+CBP = 100; CL1 = 170; CL2 = 180; CVP = 186; CVS = 192; CPS = 110; CG1 = 120; CG2 = 130; CLO = 140; CMI = 150; CHI = 160;
+STL = 200; STR = 260; PSL = 320; PSR = 380;
+DLL = 500; DLR = 600; DLN = 64;
+OUL = 1400; OUR = 1440; ODL = 1480; ODR = 1520; COS = 1600;   // suréchantillonnage IIR
+KT = 3000; RSP = 3200;
+// composants (schéma) et valeurs supposées
+IS2 = 0.00000000504; DA = 0.0452882;      // 2 x 1N4148
+IS_P = 0.00000000252; IS_N = 0.000000009;   // diodes d'écrêtage dépareillées
+V_RAIL = 4.0;
+G_GYR = 62.9;                              // +36 dB au sommet du gyrateur d'entrée
+P_OUT = 1.27;                              // niveau de sortie : LEVEL 12 h ~ niveau d'entrée (DIST 12 h)
+function db2lin(d) ( exp(d*0.11512925464970228); );
+function lin2db(x) ( 8.685889638065035*log(max(x, EPS)); );
+function tcoef(ms) ( 1 - exp(-1/(0.001*ms*srate)); );
+function etaper(u, b) ( (exp(b*u) - 1)/(exp(b) - 1); );
+k_g = tcoef(10);
+pk_dec = exp(-(20/1.7)/srate*0.11512925464970228);
+pk_holdn = floor(1.5*srate);
+function bq1(x, c, st) local(y)
+(
+  y = c[0]*x + st[0];
+  st[0] = c[1]*x - c[3]*y + st[1];
+  st[1] = c[2]*x - c[4]*y;
+  y;
+);
+// filtres RBJ (c[0..4] = b0 b1 b2 a1 a2)
+function rbj_norm(c, a0) ( c[0] /= a0; c[1] /= a0; c[2] /= a0; c[3] /= a0; c[4] /= a0; );
+function rbj_bp(c, f, q, fs) local(w, al, cw)
+(
+  w = 2*$pi*min(f, 0.45*fs)/fs; al = sin(w)/(2*q); cw = cos(w);
+  c[0] = al; c[1] = 0; c[2] = -al; c[3] = -2*cw; c[4] = 1 - al;
+  rbj_norm(c, 1 + al);
+);
+function rbj_lp(c, f, q, fs) local(w, al, cw)
+(
+  w = 2*$pi*min(f, 0.45*fs)/fs; al = sin(w)/(2*q); cw = cos(w);
+  c[0] = (1 - cw)/2; c[1] = 1 - cw; c[2] = (1 - cw)/2; c[3] = -2*cw; c[4] = 1 - al;
+  rbj_norm(c, 1 + al);
+);
+function rbj_peak(c, f, q, gdb, fs) local(w, al, cw, A)
+(
+  A = pow(10, gdb/40); w = 2*$pi*min(f, 0.45*fs)/fs; al = sin(w)/(2*q); cw = cos(w);
+  c[0] = 1 + al*A; c[1] = -2*cw; c[2] = 1 - al*A; c[3] = -2*cw; c[4] = 1 - al/A;
+  rbj_norm(c, 1 + al/A);
+);
+function rbj_hshelf(c, f, gdb, fs) local(w, al, cw, A, sa)
+(
+  A = pow(10, gdb/40); w = 2*$pi*min(f, 0.45*fs)/fs; cw = cos(w);
+  al = sin(w)/2*sqrt((A + 1/A)*(1/0.6 - 1) + 2); sa = 2*sqrt(A)*al;   // pente S = 0,6 (sans surtension)
+  c[0] = A*((A + 1) + (A - 1)*cw + sa); c[1] = -2*A*((A - 1) + (A + 1)*cw); c[2] = A*((A + 1) + (A - 1)*cw - sa);
+  c[3] = 2*((A - 1) - (A + 1)*cw); c[4] = (A + 1) - (A - 1)*cw - sa;
+  rbj_norm(c, (A + 1) - (A - 1)*cw + sa);
+);
+// plateau du 1er ordre (1 + s/wz)/(1 + s/wp), transformée bilinéaire
+function shelf1(c, fz, fp, fs) local(K, wz, wp, d)
+(
+  K = 2*fs; wz = 2*$pi*fz; wp = 2*$pi*fp; d = 1 + K/wp;
+  c[0] = (1 + K/wz)/d; c[1] = (1 - K/wz)/d; c[2] = 0; c[3] = (1 - K/wp)/d; c[4] = 0;
+);
+// filtres du 1er ordre sur mémoire (st[0] = x-1, st[1] = y-1)
+function hp1m(x, b0, a1, st) local(y) ( y = b0*(x - st[0]) - a1*st[1]; st[0] = x; st[1] = y; y; );
+function lp1m(x, b0, a1, st) local(y) ( y = b0*(x + st[0]) - a1*st[1]; st[0] = x; st[1] = y; y; );
+function rail(u) ( u/pow(1 + pow(abs(u)/V_RAIL, 6), 1/6); );
+// coefficients du 1er ordre : hp_b/hp_a et lp_b/lp_a (résultat dans c1b, c1a)
+function k_hp(f, fs) local(w) ( w = tan($pi*min(f, 0.45*fs)/fs); c1b = 1/(1 + w); c1a = (w - 1)/(w + 1); );
+function k_lp(f, fs) local(w) ( w = tan($pi*min(f, 0.45*fs)/fs); c1b = w/(1 + w); c1a = (w - 1)/(w + 1); );
+
+// partie non linéaire (à fs x os) : étage 1, étage 2, écrêtage
+// rails de l'ampli op, légèrement asymétriques (polarisation réelle à 4,5 V d'une pile de 9 V)
+function rail2(u) ( u >= 0 ? u/pow(1 + pow(u/3.5, 6), 1/6) : u/pow(1 + pow(-u/4.5, 6), 1/6); );
+// partie non linéaire (à fs x os) : étage 1 (diodes dans la contre-réaction), étage 2, écrêtage dur
+function core(x, st) local(u, bp, v1, s1, v, g2, c, va, vc, e, ex, sh, ch, f, fp, d)
+(
+  u = hp1m(x, h1_b, h1_a, st);                    // 15 nF / 100 k : 106 Hz
+  bp = g1_gain*bq1(u, CBP, st + 2);                // gyrateur (Zf/Zg) ; 2e piste de DIST
+  // diodes dans la contre-réaction de l'étage 1 : v + 220k*2Is*sinh(v/nVt) = bp (écrêtage doux)
+  v1 = st[17];
+  loop(6,
+    e = min(max(v1/DA, -60), 60); ex = exp(e); sh = 0.5*(ex - 1/ex); ch = 0.5*(ex + 1/ex);
+    f = v1 + 220000*IS2*sh - bp; fp = 1 + 220000*IS2/DA*ch;
+    d = min(max(f/fp, -0.3), 0.3); v1 -= d;
+  );
+  st[17] = v1;
+  v1 = lp1m(v1, l1_b, l1_a, st + 4);               // 100 pF // 220 k
+  s1 = rail2(u + v1);
+  s1 = 0.5*lp1m(s1, l2_b, l2_a, st + 6);           // diviseur 10 k / 10 k + 340 Hz
+  s1 = bq1(s1, CVP, st + 20);                      // voicing en V : creux à 500 Hz avant l'écrêtage
+  v = hp1m(s1, h2_b, h2_a, st + 8);                // 33 nF / 100 k : 48 Hz
+  g2 = (g2_gain - 1)*hp1m(v, h3_b, h3_a, st + 10); // branche de masse 1 k + 4,7 uF (supposé)
+  g2 = lp1m(g2, l3_b, l3_a, st + 12);              // 47 pF // (DIST + 1 k)
+  c = rail2(v + g2);
+  // vitesse de balayage limitée de l'ampli op (grain dans les aigus à fort niveau)
+  c = st[18] + min(max(c - st[18], -sr_step), sr_step); st[18] = c;
+  // 1 uF + 2,2 k + 2 diodes à la masse, dépareillées : le condensateur se charge
+  // quand l'écrêtage est asymétrique (décalage de polarisation = compression « vivante »)
+  va = st[16]; vc = st[19];
+  loop(8,
+    e = min(max(va/DA, -60), 60); ex = exp(e);
+    f = (c - vc - va)*g_ser - (IS_P*(ex - 1) - IS_N*(1/ex - 1)); fp = -g_ser - (IS_P*ex + IS_N/ex)/DA;
+    d = min(max(f/fp, -0.2), 0.2); va -= d;
+  );
+  st[16] = va;
+  st[19] = vc + (c - vc - va)*g_ser*t_c;           // charge du condensateur (Euler implicite)
+  abs(va) > 0.35 ? (sat_hit = 1);
+  va;
+);
+// suréchantillonnage IIR : os sous-échantillons par échantillon, 4 biquads à l'entrée et à la sortie
+function lp8(x, st) ( bq1(bq1(bq1(bq1(x, COS, st), COS + 5, st + 2), COS + 10, st + 4), COS + 15, st + 6); );
+function oversampled(x, cst, ust, dst) local(k, y)
+(
+  k = 0;
+  loop(os,
+    y = lp8(core(lp8(k == 0 ? x*os : 0, ust), cst), dst);
+    k += 1;
+  );
+  y;
+);
+// filtres post-distorsion et égaliseur (à srate)
+function post(x, st) local(y)
+(
+  y = bq1(x, CPS, st);
+  y = bq1(y, CG1, st + 2);
+  y = bq1(y, CG2, st + 4);
+  y = bq1(y, CVS, st + 18);                        // voicing en V : creux à 500 Hz après l'écrêtage
+  y = bq1(y, CLO, st + 6);
+  y = bq1(y, CMI, st + 8);
+  y = bq1(y, CHI, st + 10);
+  y = bq1(y, CL1, st + 14);                        // ANTI HISS : passe-bas réglable 6..16 kHz, 24 dB/oct
+  y = bq1(y, CL2, st + 16);
+  y = hp1m(y, ho_b, ho_a, st + 12);
+  y;
+);
+
+function update_params() local(fs, rv)
+(
+  vfs = 1.0954451*db2lin(min(max(slider7, -12), 24));
+  rv = 250000*etaper(min(max(slider1, 0), 10)/10, 4.6);       // DIST 250 k (courbe A)
+  g2_gain = 1 + (rv + 1000)/1000;
+  g1_gain = G_GYR*(0.3 + 0.7*etaper(min(max(slider1, 0), 10)/10, 2));   // 2e piste de DIST sur l'étage 1
+  lvl_t = P_OUT*etaper(min(max(slider2, 0), 10)/10, 4.6);     // LEVEL (courbe A)
+  on_t = slider8 >= 0.5;
+  os = srate > 100000 ? (slider9 >= 0.5 ? 4 : 2) : (slider9 >= 0.5 ? 8 : 4);
+  pdc_delay = 0;
+  fs = srate*os;
+  // filtres de suréchantillonnage : Butterworth 8e ordre (4 biquads), sans latence ajoutée
+  os != os_last ? (
+    oc = min(20000, 0.42*srate);
+    rbj_lp(COS, oc, 0.5098, fs); rbj_lp(COS + 5, oc, 0.6013, fs); rbj_lp(COS + 10, oc, 0.9000, fs); rbj_lp(COS + 15, oc, 2.5629, fs);
+    os_last = os;
+  );
+  sr_step = 1500000/fs;                           // 1,5 V/us
+  t_c = 1/(fs*0.000001); g_ser = 1/(2200 + 1/(fs*0.000001));   // 1 uF + 2,2 k
+  k_hp(106, fs); h1_b = c1b; h1_a = c1a;
+  k_lp(7200, fs); l1_b = c1b; l1_a = c1a;
+  k_lp(340, fs); l2_b = c1b; l2_a = c1a;
+  k_hp(48, fs); h2_b = c1b; h2_a = c1a;
+  k_hp(34, fs); h3_b = c1b; h3_a = c1a;
+  k_lp(1/(2*$pi*(rv + 1000)*0.000000000047), fs); l3_b = c1b; l3_a = c1a;
+  k_hp(5, srate); ho_b = c1b; ho_a = c1a;
+  rbj_bp(CBP, 1000, 0.7, fs);
+  rbj_peak(CVP, 500, 0.8, -9, fs);                 // saturation en V : moins de médium dans l'écrêtage
+  rbj_peak(CVS, 500, 0.7, -5, srate);              // et creux fixe après
+  shelf1(CPS, 2215, 700, srate);
+  // bosse de 105 Hz : plus large, et elle disparaît avec LOW en atténuation
+  rbj_peak(CG1, 105, 1.2, 6*(1 + min(min(max(slider3, -15), 15), 0)/15), srate);
+  rbj_peak(CG2, 4898, 0.8, 4, srate);                       // bosse aiguë large (Q 0,8, +4 dB)
+  // LOW à Q proportionnel : se resserre en accentuation (Q 2,4 à +15), s'élargit en atténuation (Q 0,6 à -15)
+  rbj_peak(CLO, 105, 1.2*pow(2, min(max(slider3, -15), 15)/15), min(max(slider3, -15), 15), srate);
+  // MIDDLE à Q inversement proportionnel : large en accentuation (Q 0,35 à +15), serré en atténuation (Q 1,4 à -15)
+  rbj_peak(CMI, min(max(slider6, 200), 5000), 0.7*pow(2, -min(max(slider5, -15), 15)/15), min(max(slider5, -15), 15), srate);
+  ah_f = min(max(slider11, 6000), 16000);
+  rbj_lp(CL1, ah_f, 0.5412, srate); rbj_lp(CL2, ah_f, 1.3066, srate);   // ANTI HISS : Butterworth 4e ordre
+  rbj_hshelf(CHI, 4000, min(max(slider4, -15), 15), srate);
+);
+update_params();
+os_last = -1;
+update_params();
+lvl_s = lvl_t; on_s = on_t;
+
+// ---- Outils graphiques (coordonnées logiques 900 x 412) ---------------------------------
+function PX(x) ( ox + x*S; );
+function PY(y) ( oy + y*S; );
+function col(r,g,b) ( gfx_r = r; gfx_g = g; gfx_b = b; gfx_a = 1; );
+function rct(x,y,w,h,f) ( gfx_rect(PX(x), PY(y), ceil(w*S), ceil(h*S), f); );
+function ln(x1,y1,x2,y2) ( gfx_line(PX(x1), PY(y1), PX(x2), PY(y2), 1); );
+function text_c(x,y,str) local(w,h) ( gfx_measurestr(str,w,h); gfx_x = PX(x) - w*0.5; gfx_y = PY(y) - h*0.5; gfx_drawstr(str); );
+function text_l(x,y,str) local(w,h) ( gfx_measurestr(str,w,h); gfx_x = PX(x); gfx_y = PY(y) - h*0.5; gfx_drawstr(str); );
+function text_r(x,y,str) local(w,h) ( gfx_measurestr(str,w,h); gfx_x = PX(x) - w; gfx_y = PY(y) - h*0.5; gfx_drawstr(str); );
+function knob_pt(cx,cy,rad,frac) local(an)
+(
+  an = (225 - 270*frac)*$pi/180;
+  kx = cx + rad*cos(an);
+  ky = cy - rad*sin(an);
+);
+function arc(cx,cy,r,f1,f2,th) local(i, a1, a2)
+(
+  a1 = (-135 + 270*min(f1,f2))*$pi/180;
+  a2 = (-135 + 270*max(f1,f2))*$pi/180;
+  i = 0;
+  loop(max(1, ceil(th*S)), gfx_arc(PX(cx), PY(cy), r*S + i, a1, a2, 1); i += 1;);
+);
+function draw_knob(cx,cy,r,frac,fz) local(i, x1, y1, t)
+(
+  col(0.07,0.07,0.08); arc(cx, cy, r + 9, 0, 1, 4);
+  col(thc0r,thc0g,thc0b); arc(cx, cy, r + 9, fz, frac, 4);
+  col(0.03,0.03,0.035); gfx_circle(PX(cx), PY(cy + 3), (r + 2)*S, 1, 1);
+  i = 0;
+  loop(10,
+    t = 0.30 + 0.05*i;
+    col(t, t, t + 0.01); gfx_circle(PX(cx), PY(cy), r*(1 - i*0.035)*S, 1, 1);
+    i += 1;
+  );
+  col(0.72,0.73,0.75); gfx_circle(PX(cx), PY(cy), r*0.62*S, 1, 1);
+  col(0.80,0.81,0.83); gfx_circle(PX(cx - r*0.1), PY(cy - r*0.12), r*0.45*S, 1, 1);
+  col(0.66,0.67,0.69); gfx_circle(PX(cx), PY(cy), r*0.62*S, 0, 1);
+  col(0.06,0.06,0.07);
+  knob_pt(cx, cy, r*0.66, frac); x1 = kx; y1 = ky;
+  knob_pt(cx, cy, r*0.95, frac);
+  t = 0; loop(max(2, ceil(3*S)), gfx_line(PX(x1)+t-1, PY(y1), PX(kx)+t-1, PY(ky), 1); t += 1;);
+);
+function klab(cx,cy,r,frac,str) ( knob_pt(cx,cy,r,frac); text_c(kx,ky,str); );
+function draw_btn(x,y,w,h,on,str)
+(
+  on ? col(thc0r,thc0g,thc0b) : col(0.16,0.165,0.18);
+  rct(x,y,w,h,1);
+  col(0.03,0.03,0.035); rct(x,y,w,h,0);
+  on ? col(thc5r,thc5g,thc5b) : col(0.72,0.73,0.76);
+  text_c(x + w*0.5, y + h*0.5, str);
+);
+function in_rect(x,y,w,h) ( mx >= x && mx < x+w && my >= y && my < y+h; );
+function in_circ(cx,cy,r) ( sqr(mx - cx) + sqr(my - cy) <= r*r; );
+function set_sl(idx, v) ( v != slider(idx) ? ( slider(idx) = v; slider_automate(2^(idx-1)); ); );
+// ---- Potards de la façade : sl, x, y, r, min, max, défaut, log, pas, arc depuis ----------
+function kdef(i, sl, x, y, r, lo, hi, df, lg, st, fz)
+(
+  KT[i*12] = sl; KT[i*12+1] = x; KT[i*12+2] = y; KT[i*12+3] = r; KT[i*12+4] = lo; KT[i*12+5] = hi;
+  KT[i*12+6] = df; KT[i*12+7] = lg; KT[i*12+8] = st; KT[i*12+9] = fz;
+);
+NK = 8;
+kdef(0, 1, 95, 150, 34, 0, 10, 5, 0, 0.1, 0);
+kdef(1, 2, 225, 150, 34, 0, 10, 5, 0, 0.1, 0);
+kdef(2, 3, 70, 306, 26, -15, 15, 0, 0, 0.1, 0.5);
+kdef(3, 5, 165, 306, 26, -15, 15, 0, 0, 0.1, 0.5);
+kdef(4, 6, 260, 306, 26, 200, 5000, 1000, 1, 1, 0);
+kdef(5, 4, 355, 306, 26, -15, 15, 0, 0, 0.1, 0.5);
+kdef(6, 7, 600, 328, 20, -12, 24, -4, 0, 0.1, 0.333333);
+kdef(7, 11, 450, 306, 26, 6000, 16000, 16000, 1, 100, 1);
+function kfrac(i) local(v, lo, hi)
+(
+  v = slider(KT[i*12]); lo = KT[i*12+4]; hi = KT[i*12+5];
+  KT[i*12+7] ? log(max(v, lo)/lo)/log(hi/lo) : (v - lo)/(hi - lo);
+);
+function kset(i, fr) local(lo, hi, v, st)
+(
+  fr = min(max(fr, 0), 1); lo = KT[i*12+4]; hi = KT[i*12+5]; st = KT[i*12+8];
+  v = KT[i*12+7] ? lo*pow(hi/lo, fr) : lo + fr*(hi - lo);
+  v = floor(v/st + 0.5)*st;
+  set_sl(KT[i*12], min(max(v, lo), hi));
+);
+// réponse de l'égaliseur post-distorsion (dB), d'après les coefficients numériques
+function bqmag(c, w) local(cr, ci, c2r, c2i, nr, ni, dr, di)
+(
+  cr = cos(w); ci = -sin(w); c2r = cos(2*w); c2i = -sin(2*w);
+  nr = c[0] + c[1]*cr + c[2]*c2r; ni = c[1]*ci + c[2]*c2i;
+  dr = 1 + c[3]*cr + c[4]*c2r; di = c[3]*ci + c[4]*c2i;
+  (nr*nr + ni*ni)/max(dr*dr + di*di, EPS);
+);
+function resp_db(f) local(w)
+(
+  w = 2*$pi*f/srate;
+  4.342944819032518*log(max(bqmag(CPS, w)*bqmag(CVS, w)*bqmag(CG1, w)*bqmag(CG2, w)*bqmag(CLO, w)*bqmag(CMI, w)*bqmag(CHI, w)*bqmag(CL1, w)*bqmag(CL2, w), EPS));
+);
+function rs_x(f, x, w) ( x + w*log(f/20)/log(1000); );
+function rs_y(d, y, h) ( y + h*(0.5 - min(max(d, -24), 24)/48); );
+function pk_bar_h(x, y, w, h, d, hd) local(ii, n, xx, lit, dd)
+(
+  col(0.03,0.03,0.035); rct(x - 2, y - 2, w + 4, h + 4, 1);
+  n = 48; ii = 0;
+  loop(n,
+    dd = -60 + 63*(ii + 1)/n;
+    lit = d >= dd - 63/n;
+    lit ? ( dd > 0.01 ? col(1.00,0.22,0.18) : dd > -6 ? col(thc2r,thc2g,thc2b) : col(0.35,0.90,0.45); )
+        : col(0.10,0.11,0.12);
+    xx = x + ii*w/n;
+    rct(xx, y, w/n - 1, h, 1);
+    ii += 1;
+  );
+  hd > -60 ? (
+    hd > 0 ? col(1.00,0.22,0.18) : hd > -6 ? col(thc2r,thc2g,thc2b) : col(0.55,1.00,0.60);
+    rct(x + w*(min(max(hd, -60), 3) + 60)/63 - 1, y, 2, h, 1);
+  );
+);
+
+
+
+@slider
+update_params();
+
+@block
+update_params();
+
+@sample
+x0 = spl0; x1 = spl1;
+lvl_s += k_g*(lvl_t - lvl_s);
+on_s += k_g*(on_t - on_s);
+u0 = x0*vfs; u1 = x1*vfs;
+w0 = oversampled(u0, STL, OUL, ODL); w1 = oversampled(u1, STR, OUR, ODR);
+d0 = x0; d1 = x1;
+w0 = post(w0, PSL)*lvl_s/vfs; w1 = post(w1, PSR)*lvl_s/vfs;
+y0 = d0 + on_s*(w0 - d0); y1 = d1 + on_s*(w1 - d1);
+// crêtes entrée / sortie
+a0 = max(abs(x0), abs(x1)); a1 = max(abs(y0), abs(y1));
+pi_d = max(a0, pi_d*pk_dec); po_d = max(a1, po_d*pk_dec);
+a0 >= pi_h ? ( pi_h = a0; hci = pk_holdn; ) : ( hci > 0 ? (hci -= 1) : (pi_h = pi_d); );
+a1 >= po_h ? ( po_h = a1; hco = pk_holdn; ) : ( hco > 0 ? (hco -= 1) : (po_h = po_d); );
+(abs(y0) > 1 || abs(y1) > 1) ? (clip_f = 1);
+spl0 = min(max(y0, -1), 1);
+spl1 = min(max(y1, -1), 1);
+
+@gfx 900 412
+// thème : orange ou vert (double-clic sur le nom du plug-in), mémorisé dans slider12
+slider12 >= 0.5 ? (
+  thc0r = 0.424; thc0g = 0.851; thc0b = 0.78;
+  thc1r = 0.6; thc1g = 0.92; thc1b = 0.86;
+  thc2r = 0.55; thc2g = 0.9; thc2b = 0.83;
+  thc5r = 0.02; thc5g = 0.1; thc5b = 0.09;
+) : (
+  thc0r = 1.0; thc0g = 0.58; thc0b = 0.12;
+  thc1r = 1.0; thc1g = 0.7; thc1b = 0.35;
+  thc2r = 1.0; thc2g = 0.7; thc2b = 0.2;
+  thc5r = 0.1; thc5g = 0.06; thc5b = 0.02;
+);
+S  = floor(slider10 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider10 + 0.5);
+ox = max(0, floor((gfx_w - 900*S)/2));
+oy = max(0, floor((gfx_h - 412*S)/2));
+mx = (mouse_x - ox)/S;
+my = (mouse_y - oy)/S;
+clip_f ? ( clip_hold = 60; clip_f = 0; ) : ( clip_hold = max(clip_hold - 1, 0); );
+sat_hit ? ( sat_hold = 8; sat_hit = 0; ) : ( sat_hold = max(sat_hold - 1, 0); );
+
+gfx_setfont(1, "Arial", max(6, floor(12*S)), 'b');
+gfx_setfont(2, "Arial", max(10, floor(30*S)), 'b');
+gfx_setfont(3, "Arial", max(5, floor(10*S)), 'b');
+gfx_setfont(4, "Arial", max(6, floor(13*S)), 'b');
+gfx_setfont(5, "Arial", max(6, floor(11*S)));
+gfx_setfont(6, "Arial", max(5, floor(9*S)), 'b');
+
+// ---- Façade -----------------------------------------------------------------------
+col(0.07,0.07,0.075); gfx_rect(0,0,gfx_w,gfx_h);
+col(0.115,0.12,0.13); rct(6,6,888,360,1);
+ui = 0; loop(36, col(0.125,0.13,0.14); rct(6, 10 + ui*10, 888, 1, 1); ui += 1;);
+col(0.20,0.21,0.23); rct(6,6,888,2,1);
+col(0.04,0.04,0.045); rct(6,364,888,2,1);
+col(0.06,0.06,0.065);
+gfx_circle(PX(18), PY(20), 4*S, 1, 1);  gfx_circle(PX(18), PY(352), 4*S, 1, 1);
+gfx_circle(PX(882), PY(20), 4*S, 1, 1); gfx_circle(PX(882), PY(352), 4*S, 1, 1);
+
+gfx_setfont(2); col(thc0r,thc0g,thc0b); text_l(34, 34, "RMdeathzone"); th_x1 = gfx_x; th_y0 = gfx_y; gfx_measurestr("RMdeathzone", th_w, th_h); th_x0 = th_x1 - th_w;
+gfx_measurestr("RMdeathzone", t_w, t_h);
+t_x = 34 + t_w/S + 14;
+gfx_setfont(3); col(0.62,0.63,0.66); text_l(t_x, 38, "HIGH-GAIN  DISTORTION");
+gfx_setfont(4); col(0.85,0.86,0.88); text_r(866, 34, "ReNo Mellow");
+col(thc0r,thc0g,thc0b); rct(34, 56, 832, 2, 1);
+
+// ---- Potards -----------------------------------------------------------------------
+ki = 0;
+loop(NK,
+  kx_ = KT[ki*12+1]; ky_ = KT[ki*12+2]; kr_ = KT[ki*12+3];
+  draw_knob(kx_, ky_, kr_, kfrac(ki), KT[ki*12+9]);
+  gfx_setfont(ki < 2 ? 4 : 3); col(0.92,0.93,0.95);
+  ki == 0 ? strcpy(#s, "DIST") : ki == 1 ? strcpy(#s, "LEVEL") : ki == 2 ? strcpy(#s, "LOW") :
+  ki == 3 ? strcpy(#s, "MIDDLE") : ki == 4 ? strcpy(#s, "MID FREQ") : ki == 5 ? strcpy(#s, "HIGH") : ki == 7 ? strcpy(#s, "ANTI HISS") : strcpy(#s, "IN CAL");
+  ki == 6 ? text_r(kx_ - kr_ - 14, ky_, #s) : text_c(kx_, ky_ - kr_ - (ki < 2 ? 28 : 22), #s);
+  gfx_setfont(1); col(thc1r,thc1g,thc1b);
+  v_ = slider(KT[ki*12]);
+  ki <= 1 ? sprintf(#s, "%.1f", v_) : ki == 7 ? sprintf(#s, "%.1f kHz", v_/1000) : ki == 4 ? (v_ >= 1000 ? sprintf(#s, "%.2f kHz", v_/1000) : sprintf(#s, "%d Hz", v_)) :
+  ki == 6 ? sprintf(#s, "%+.1f dBu", v_) : sprintf(#s, "%+.1f dB", v_);
+  ki == 6 ? text_l(kx_ + kr_ + 16, ky_, #s) : text_c(kx_, ky_ + kr_ + 24, #s);
+  ki += 1;
+);
+gfx_setfont(6); col(0.55,0.56,0.60);
+text_c(95, 228, "gain + clipping"); text_c(225, 228, "output volume");
+text_l(600 + 36, 344, "at 0 dBFS");
+// voyant SAT
+col(0.03,0.03,0.035); gfx_circle(PX(140), PY(88), 7*S, 1, 1);
+sat_hold > 0 && slider8 >= 0.5 ? col(thc0r,thc0g,thc0b) : col(0.20,0.12,0.04);
+gfx_setfont(6); gfx_circle(PX(140), PY(88), 5*S, 1, 1);
+col(0.55,0.56,0.60); text_l(150, 88, "SAT");
+// séparation EQ
+col(0.20,0.21,0.23); rct(40, 242, 455, 1, 1);
+gfx_setfont(6); col(0.55,0.56,0.60); text_r(495, 250, "EQUALIZER");
+
+// ---- Commutateur au pied ---------------------------------------------------------------
+col(0.03,0.03,0.035); rct(300, 110, 140, 76, 1);
+slider8 >= 0.5 ? col(0.30,0.31,0.33) : col(0.22,0.23,0.25); rct(303, 113, 134, 70, 1);
+ui = 0; loop(6, col(0.36,0.37,0.39); rct(311, 121 + ui*10, 118, 2, 1); ui += 1;);
+col(0.03,0.03,0.035); rct(336, 137, 68, 22, 1);
+gfx_setfont(4); slider8 >= 0.5 ? col(thc0r,thc0g,thc0b) : col(0.55,0.56,0.60);
+slider8 >= 0.5 ? text_c(370, 148, "ON") : text_c(370, 148, "BYPASS");
+col(0.03,0.03,0.035); gfx_circle(PX(370), PY(96), 7*S, 1, 1);
+slider8 >= 0.5 ? col(1.00,0.18,0.14) : col(0.25,0.06,0.05);
+gfx_circle(PX(370), PY(96), 5*S, 1, 1);
+gfx_setfont(6); col(0.55,0.56,0.60); text_c(370, 196, "click = on / bypass");
+
+// ---- Réponse de l'égaliseur ----------------------------------------------------------
+RX = 530; RY = 92; RW = 336; RH = 130;
+gfx_setfont(3); col(0.62,0.63,0.66); text_l(RX, 80, "EQ RESPONSE");
+gfx_setfont(6); col(0.55,0.56,0.60); text_r(RX + RW, 80, "after the distortion");
+col(0.05,0.05,0.055); rct(RX, RY, RW, RH, 1);
+col(0.03,0.03,0.035); rct(RX, RY, RW, RH, 0);
+col(0.13,0.135,0.15);
+ui = 1; loop(9, ln(rs_x(20*(ui + 1), RX, RW), RY + 1, rs_x(20*(ui + 1), RX, RW), RY + RH - 1); ui += 1;);
+ui = 1; loop(9, ln(rs_x(200*(ui + 1), RX, RW), RY + 1, rs_x(200*(ui + 1), RX, RW), RY + RH - 1); ui += 1;);
+ui = 1; loop(7, ln(RX + 1, RY + RH*ui/8, RX + RW - 1, RY + RH*ui/8); ui += 1;);
+col(0.22,0.23,0.25);
+ln(RX + 1, rs_y(0, RY, RH), RX + RW - 1, rs_y(0, RY, RH));
+ln(rs_x(100, RX, RW), RY + 1, rs_x(100, RX, RW), RY + RH - 1);
+ln(rs_x(1000, RX, RW), RY + 1, rs_x(1000, RX, RW), RY + RH - 1);
+ln(rs_x(10000, RX, RW), RY + 1, rs_x(10000, RX, RW), RY + RH - 1);
+col(thc0r,thc0g,thc0b);
+ui = 0;
+loop(97,
+  xb = rs_x(20*pow(1000, ui/96), RX, RW); yb = rs_y(resp_db(20*pow(1000, ui/96)), RY, RH);
+  ui > 0 ? ( ln(xa, ya, xb, yb); ln(xa, ya + 0.6, xb, yb + 0.6); ln(xa, ya - 0.6, xb, yb - 0.6); );
+  xa = xb; ya = yb; ui += 1;
+);
+gfx_setfont(6); col(0.45,0.46,0.50);
+text_c(rs_x(100, RX, RW), RY + RH + 9, "100"); text_c(rs_x(1000, RX, RW), RY + RH + 9, "1k"); text_c(rs_x(10000, RX, RW), RY + RH + 9, "10k");
+text_l(RX + 4, RY + 8, "+24"); text_l(RX + 4, rs_y(0, RY, RH) - 7, "0 dB"); text_l(RX + 4, RY + RH - 8, "-24");
+
+// ---- Crête-mètres ------------------------------------------------------------------------
+gfx_setfont(6); col(0.55,0.56,0.60);
+text_l(RX, 256, "IN"); text_l(RX, 278, "OUT");
+pk_bar_h(RX + 30, 250, 260, 12, lin2db(pi_d), lin2db(pi_h));
+pk_bar_h(RX + 30, 272, 260, 12, lin2db(po_d), lin2db(po_h));
+col(0.03,0.03,0.035); gfx_circle(PX(RX + 318), PY(266), 7*S, 1, 1);
+clip_hold > 0 ? col(1.00,0.20,0.15) : col(0.20,0.05,0.04); gfx_circle(PX(RX + 318), PY(266), 5*S, 1, 1);
+gfx_setfont(6); col(0.55,0.56,0.60); text_c(RX + 318, 283, "CLIP");
+
+// ---- Bandeau -------------------------------------------------------------------------
+gfx_setfont(1);
+draw_btn(470, 377, 60, 24, slider9 >= 0.5, "HQ");
+gfx_setfont(3); col(0.62,0.63,0.66); text_c(658, 389, "SIZE");
+gfx_setfont(1);
+sz = floor(slider10 + 0.5);
+ui = 0;
+loop(5,
+  ui == 0 ? strcpy(#s, "75%") : ui == 1 ? strcpy(#s, "100%") : ui == 2 ? strcpy(#s, "125%") : ui == 3 ? strcpy(#s, "150%") : strcpy(#s, "200%");
+  draw_btn(680 + ui*42, 377, 40, 24, sz == ui, #s);
+  ui += 1;
+);
+gfx_setfont(5); col(0.45,0.46,0.50); text_l(34, 389, "Ctrl-click: default  -  Shift: fine  -  Value: click = type");
+
+// ---------- keyboard value entry (ReNo Mellow standard) ----------
+function kbx_pnum() local(i, n, c, v, frac, dv)
+(
+  n = strlen(#kbx_ed); i = 0; v = 0; frac = 0; dv = 1;
+  kbx_ok = 0; kbx_neg = 0;
+  loop(n,
+    c = str_getchar(#kbx_ed, i);
+    c == '-' ? kbx_neg = 1;
+    (c == '.' || c == ',') ? frac = 1;
+    (c >= '0' && c <= '9') ? (
+      kbx_ok = 1;
+      frac ? ( dv *= 10; v += (c - '0') / dv; ) : ( v = v * 10 + (c - '0'); );
+    );
+    i += 1;
+  );
+  kbx_neg ? -v : v;
+);
+function kbx_put(idx, v, lo, hi, st)
+(
+  v = min(hi, max(lo, v));
+  st > 0 ? v = lo + floor((v - lo) / st + 0.5) * st;
+  set_sl(idx, min(hi, max(lo, v)));
+);
+function kbx_put(idx, v, lo, hi, st)
+(
+  v = min(hi, max(lo, v));
+  st > 0 ? v = lo + floor((v - lo) / st + 0.5) * st;
+  set_sl(idx, min(hi, max(lo, v)));
+);
+function kbx_knob() local(i, r)
+(
+  r = 0; i = 0;
+  loop(NK, (r == 0 && in_circ(KT[i*12+1], KT[i*12+2], KT[i*12+3] + 12)) ? r = i + 1; i += 1;);
+  r;
+);
+function kbx_val() local(i, r, x, y, k)
+(
+  r = 0; i = 0;
+  loop(NK,
+    k = i*12; x = KT[k+1]; y = KT[k+2];
+    i == 6 ? ( in_rect(x + KT[k+3] + 10, y - 11, 90, 22) ? r = i + 1; ) : ( in_rect(x - 42, y + KT[k+3] + 13, 84, 22) ? r = i + 1; );
+    i += 1;
+  );
+  r;
+);
+function kbx_x(i) ( i == 7 ? KT[72+1] + KT[72+3] + 55 : KT[(i-1)*12+1]; );
+function kbx_y(i) ( i == 7 ? KT[72+2] : KT[(i-1)*12+2] + KT[(i-1)*12+3] + 24; );
+function kbx_apply(i) local(v, k, lo, hi)
+(
+  v = kbx_pnum(); k = (i - 1)*12; lo = KT[k+4]; hi = KT[k+5];
+  // MID FREQ : « 2k » ou « 2,5k » = kHz
+  (KT[k+7] && kbx_ok) ? (
+    strlen(#kbx_ed) > 0 && (str_getchar(#kbx_ed, strlen(#kbx_ed) - 1) == 'k' || str_getchar(#kbx_ed, strlen(#kbx_ed) - 1) == 'K') ? v *= 1000 :
+    (lo >= 1000 && v < 100) ? v *= 1000;                               // ANTI HISS : « 12 » = 12 kHz
+  );
+  kbx_ok ? kbx_put(KT[k], v, lo, hi, KT[k+8]);
+);
+
+kbx_mb = mouse_cap & 1;
+kbx_sc = PX(1) - PX(0);
+kbx_ed > 0 ? (
+  kbx_c = gfx_getchar();
+  while (kbx_c > 0) (
+    kbx_c == 13 ? ( kbx_apply(kbx_ed); kbx_ed = 0; ) :
+    kbx_c == 27 ? ( kbx_ed = 0; ) :
+    kbx_c == 8 ? ( strlen(#kbx_ed) > 0 ? str_delsub(#kbx_ed, strlen(#kbx_ed) - 1, 1); ) :
+    (kbx_c >= 32 && kbx_c < 127) ? (
+      strlen(#kbx_ed) < 12 ? ( sprintf(#kbx_ch, "%c", kbx_c); strcat(#kbx_ed, #kbx_ch); );
+    );
+    kbx_c = kbx_ed > 0 ? gfx_getchar() : 0;
+  );
+);
+(kbx_mb && !kbx_lmb) ? (
+  kbx_h = kbx_knob(); kbx_v = kbx_val();
+  kbx_ed > 0 ? ( kbx_apply(kbx_ed); kbx_ed = 0; kbx_v = 0; kbx_h = 0; mouse_cap = 0; ) : (
+    kbx_v > 0 ? (
+      kbx_ed = kbx_v; strcpy(#kbx_ed, ""); mouse_cap = 0;
+    ) : (kbx_h > 0 && kbx_h == kbx_lh && time_precise() - kbx_t < 0.3) ? (
+      kbx_ed = kbx_h; strcpy(#kbx_ed, ""); kbx_t = 0; mouse_cap = 0;
+    ) : (
+      kbx_t = time_precise(); kbx_lh = kbx_h;
+    );
+  );
+);
+kbx_lmb = kbx_mb;
+kbx_ed > 0 ? ( mouse_wheel = 0; );
+
+// ---- Souris ----------------------------------------------------------------------------------
+mb1 = mouse_cap & 1;
+(mb1 && !last_mb) ? (
+  drag = kbx_knob();
+  in_rect(300, 110, 140, 76) ? set_sl(8, slider8 >= 0.5 ? 0 : 1);
+  in_rect(470, 377, 60, 24) ? set_sl(9, slider9 >= 0.5 ? 0 : 1);
+  in_rect(RX, 244, 330, 46) ? ( pi_h = 0; po_h = 0; );
+  ui = 0; loop(5, in_rect(680 + ui*42, 377, 40, 24) ? ( slider10 = ui; sliderchange(slider10); ); ui += 1;);
+  (drag > 0 && (mouse_cap & 4)) ? ( set_sl(KT[(drag-1)*12], KT[(drag-1)*12+6]); drag = 0; );
+);
+(mb1 && drag > 0) ? (
+  fine = (mouse_cap & 8) ? 0.2 : 1;
+  dy = (last_my - my)*fine;
+  dy != 0 ? kset(drag - 1, kfrac(drag - 1) + dy/200);
+);
+mouse_wheel != 0 ? (
+  wk = kbx_knob();
+  wk > 0 ? kset(wk - 1, kfrac(wk - 1) + mouse_wheel/120*((mouse_cap & 8) ? 0.01 : 0.05));
+  mouse_wheel = 0;
+);
+!mb1 ? (drag = 0);
+last_mb = mb1;
+last_my = (mouse_y - oy)/S;
+
+// ---- Thème : double-clic sur le nom du plug-in = orange / vert ----------------------------
+th_mb = mouse_cap & 1;
+(th_mb && !th_lmb) ? (
+  (mouse_x >= th_x0 - 6 && mouse_x <= th_x1 + 6 && mouse_y >= th_y0 - 6 && mouse_y <= th_y0 + th_h + 6) ? (
+    (time_precise() - th_t < 0.4) ? ( slider12 = slider12 >= 0.5 ? 0 : 1; sliderchange(slider12); th_t = 0; ) : ( th_t = time_precise(); );
+  );
+);
+th_lmb = th_mb;
+
+// ---------- keyboard value entry : edit box ----------
+kbx_ed > 0 ? (
+  kbx_cx = kbx_x(kbx_ed); kbx_cy = kbx_y(kbx_ed);
+  gfx_setfont(15, "Arial", 15 * kbx_sc, 'b');
+  col(thc0r,thc0g,thc0b);
+  gfx_rect(PX(kbx_cx - 42), PY(kbx_cy - 13), 84 * kbx_sc, 26 * kbx_sc);
+  col(thc5r,thc5g,thc5b);
+  gfx_rect(PX(kbx_cx - 42), PY(kbx_cy - 13), 84 * kbx_sc, 26 * kbx_sc, 0);
+  strcpy(#kbx_sh, #kbx_ed);
+  (time_precise() * 2) % 2 < 1 ? strcat(#kbx_sh, "_");
+  gfx_measurestr(#kbx_sh, kbx_tw, kbx_th);
+  gfx_x = PX(kbx_cx) - kbx_tw / 2; gfx_y = PY(kbx_cy) - kbx_th / 2;
+  gfx_drawstr(#kbx_sh);
+);
