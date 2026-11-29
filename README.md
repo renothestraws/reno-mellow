@@ -58,6 +58,7 @@ Collection de compresseurs, processeurs de dynamique, égaliseurs, effets de cou
 | **RMrodent** | Distorsion à ampli op, modèle du circuit calibré sur la TSE R47 (8 rendus) : DISTORTION / FILTER / VOLUME aux courbes mesurées, ampli op à bande passante limitée, écrêtage dur par diodes, IN CAL (−12..+24 dBu), bypass transparent, HQ, courbe de réponse, crête-mètres |
 | **RMdeathzone** | Distorsion à très haut gain d'après le schéma de la MT-2 : deux étages d'écrêtage, saturation en V (creux à 500 Hz), LOW / MIDDLE / MID FREQ / HIGH à Q variable, ANTI HISS (6–16 kHz), suréchantillonnage x4 sans latence (HQ x8), IN CAL, bypass transparent |
 | **RMmuffin** | Fuzz à fort sustain d'après les schémas de la Big Muff, 4 versions (US, RAM, USSR, TRI) : deux étages d'écrêtage à diodes, SUSTAIN (48 dB), TONE passif à creux de médiums, suréchantillonnage x4 sans latence (HQ x8), IN CAL, bypass transparent |
+| **RMnyc21** | Préampli / DI basse inspiré du SansAmp Bass Driver DI, calibré sur la TSE BOD : LEVEL, DRIVE, SUB, LOW, HIGH, BLEND, PRESENCE, MID (comble le creux) et SHIFT (déplace le creux de 160 Hz à 1,6 kHz), suréchantillonnage x4 sans latence (HQ x8), IN CAL, bypass transparent |
 
 ## Réverbération et multi-effet
 
