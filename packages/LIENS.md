@@ -45,7 +45,7 @@ Glisser le fichier dans la fenêtre de REAPER pour l'installer.
 | Color | RMdeathzone | 1.0 | [RMdeathzone.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMdeathzone.ReaperPkg) |
 | Color | RMdrumsat | 1.1 | [RMdrumsat.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMdrumsat.ReaperPkg) |
 | Color | RMmuffin | 1.0 | [RMmuffin.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMmuffin.ReaperPkg) |
-| Color | RMnyc21 | 1.0 | [RMnyc21.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMnyc21.ReaperPkg) |
+| Color | RMnyc21 | 1.1 | [RMnyc21.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMnyc21.ReaperPkg) |
 | Color | RMrodent | 1.0 | [RMrodent.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMrodent.ReaperPkg) |
 | Utility | RM1982Gain | 1.8 | [RM1982Gain.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982Gain.ReaperPkg) |
 | Utility | RM1982Meter | 1.6 | [RM1982Meter.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982Meter.ReaperPkg) |

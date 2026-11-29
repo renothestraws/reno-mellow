@@ -1,8 +1,8 @@
 desc:RMnyc21 - ReNo Mellow Bass Preamp / DI (circuit model)
 //tags: bass preamp di overdrive amp emulation sansamp blend presence
 //@author ReNo Mellow
-//@version 1.0
-//@changelog First release: bass preamp / DI model calibrated on the TSE BOD (17 renders): LEVEL / DRIVE / LOW / HIGH / BLEND / PRESENCE with measured pot curves, MID (fills the pre-drive notch) and SHIFT (moves it from 160 Hz to 1.6 kHz, narrower towards the bass, slightly wider above), SUB (moves the low cut from the reference down to 0 Hz), pre-drive voicing (mid notch + presence), drive stage with soft asymmetric clipping, amp / speaker voicing, dry path mixed by BLEND, post EQ (bass and treble shelves active at any BLEND), x4 oversampling (HQ x8) with no added latency, IN CAL -12..+24 dBu (default -4), true bypass footswitch.
+//@version 1.1
+//@changelog Clean (direct) path +1.5 dB louder (BLEND towards 0).
 //@about Préampli / DI pour basse inspiré du Tech 21 SansAmp Bass Driver DI (marque citée uniquement comme référence). Modèle calibré sur le plug-in TSE BOD : voicing avant saturation (creux vers 720 Hz, comblé par MID et déplacé par SHIFT entre 160 Hz et 1,6 kHz, PRESENCE), étage DRIVE à écrêtage doux asymétrique, voicing ampli / baffle, voie directe mélangée par BLEND, LOW / HIGH après le mélange, LEVEL. Suréchantillonnage x4 sans latence (HQ x8).
 //
 // ---------------------------------------------------------------------------
@@ -64,7 +64,7 @@ P_FP2 = 401.6254229423; P_GP2 = -3.5805491; P_QP2 = 0.9079089455; P_FQ2 = 5031.4
 P_GQ2 = 19.7220279897; P_QQ2 = 0.4129721834; P_FPP = 2718.1705266923; P_QPP = 0.4223848748;
 P_KPP = 0.0550935517;
 GT[0] = 48.4843584177; GT[1] = 112.3659966308; GT[2] = 270.3471292893; GT[3] = 597.7323020261; GT[4] = 994.8516911451;   // DRIVE : gain à 0, 9 h, 12 h, 15 h, max
-P_KD = 0.2019153110; P_DHP = 25.4701343; P_DSF = 673.176484; P_DSG = 0.776055887;   // voie directe
+P_KD = 0.2399768; P_DHP = 25.4701343; P_DSF = 673.176484; P_DSG = 0.776055887;   // voie directe (+1,5 dB par rapport à la référence)
 P_BLX = 1.318; P_KLVL = 1;   // BLEND : -7,9 dB par voie à 12 h ; LEVEL : 1 à 12 h
 
 function bq1(x, c, st) local(y)
