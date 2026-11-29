@@ -1,8 +1,8 @@
 desc:RMnyc21 - ReNo Mellow Bass Preamp / DI (circuit model)
 //tags: bass preamp di overdrive amp emulation sansamp blend presence
 //@author ReNo Mellow
-//@version 1.1
-//@changelog Clean (direct) path +1.5 dB louder (BLEND towards 0).
+//@version 1.2
+//@changelog 8 factory presets: Modern Crunch, Modern Dirt, Sub and Funky, Classic Studio Tube, Maxwell Murder, Soft Pop, Candy Tank (+ default).
 //@about Préampli / DI pour basse inspiré du Tech 21 SansAmp Bass Driver DI (marque citée uniquement comme référence). Modèle calibré sur le plug-in TSE BOD : voicing avant saturation (creux vers 720 Hz, comblé par MID et déplacé par SHIFT entre 160 Hz et 1,6 kHz, PRESENCE), étage DRIVE à écrêtage doux asymétrique, voicing ampli / baffle, voie directe mélangée par BLEND, LOW / HIGH après le mélange, LEVEL. Suréchantillonnage x4 sans latence (HQ x8).
 //
 // ---------------------------------------------------------------------------
