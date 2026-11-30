@@ -1,19 +1,8 @@
 desc:RMNotefilter - ReNo Mellow MIDI Note Filter (4 notes)
 //@author ReNo Mellow
 //@version 1.0
-//@changelog
-//  Initial release.
-//  Only the notes set in the 4 slots pass; every other note is blocked.
-//  LEARN: the next played note sets the slot.
-//  Held notes always receive their note-off, even if a slot changes while they are held.
-//@about
-//  # RMNotefilter
-//  Hyper simple MIDI note filter from the ReNo Mellow family.
-//  Set up to 4 notes: only these notes pass (note on, note off, poly aftertouch),
-//  all other notes are blocked. CC, pitch bend, program change, channel pressure
-//  and SysEx pass through untouched. All MIDI channels are filtered the same way.
-//  Typing a value accepts a note name (C1, F#2, Db3), a MIDI number (36) or "off".
-//  Note names: middle C (60) = C4, as in REAPER's default display.
+//@changelog Initial release: only the notes set in the 4 slots pass, every other note is blocked; LEARN; keyboard entry (C1, F#2, 36, off); held notes always get their note-off
+//@about Filtre MIDI ultra simple : seules les 4 notes choisies passent (note on, note off, aftertouch polyphonique), toutes les autres sont bloquées, sur tous les canaux. CC, pitch bend, program change, channel pressure et SysEx passent sans changement. Potard par slot (glisser, molette, Shift+molette = octave, Ctrl-clic = défaut 36/38/42/46), saisie au clavier (C1, F#2, Db3, 36 ou off), bouton ON/OFF et LEARN (la prochaine note jouée remplit le slot). Une note tenue reçoit toujours son note-off, même si un slot change entre-temps. Noms de notes comme REAPER par défaut (60 = C4). Latence nulle.
 //tags: MIDI filter note
 
 slider1:36<0,127,1>-Note 1
