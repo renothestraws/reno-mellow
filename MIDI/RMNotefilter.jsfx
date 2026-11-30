@@ -1,0 +1,343 @@
+desc:RMNotefilter - ReNo Mellow MIDI Note Filter (4 notes)
+//@author ReNo Mellow
+//@version 1.0
+//@changelog
+//  Initial release.
+//  Only the notes set in the 4 slots pass; every other note is blocked.
+//  LEARN: the next played note sets the slot.
+//  Held notes always receive their note-off, even if a slot changes while they are held.
+//@about
+//  # RMNotefilter
+//  Hyper simple MIDI note filter from the ReNo Mellow family.
+//  Set up to 4 notes: only these notes pass (note on, note off, poly aftertouch),
+//  all other notes are blocked. CC, pitch bend, program change, channel pressure
+//  and SysEx pass through untouched. All MIDI channels are filtered the same way.
+//  Typing a value accepts a note name (C1, F#2, Db3), a MIDI number (36) or "off".
+//  Note names: middle C (60) = C4, as in REAPER's default display.
+//tags: MIDI filter note
+
+slider1:36<0,127,1>-Note 1
+slider2:38<0,127,1>-Note 2
+slider3:42<0,127,1>-Note 3
+slider4:46<0,127,1>-Note 4
+slider5:1<0,1,1{Off,On}>-Slot 1 on
+slider6:1<0,1,1{Off,On}>-Slot 2 on
+slider7:1<0,1,1{Off,On}>-Slot 3 on
+slider8:1<0,1,1{Off,On}>-Slot 4 on
+slider9:1<0,1,1{Orange,Green}>-Theme (double-click the plug-in name)
+
+in_pin:none
+out_pin:none
+
+@init
+ext_noinit = 1;
+HELD = 0;
+memset(HELD, 0, 2048);
+learn_slot = 0;
+led1 = 0; led2 = 0; led3 = 0; led4 = 0;
+g_ed = 0; g_was = 0; drag = 0; drag_y = 0; drag_acc = 0;
+lastcap = 0; lastclk_t = 0; lastclk_id = 0;
+strcpy(#ebuf, "");
+
+// ---------- notes ----------
+function get_note(k) ( k == 1 ? slider1 : k == 2 ? slider2 : k == 3 ? slider3 : slider4; );
+function get_on(k) ( k == 1 ? slider5 : k == 2 ? slider6 : k == 3 ? slider7 : slider8; );
+function def_note(k) ( k == 1 ? 36 : k == 2 ? 38 : k == 3 ? 42 : 46; );
+
+function set_note(k, v)
+(
+  v = max(0, min(127, floor(v + 0.5)));
+  k == 1 ? ( slider1 = v; slider_automate(slider1); );
+  k == 2 ? ( slider2 = v; slider_automate(slider2); );
+  k == 3 ? ( slider3 = v; slider_automate(slider3); );
+  k == 4 ? ( slider4 = v; slider_automate(slider4); );
+);
+
+function set_on(k, v)
+(
+  k == 1 ? ( slider5 = v; slider_automate(slider5); );
+  k == 2 ? ( slider6 = v; slider_automate(slider6); );
+  k == 3 ? ( slider7 = v; slider_automate(slider7); );
+  k == 4 ? ( slider8 = v; slider_automate(slider8); );
+);
+
+function note_ok(n) local(ok)
+(
+  ok = 0;
+  (slider5 && n == slider1) ? ( ok = 1; );
+  (slider6 && n == slider2) ? ( ok = 1; );
+  (slider7 && n == slider3) ? ( ok = 1; );
+  (slider8 && n == slider4) ? ( ok = 1; );
+  ok;
+);
+
+function hit(n) local(t)
+(
+  t = time_precise();
+  (slider5 && n == slider1) ? ( led1 = t; );
+  (slider6 && n == slider2) ? ( led2 = t; );
+  (slider7 && n == slider3) ? ( led3 = t; );
+  (slider8 && n == slider4) ? ( led4 = t; );
+);
+
+function note_name(n) local(pc, oc)
+(
+  pc = n % 12;
+  oc = floor(n / 12) - 1;
+  pc == 0 ? strcpy(#nn, "C") : pc == 1 ? strcpy(#nn, "C#") : pc == 2 ? strcpy(#nn, "D") :
+  pc == 3 ? strcpy(#nn, "D#") : pc == 4 ? strcpy(#nn, "E") : pc == 5 ? strcpy(#nn, "F") :
+  pc == 6 ? strcpy(#nn, "F#") : pc == 7 ? strcpy(#nn, "G") : pc == 8 ? strcpy(#nn, "G#") :
+  pc == 9 ? strcpy(#nn, "A") : pc == 10 ? strcpy(#nn, "A#") : strcpy(#nn, "B");
+  sprintf(#nm, "%s%d", #nn, oc);
+);
+
+// returns 0..127, -2 = "off", -1 = unreadable
+function parse_note(sp) local(i, len, c, pc, alt, neg, num, nd, res)
+(
+  res = -1;
+  stricmp(sp, "off") == 0 ? ( res = -2; ) : (
+    len = strlen(sp); i = 0;
+    while (i < len && str_getchar(sp, i) == 32) ( i += 1; );
+    c = str_getchar(sp, i);
+    (c >= 97 && c <= 122) ? ( c -= 32; );
+    pc = c == 67 ? 0 : c == 68 ? 2 : c == 69 ? 4 : c == 70 ? 5 : c == 71 ? 7 : c == 65 ? 9 : c == 66 ? 11 : -1;
+    alt = 0; neg = 0; num = 0; nd = 0;
+    pc >= 0 ? (
+      i += 1;
+      c = str_getchar(sp, i);
+      c == 35 ? ( alt = 1; i += 1; ) : c == 98 ? ( alt = -1; i += 1; );
+    );
+    while (i < len && str_getchar(sp, i) == 32) ( i += 1; );
+    (i < len && str_getchar(sp, i) == 45) ? ( neg = 1; i += 1; );
+    while (i < len && str_getchar(sp, i) >= 48 && str_getchar(sp, i) <= 57) (
+      num = num * 10 + str_getchar(sp, i) - 48; nd += 1; i += 1;
+    );
+    while (i < len && str_getchar(sp, i) == 32) ( i += 1; );
+    (nd > 0 && i == len) ? (
+      neg ? ( num = -num; );
+      pc >= 0 ? ( res = (num + 1) * 12 + pc + alt; ) : ( res = num; );
+      res = max(0, min(127, res));
+    );
+  );
+  res;
+);
+
+function apply_entry(k) local(v)
+(
+  v = parse_note(#ebuf);
+  v == -2 ? set_on(k, 0) : v >= 0 ? ( set_note(k, v); set_on(k, 1); );
+);
+
+// ---------- drawing ----------
+function PX(x) ( ox + x * S; );
+function PY(y) ( oy + y * S; );
+function col(r, g, b) ( gfx_r = r; gfx_g = g; gfx_b = b; gfx_a = 1; );
+function c_acc() ( slider9 ? col(0.424, 0.851, 0.780) : col(1.00, 0.58, 0.12); );
+function c_light() ( slider9 ? col(0.62, 0.93, 0.87) : col(1.00, 0.70, 0.35); );
+function c_dark() ( slider9 ? col(0.03, 0.09, 0.08) : col(0.10, 0.06, 0.02); );
+function rct(x, y, w, h) ( gfx_rect(PX(x), PY(y), w * S, h * S); );
+function frm(x, y, w, h) ( gfx_rect(PX(x), PY(y), w * S, h * S, 0); );
+function text_c(x, y, sp) local(tw, th) ( gfx_measurestr(sp, tw, th); gfx_x = PX(x) - tw / 2; gfx_y = PY(y) - th / 2; gfx_drawstr(sp); );
+function text_l(x, y, sp) local(tw, th) ( gfx_measurestr(sp, tw, th); gfx_x = PX(x); gfx_y = PY(y) - th / 2; gfx_drawstr(sp); );
+function text_r(x, y, sp) local(tw, th) ( gfx_measurestr(sp, tw, th); gfx_x = PX(x) - tw; gfx_y = PY(y) - th / 2; gfx_drawstr(sp); );
+function in_rect(x, y, w, h) ( mx >= x && mx < x + w && my >= y && my < y + h; );
+function screw(x, y)
+(
+  col(0.20, 0.205, 0.215); gfx_circle(PX(x), PY(y), 4.5 * S, 1, 1);
+  col(0.09, 0.09, 0.095); gfx_line(PX(x - 3), PY(y + 1), PX(x + 3), PY(y - 1), 1);
+);
+
+function draw_btn(x, y, w, h, sp, on)
+(
+  on ? ( c_acc(); rct(x, y, w, h); c_dark(); ) : (
+    col(0.15, 0.155, 0.165); rct(x, y, w, h);
+    col(0.26, 0.27, 0.28); frm(x, y, w, h);
+    col(0.55, 0.56, 0.58);
+  );
+  gfx_setfont(4); text_c(x + w / 2, y + h / 2, sp);
+);
+
+function draw_knob(cx, cy, r, v, on) local(a, i)
+(
+  col(0.22, 0.225, 0.235);
+  i = 0; while (i < 4) ( gfx_arc(PX(cx), PY(cy), (r - i * 0.8) * S, -0.75 * $pi, 0.75 * $pi, 1); i += 1; );
+  a = -0.75 * $pi + 1.5 * $pi * v;
+  on ? c_acc() : col(0.42, 0.43, 0.45);
+  i = 0; while (i < 4) ( gfx_arc(PX(cx), PY(cy), (r - i * 0.8) * S, -0.75 * $pi, a, 1); i += 1; );
+  col(0.17, 0.175, 0.185); gfx_circle(PX(cx), PY(cy), (r - 8) * S, 1, 1);
+  col(0.25, 0.255, 0.265); gfx_circle(PX(cx), PY(cy), (r - 8) * S, 0, 1);
+  on ? c_light() : col(0.6, 0.6, 0.62);
+  gfx_line(PX(cx + sin(a) * (r - 20)), PY(cy - cos(a) * (r - 20)), PX(cx + sin(a) * (r - 10)), PY(cy - cos(a) * (r - 10)), 1);
+);
+
+@slider
+// nothing to compute: @block reads the sliders directly
+
+@block
+while (midirecv(ofs, m1, m2, m3)) (
+  mst = m1 & 0xF0;
+  mch = m1 & 0x0F;
+  (mst == 0x90 && m3 > 0) ? (
+    learn_slot > 0 ? (
+      set_note(learn_slot, m2); set_on(learn_slot, 1);
+      learn_slot = 0;
+    );
+    note_ok(m2) ? (
+      HELD[mch * 128 + m2] += 1;
+      hit(m2);
+      midisend(ofs, m1, m2, m3);
+    );
+  ) : (mst == 0x80 || mst == 0x90) ? (
+    HELD[mch * 128 + m2] > 0 ? (
+      HELD[mch * 128 + m2] -= 1;
+      midisend(ofs, m1, m2, m3);
+    ) : note_ok(m2) ? (
+      midisend(ofs, m1, m2, m3);
+    );
+  ) : mst == 0xA0 ? (
+    (note_ok(m2) || HELD[mch * 128 + m2] > 0) ? midisend(ofs, m1, m2, m3);
+  ) : (
+    (mst == 0xB0 && (m2 == 123 || m2 == 120)) ? memset(HELD + mch * 128, 0, 128);
+    midisend(ofs, m1, m2, m3);
+  );
+);
+
+@gfx 760 300
+S = max(0.5, min(3, min(gfx_w / 760, gfx_h / 300)));
+ox = (gfx_w - 760 * S) / 2;
+oy = (gfx_h - 300 * S) / 2;
+mx = (mouse_x - ox) / S;
+my = (mouse_y - oy) / S;
+now = time_precise();
+
+gfx_setfont(1, "Arial", 13 * S);
+gfx_setfont(2, "Arial", 26 * S, 'b');
+gfx_setfont(3, "Arial", 30 * S, 'b');
+gfx_setfont(4, "Arial", 12 * S, 'b');
+gfx_setfont(5, "Arial", 11 * S);
+
+// ---------- keyboard entry ----------
+g_ed > 0 ? (
+  ch_in = gfx_getchar();
+  while (ch_in > 0) (
+    ch_in == 13 ? ( apply_entry(g_ed); g_ed = 0; ) :
+    ch_in == 27 ? ( g_ed = 0; ) :
+    ch_in == 8 ? ( strlen(#ebuf) > 0 ? str_setlen(#ebuf, strlen(#ebuf) - 1); ) :
+    (ch_in >= 32 && ch_in < 127 && strlen(#ebuf) < 12) ? ( sprintf(#chs, "%c", ch_in); strcat(#ebuf, #chs); );
+    ch_in = g_ed > 0 ? gfx_getchar() : 0;
+  );
+);
+
+// ---------- mouse ----------
+click = (mouse_cap & 1) && !(lastcap & 1);
+ctrl = (mouse_cap & 4) || (mouse_cap & 32);
+shift = mouse_cap & 8;
+
+click ? (
+  g_was = 0;
+  g_ed > 0 ? ( apply_entry(g_ed); g_was = g_ed; g_ed = 0; );
+  id = 0;
+  in_rect(30, 16, t_w + 8, 36) ? ( id = 1; );
+  k = 1;
+  while (k <= 4) (
+    cx = 34 + (k - 1) * 178;
+    in_rect(cx + 40, 100, 80, 66) ? ( id = k * 10 + 1; );
+    in_rect(cx + 20, 166, 120, 44) ? ( id = k * 10 + 2; );
+    in_rect(cx + 10, 220, 68, 24) ? ( id = k * 10 + 3; );
+    in_rect(cx + 82, 220, 68, 24) ? ( id = k * 10 + 4; );
+    k += 1;
+  );
+  dbl = (id > 0 && id == lastclk_id && now - lastclk_t < 0.35);
+  lastclk_id = id; lastclk_t = now;
+  ks = floor(id / 10);
+  part = id % 10;
+
+  (id == 1 && dbl) ? ( slider9 = 1 - slider9; slider_automate(slider9); lastclk_id = 0; );
+  ks >= 1 ? (
+    part == 1 ? (
+      ctrl ? set_note(ks, def_note(ks)) :
+      dbl ? ( g_ed = ks; strcpy(#ebuf, ""); drag = 0; lastclk_id = 0; ) :
+      ( drag = ks; drag_y = my; drag_acc = get_note(ks); );
+    );
+    part == 2 ? (
+      ctrl ? set_note(ks, def_note(ks)) :
+      g_was != ks ? ( g_ed = ks; strcpy(#ebuf, ""); );
+    );
+    part == 3 ? set_on(ks, 1 - get_on(ks));
+    part == 4 ? ( learn_slot = learn_slot == ks ? 0 : ks; );
+  );
+);
+
+drag > 0 ? (
+  (mouse_cap & 1) ? (
+    drag_acc = max(0, min(127, drag_acc + (drag_y - my) * (shift ? 0.04 : 0.3)));
+    drag_y = my;
+    floor(drag_acc + 0.5) != get_note(drag) ? set_note(drag, drag_acc);
+  ) : ( drag = 0; );
+);
+
+mouse_wheel != 0 ? (
+  k = 1;
+  while (k <= 4) (
+    cx = 34 + (k - 1) * 178;
+    in_rect(cx, 70, 160, 145) ? set_note(k, get_note(k) + (mouse_wheel > 0 ? 1 : -1) * (shift ? 12 : 1));
+    k += 1;
+  );
+  mouse_wheel = 0;
+);
+lastcap = mouse_cap;
+
+// ---------- face ----------
+col(0.07, 0.07, 0.075); gfx_rect(0, 0, gfx_w, gfx_h);
+col(0.115, 0.12, 0.13); rct(6, 6, 748, 288);
+col(0.125, 0.13, 0.14);
+yy = 9; while (yy < 292) ( gfx_line(PX(6), PY(yy), PX(753), PY(yy), 0); yy += 5; );
+screw(16, 16); screw(744, 16); screw(16, 284); screw(744, 284);
+
+gfx_setfont(2); c_acc(); text_l(34, 34, "RMNotefilter");
+gfx_measurestr("RMNotefilter", t_w, t_h); t_w /= S;
+gfx_setfont(4); col(0.60, 0.61, 0.63);
+text_l(34 + t_w + 14, 36, "M I D I   N O T E   F I L T E R");
+gfx_setfont(1); col(0.55, 0.56, 0.58); text_r(726, 36, "ReNo Mellow");
+c_acc(); rct(34, 54, 692, 2);
+
+k = 1;
+while (k <= 4) (
+  cx = 34 + (k - 1) * 178;
+  on = get_on(k);
+  nv = get_note(k);
+  col(0.09, 0.095, 0.10); rct(cx, 70, 160, 184);
+  learn_slot == k && (floor(now * 4) % 2) ? ( c_acc(); frm(cx, 70, 160, 184); frm(cx + 1, 71, 158, 182); ) :
+  ( col(0.21, 0.215, 0.225); frm(cx, 70, 160, 184); );
+
+  gfx_setfont(4); col(0.62, 0.63, 0.65);
+  sprintf(#lbl, "NOTE %d", k); text_l(cx + 12, 86, #lbl);
+  lt = k == 1 ? led1 : k == 2 ? led2 : k == 3 ? led3 : led4;
+  (on && now - lt < 0.15) ? c_acc() : col(0.20, 0.205, 0.215);
+  gfx_circle(PX(cx + 146), PY(86), 4.5 * S, 1, 1);
+
+  draw_knob(cx + 80, 132, 30, nv / 127, on);
+
+  g_ed == k ? (
+    c_acc(); rct(cx + 26, 166, 108, 30);
+    c_dark(); gfx_setfont(3);
+    strcpy(#shw, #ebuf); (floor(now * 2.5) % 2) ? strcat(#shw, "_");
+    text_c(cx + 80, 181, #shw);
+  ) : (
+    note_name(nv);
+    on ? c_light() : col(0.40, 0.41, 0.43);
+    gfx_setfont(3); text_c(cx + 80, 181, #nm);
+  );
+  gfx_setfont(5); col(0.50, 0.51, 0.53);
+  sprintf(#lbl, "MIDI %d", nv); text_c(cx + 80, 205, #lbl);
+
+  on ? strcpy(#bt, "ON") : strcpy(#bt, "OFF");
+  draw_btn(cx + 10, 220, 68, 24, #bt, on);
+  draw_btn(cx + 82, 220, 68, 24, "LEARN", learn_slot == k && (floor(now * 4) % 2));
+  k += 1;
+);
+
+col(0.20, 0.205, 0.215); rct(34, 264, 692, 1);
+gfx_setfont(5); col(0.50, 0.51, 0.53);
+text_l(34, 280, "Drag / wheel: note   Shift: fine (wheel: octave)   Ctrl-click: default   Value: click = type (C1, F#2, 36, off)");
+text_r(726, 280, "Other MIDI passes");

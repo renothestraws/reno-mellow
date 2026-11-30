@@ -66,6 +66,7 @@ Glisser le fichier dans la fenêtre de REAPER pour l'installer.
 | Modulation | RM1982flanger | 1.4 | [RM1982flanger.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982flanger.ReaperPkg) |
 | Modulation | RM1982phaser | 1.4 | [RM1982phaser.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982phaser.ReaperPkg) |
 | Modulation | RMfreqshifter | 1.3 | [RMfreqshifter.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMfreqshifter.ReaperPkg) |
+| MIDI | RMNotefilter | 1.0 | [RMNotefilter.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMNotefilter.ReaperPkg) |
 | MIDI | RMarpeggio | 1.3 | [RMarpeggio.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMarpeggio.ReaperPkg) |
 | MIDI | RMdrumhumanizer | 1.6 | [RMdrumhumanizer.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMdrumhumanizer.ReaperPkg) |
 | Scripts | IR Buddy | 1.3 | [IR Buddy.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/IR%20Buddy.ReaperPkg) |
