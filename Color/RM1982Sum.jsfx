@@ -1,8 +1,8 @@
 desc:RM1982Sum - ReNo Mellow 1982Sum (Analog Summing Bus Color + VU / Peak meters)
 //tags: summing bus master glue saturation crosstalk color harmonics meter vu peak
 //@author ReNo Mellow
-//@version 1.4
-//@changelog Keyboard value entry: double-click a knob or its value, type, Enter (Esc = cancel)
+//@version 1.5
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about Couleur de bus de sommation analogique pour master ou sous-groupe : DRIVE (couleur à volume constant) et GAIN propre, 5 couleurs (80, 4000, 2448, 2B, 32) avec diaphonie, glue et saturation, VU-mètres, clipper interne, HQ.
 //
 // ---------------------------------------------------------------------------
@@ -430,6 +430,7 @@ slider9 >= 0.5 ? (
   thc5r = 0.1; thc5g = 0.06; thc5b = 0.02;
 );
 S  = floor(slider4 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider4 + 0.5);
+gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/1060, gfx_h/412))); ); // fit-to-window
 ox = max(0, floor((gfx_w - 1060*S)/2));
 oy = max(0, floor((gfx_h - 412*S)/2));
 mx = (mouse_x - ox)/S;

@@ -1,8 +1,8 @@
 desc:RM1982Meter - ReNo Mellow 1982 (Peak / RMS / Dynamic Range Meter)
 //tags: meter analysis peak rms dynamic range crest correlation loudness
 //@author ReNo Mellow
-//@version 1.6
-//@changelog Keyboard value entry: double-click a knob or its value, type, Enter (Esc = cancel)
+//@version 1.7
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about Mètre crête / RMS / plage dynamique dans l'esprit du TT Dynamic Range Meter : barres horizontales, DR sur 3 s, corrélation, seuils de couleur réglables (peak, RMS, DR), Mono, Link, AES17.
 //
 // ---------------------------------------------------------------------------
@@ -191,6 +191,7 @@ slider14 >= 0.5 ? (
   thc5r = 0.1; thc5g = 0.06; thc5b = 0.02;
 );
 S  = floor(slider13 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider13 + 0.5);
+gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/1060, gfx_h/412))); ); // fit-to-window
 ox = max(0, floor((gfx_w - 1060*S)/2));
 oy = max(0, floor((gfx_h - 412*S)/2));
 mx = (mouse_x - ox)/S;

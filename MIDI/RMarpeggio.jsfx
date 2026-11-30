@@ -1,7 +1,7 @@
 desc:RMarpeggio - ReNo Mellow MIDI Arpeggiator
 //@author ReNo Mellow
-//@version 1.1
-//@changelog Keyboard value entry: double-click a knob or its value, type, Enter (Esc = cancel)
+//@version 1.2
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about Arpégiateur MIDI synchronisé au tempo de REAPER (ou en roue libre transport arrêté). Modes Up, Down, Up/Down, Down/Up, Up & Down, Converge, Diverge, Random, Walk, As Played, Chord ; cadences 1/1 à 1/32 (pointées et triolets) ; 1 à 4 octaves vers le haut, le bas ou les deux ; gate 5-200 % ; swing ; repeat ; humanize ; latch ; key sync ; thru ; canal de sortie. Séquenceur de 1 à 16 pas : on/off et vélocité, liaisons (TIE), transposition d'octave par pas. 14 presets d'usine et 8 mémoires utilisateur nommables (enregistrées avec le projet et dans les presets REAPER). Latence nulle.
 //tags: MIDI arpeggiator arp sequencer pattern
 //
@@ -636,6 +636,7 @@ slider18 >= 0.5 ? (
   thc6r = 0.6; thc6g = 0.36; thc6b = 0.09;
 );
 S  = floor(size_idx + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(size_idx + 0.5);
+gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/980, gfx_h/544))); ); // fit-to-window
 ox = max(0, floor((gfx_w - 980*S)/2));
 oy = max(0, floor((gfx_h - 544*S)/2));
 mx = (mouse_x - ox)/S;

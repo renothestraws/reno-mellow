@@ -1,8 +1,8 @@
 desc:RM1982debleed - ReNo Mellow 1982 (De-Bleeder)
 //tags: dynamics debleeder gate expander multiband crossover bleed
 //@author ReNo Mellow
-//@version 1.6
-//@changelog Factory presets: Kick Magic, Snare My Clean, Tom, Live Vocal, Buzzy Bass, Room Sidechain from Snare (presets do not change Size or color)
+//@version 1.7
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about Débleeder : gate/expandeur appliqué au-dessus d'un crossover réglable (200 Hz-5 kHz), le grave reste intact ; ratio, range, knee, hold, close, lookahead, side-chain filtré ou externe.
 //
 // ---------------------------------------------------------------------------
@@ -301,6 +301,7 @@ slider17 >= 0.5 ? (
   thc5r = 0.1; thc5g = 0.06; thc5b = 0.02;
 );
 S  = floor(slider15 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider15 + 0.5);
+gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/1060, gfx_h/412))); ); // fit-to-window
 ox = max(0, floor((gfx_w - 1060*S)/2));
 oy = max(0, floor((gfx_h - 412*S)/2));
 mx = (mouse_x - ox)/S;

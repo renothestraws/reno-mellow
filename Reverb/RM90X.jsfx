@@ -1,8 +1,8 @@
 desc:RM90X - ReNo Mellow 90X (Digital Multi-Effect Processor)
 //tags: multi-effect reverb early-reflections delay echo flanger chorus phaser tremolo symphonic pitch freeze gate compressor pan eq SPX90 vintage digital
 //@author ReNo Mellow
-//@version 1.4
-//@changelog Couleur verte par défaut (double-clic sur le nom = orange) ; nouvelle taille 200 %
+//@version 1.5
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about Multi-effet numérique inspiré de la Yamaha SPX90II : les 30 programmes d'usine (4 réverbes, early reflections, gate reverb, reverse gate, delay, echo, flanger, chorus, phasing, tremolo, symphonic, ADR noise gate, compressor, reverb & gate, 4 pitch change, 2 freeze, pan, triggered pan, delay vibrato, EQ paramétrique), mémoires utilisateur 31 à 90 avec titres, face avant opérationnelle (LCD 2 x 16, PARAMETER, BALANCE, STORE, RECALL, UTILITY, BYPASS), MIDI (notes et program change). Traitement interne à 31,25 kHz / 16 bits comme l'original, sans latence ; réverbes calées sur des réponses impulsionnelles de l'appareil.
 //
 // ---------------------------------------------------------------------------
@@ -1014,6 +1014,7 @@ spl1 = min(max(yr, -1), 1);
 // thème : orange ou vert (double-clic sur le nom du plug-in), mémorisé dans slider18
 slider18 >= 0.5 ? ( thc6r = 0.4; thc6g = 0.82; thc6b = 0.75; ) : ( thc6r = 0.93; thc6g = 0.62; thc6b = 0.22; );
 S  = floor(slider17 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider17 + 0.5);
+gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/1060, gfx_h/240))); ); // fit-to-window
 ox = max(0, floor((gfx_w - 1060*S)/2));
 oy = max(0, floor((gfx_h - 240*S)/2));
 mx = (mouse_x - ox)/S;

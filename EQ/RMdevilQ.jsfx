@@ -1,8 +1,8 @@
 desc:RMdevilQ - ReNo Mellow devil Q (Colored British 4-Band EQ)
 //tags: equalizer EQ inductor saturation colored 500-series british chandler-style
 //@author ReNo Mellow
-//@version 1.7
-//@changelog 12 factory presets: Vocal Silk, Vocal Forward, Kick Thump, Snare Fat Crack, Toms Round, Overheads Sheen, Bass Growl, Electric Guitar Bite, Acoustic Sparkle, Piano Clarity, Mix Bus Glue, Hot & Dirty (presets do not change Size)
+//@version 1.8
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about Égaliseur 4 bandes à l'anglaise inspiré du Chandler Little Devil : shelfs à condensateur, médiums à inductance avec Q hi/lo, low cut, et une couleur riche et épaisse réglable (HEAT).
 //
 // ---------------------------------------------------------------------------
@@ -418,6 +418,7 @@ spl1 = min(max(yr*calib_c*out_g, -1), 1);
 
 @gfx 300 1062
 S  = floor(slider14 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider14 + 0.5);
+gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/300, gfx_h/1062))); ); // fit-to-window
 ox = max(0, floor((gfx_w - 300*S)/2));
 oy = max(0, floor((gfx_h - 1062*S)/2)) + 34*S; // bandeau SIZE au-dessus du y = 0 logique
 mx = (mouse_x - ox)/S;

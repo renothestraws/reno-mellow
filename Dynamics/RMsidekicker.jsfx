@@ -1,7 +1,7 @@
 desc:RMsidekicker - ReNo Mellow sidechain shaper
 //@author ReNo Mellow
-//@version 1.2
-//@changelog Keyboard value entry: double-click a knob or its value, type, Enter (Esc = cancel)
+//@version 1.3
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about
 //  # RMsidekicker
 //  Sidechain-style ducking / pumping shaper.
@@ -530,6 +530,7 @@ function set_rate(i) ( slider2 = min(13, max(0, i)); sliderchange(slider2); );
 theme_set();
 sz = floor(slider17 + 0.5);
 sc = sz >= 4 ? 2 : 0.75 + 0.25 * sz;
+gfx_w > 0 && gfx_h > 0 ? ( sc = max(0.3, min(sc, min(gfx_w/LW, gfx_h/LH))); ); // fit-to-window
 sc != last_sc ? (
   gfx_setfont(1, "Arial", 13 * sc);
   gfx_setfont(2, "Arial", 24 * sc, 'b');

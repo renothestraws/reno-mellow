@@ -1,7 +1,7 @@
 desc:RMfreqshifter - ReNo Mellow frequency shifter
 //@author ReNo Mellow
-//@version 1.1
-//@changelog Moved to the Modulation category (no change to the sound)
+//@version 1.2
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about
 //  # RMfreqshifter
 //  Frequency shifter (inspired by the Kilohearts Frequency Shifter).
@@ -183,6 +183,7 @@ function parse_entry() local(i, n, c, v, frac, dv, neg, kk, ok)
 theme_set();
 sz = floor(slider3 + 0.5);
 sc = sz >= 4 ? 2 : 0.75 + 0.25 * sz;
+gfx_w > 0 && gfx_h > 0 ? ( sc = max(0.3, min(sc, min(gfx_w/LW, gfx_h/LH))); ); // fit-to-window
 sc != last_sc ? (
   gfx_setfont(1, "Arial", 13 * sc);
   gfx_setfont(2, "Arial", 24 * sc, 'b');

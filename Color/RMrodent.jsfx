@@ -1,8 +1,8 @@
 desc:RMrodent - ReNo Mellow Op-Amp Distortion (circuit model)
 //tags: distortion overdrive fuzz guitar pedal op-amp hard clipping filter
 //@author ReNo Mellow
-//@version 1.0
-//@changelog First release: op-amp distortion circuit model calibrated on the TSE R47 (8 renders): DISTORTION / FILTER / VOLUME with measured pot curves, op-amp with limited gain-bandwidth, hard diode clipping, IN CAL -12..+24 dBu (default -4), true bypass footswitch, HQ x2, response display, in/out peak meters.
+//@version 1.1
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about Distorsion à ampli op inspirée de la ProCo RAT (marque citée uniquement comme référence). Modèle du circuit calibré sur le plug-in TSE R47 : ampli op à bande passante limitée et gain jusqu'à ~67 dB (DISTORTION), écrêtage dur par diodes à la masse, filtre passe-bas FILTER, VOLUME. Latence nulle (HQ optionnel).
 //
 // ---------------------------------------------------------------------------
@@ -332,6 +332,7 @@ slider8 >= 0.5 ? (
   thc5r = 0.1; thc5g = 0.06; thc5b = 0.02;
 );
 S  = floor(slider7 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider7 + 0.5);
+gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/900, gfx_h/412))); ); // fit-to-window
 ox = max(0, floor((gfx_w - 900*S)/2));
 oy = max(0, floor((gfx_h - 412*S)/2));
 mx = (mouse_x - ox)/S;

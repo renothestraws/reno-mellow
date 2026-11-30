@@ -1,8 +1,8 @@
 desc:RM1373 - ReNo Mellow 1373 (Class-A Preamp EQ, 3 Mids)
 //tags: equalizer EQ preamp class-A neve-style 1073 harmonics
 //@author ReNo Mellow
-//@version 1.9
-//@changelog Factory presets for live mixing: Male Vocal, Female Vocal, Speech, Acoustic Guitar, Electric Guitar, Piano, Keys Pad, Bass, Kick, Snare, Toms, Overheads (presets do not change Size or color)
+//@version 1.10
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about Égaliseur de préampli classe A inspiré du Neve 1073, avec trois médiums au lieu d'un : shelfs Baxandall, médiums à inductance, harmoniques du LINE, phase, EQL.
 //
 // ---------------------------------------------------------------------------
@@ -504,6 +504,7 @@ slider18 >= 0.5 ? (
   thc8r = 1.0; thc8g = 0.86; thc8b = 0.55;
 );
 S  = floor(slider16 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider16 + 0.5);
+gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/1420, gfx_h/360))); ); // fit-to-window
 ox = max(0, floor((gfx_w - 1420*S)/2));
 oy = max(0, floor((gfx_h - 360*S)/2));
 mx = (mouse_x - ox)/S;

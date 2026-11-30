@@ -1,8 +1,8 @@
 desc:RMdrumsat - ReNo Mellow Drum Saturator (mirror EQ + 4000 saturation)
 //tags: drums saturation drive color harmonics mirror eq shelf meter vu peak
 //@author ReNo Mellow
-//@version 1.1
-//@changelog Keyboard value entry: double-click a knob or its value, type, Enter (Esc = cancel)
+//@version 1.2
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about Saturation pour la batterie : le grave est atténué de 12 dB (low shelf 1 kHz) avant la saturation "4000", puis restitué à l'identique après, pour ne pas surcharger la saturation avec les basses. DRIVE (couleur à volume constant), GAIN propre, VU-mètres calibrables, crête-mètre, clipper interne, HQ optionnel.
 //
 // ---------------------------------------------------------------------------
@@ -373,6 +373,7 @@ slider8 >= 0.5 ? (
   thc5r = 0.1; thc5g = 0.06; thc5b = 0.02;
 );
 S  = floor(slider4 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider4 + 0.5);
+gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/1060, gfx_h/412))); ); // fit-to-window
 ox = max(0, floor((gfx_w - 1060*S)/2));
 oy = max(0, floor((gfx_h - 412*S)/2));
 mx = (mouse_x - ox)/S;

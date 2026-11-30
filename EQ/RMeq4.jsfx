@@ -1,8 +1,8 @@
 desc:RMeq4 - ReNo Mellow EQ4 (6-Band Air EQ)
 //tags: equalizer EQ air band shelf maag-style
 //@author ReNo Mellow
-//@version 1.7
-//@changelog Keyboard value entry: double-click a knob or its value, type, Enter (Esc = cancel)
+//@version 1.8
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about Égaliseur 6 bandes inspiré du Maag EQ4 : cloches larges calées sur les relevés, shelf 2,5 kHz et Air Band (2,5 à 40 kHz) aux aigus soyeux.
 //
 // ---------------------------------------------------------------------------
@@ -329,6 +329,7 @@ slider13 >= 0.5 ? (
   thc6r = 0.93; thc6g = 0.62; thc6b = 0.22;
 );
 S  = floor(slider11 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider11 + 0.5);
+gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/300, gfx_h/962))); ); // fit-to-window
 ox = max(0, floor((gfx_w - 300*S)/2));
 oy = max(0, floor((gfx_h - 962*S)/2)) + 34*S; // bandeau SIZE au-dessus du y = 0 logique
 mx = (mouse_x - ox)/S;

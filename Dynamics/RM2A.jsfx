@@ -1,8 +1,8 @@
 desc:RM2A - ReNo Mellow 2A (Optical Leveling Amplifier)
 //tags: dynamics compressor leveler opto optical LA-2A tube
 //@author ReNo Mellow
-//@version 1.3
-//@changelog Keyboard value entry: double-click a knob or its value, type, Enter (Esc = cancel)
+//@version 1.4
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about Leveler optique inspiré du LA-2A : cellule T4 modélisée (release en deux temps avec mémoire), modes Compress/Limit, Classic/Vintage.
 //
 // ---------------------------------------------------------------------------
@@ -392,6 +392,7 @@ slider10 >= 0.5 ? (
   thc7r = 0.97; thc7g = 0.87; thc7b = 0.6;
 );
 S  = floor(slider6 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider6 + 0.5);
+gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/640, gfx_h/310))); ); // fit-to-window
 ox = max(0, floor((gfx_w - 640*S)/2));
 oy = max(0, floor((gfx_h - 310*S)/2));
 mx = (mouse_x - ox)/S;

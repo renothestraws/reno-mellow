@@ -1,8 +1,8 @@
 desc:RMoneshot - ReNo Mellow Smart One-Shot (velocity, random and rhythm aware drum sample player)
 //tags: sampler one-shot drum snare kick velocity humanize instrument
 //@author ReNo Mellow
-//@version 1.10
-//@changelog Keyboard value entry: double-click a knob or its value, type, Enter (Esc = cancel)
+//@version 1.11
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about Lecteur d'échantillon one-shot intelligent (snare et kick) : un seul sample = la frappe de référence à vélocité 100 ; niveau, timbre (fût / clic de batte), résonance, attaque et pitch recalculés selon la vélocité d'après un modèle calé sur des séries réelles de 12 vélocités ; variations aléatoires (pas d'effet mitraillette), roulements rapides et alternance des mains, étouffement du coup précédent ; volume, pitch, ADSR, dynamic range ; glisser-déposer WAV/OGG (mono, stéréo ou multicanal).
 //
 // ---------------------------------------------------------------------------
@@ -538,6 +538,7 @@ slider11 >= 0.5 ? (
   thc5r = 0.1; thc5g = 0.06; thc5b = 0.02;
 );
 S  = floor(slider9 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider9 + 0.5);
+gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/1060, gfx_h/412))); ); // fit-to-window
 ox = max(0, floor((gfx_w - 1060*S)/2));
 oy = max(0, floor((gfx_h - 412*S)/2));
 mx = (mouse_x - ox)/S;

@@ -1,8 +1,8 @@
 desc:RMmuffin - ReNo Mellow Sustaining Fuzz (circuit model, 4 versions)
 //tags: fuzz distortion sustain guitar pedal transistor mid scoop
 //@author ReNo Mellow
-//@version 1.0
-//@changelog First release: sustaining fuzz circuit model after the Big Muff schematics, 4 versions (US / NYC, RAM / Ram's Head, USSR / Green Russian, TRI / Triangle): input transistor, two diode clipping stages, SUSTAIN (48 dB range), passive TONE with mid scoop, recovery stage, VOLUME; x4 oversampling (HQ x8) with no added latency, IN CAL -12..+24 dBu (default -4), true bypass footswitch.
+//@version 1.1
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about Fuzz à fort sustain inspirée de l'Electro-Harmonix Big Muff Pi (marque citée uniquement comme référence). Modèle d'après le schéma : étage d'entrée à transistor, deux étages d'écrêtage à diodes dans la contre-réaction, filtre TONE passif (passe-bas / passe-haut mélangés, creux de médiums), étage de récupération, VOLUME. Quatre versions : US (NYC), RAM (Ram's Head), USSR (Green Russian), TRI (Triangle). Suréchantillonnage x4 sans latence (HQ x8).
 //
 // ---------------------------------------------------------------------------
@@ -346,6 +346,7 @@ slider9 >= 0.5 ? (
   thc5r = 0.1; thc5g = 0.06; thc5b = 0.02;
 );
 S  = floor(slider8 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider8 + 0.5);
+gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/900, gfx_h/412))); ); // fit-to-window
 ox = max(0, floor((gfx_w - 900*S)/2));
 oy = max(0, floor((gfx_h - 412*S)/2));
 mx = (mouse_x - ox)/S;

@@ -1,7 +1,7 @@
 desc:RM1982Delay - ReNo Mellow multi-model multi-tap delay
 //@author ReNo Mellow
-//@version 1.1
-//@changelog 12 classic factory presets: slapback, dotted eighth, vocal throw, ping pong, bucket brigade, dark analog, 80s digital, old radio, doubler, Haas widener, tape runaway, dub (presets do not change Size or color)
+//@version 1.2
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about
 //  # RM1982Delay
 //  Multi-model, multi-tap delay: 23 characters from 1940s tape to telephone lines, up to 6 taps.
@@ -814,6 +814,7 @@ theme_set();
 g_sel = max(0, min(5, floor(slider3 + 0.5)));
 sz = floor(slider4 + 0.5);
 sc = sz >= 4 ? 2 : 0.75 + 0.25 * sz;
+gfx_w > 0 && gfx_h > 0 ? ( sc = max(0.3, min(sc, min(gfx_w/LW, gfx_h/LH))); ); // fit-to-window
 sc != last_sc ? (
   gfx_setfont(1, "Arial", 12 * sc, 'b');
   gfx_setfont(2, "Arial", 24 * sc, 'b');

@@ -1,8 +1,8 @@
 desc:RM1982Gate - ReNo Mellow 1982 (Gate / Expander)
 //tags: dynamics gate expander noise-gate downward-expander lookahead
 //@author ReNo Mellow
-//@version 1.8
-//@changelog Factory presets: Snare Start, Kick Start, Tom Start, All Around Expander (presets do not change Size or color)
+//@version 1.9
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about Gate/expandeur inspiré du FabFilter Pro-G : ratio jusqu'à l'infini, range, knee, attack/hold/release, hystérésis (close), lookahead, side-chain filtré ou externe, audition, mix.
 //
 // ---------------------------------------------------------------------------
@@ -258,6 +258,7 @@ slider17 >= 0.5 ? (
   thc5r = 0.1; thc5g = 0.06; thc5b = 0.02;
 );
 S  = floor(slider15 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider15 + 0.5);
+gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/1060, gfx_h/412))); ); // fit-to-window
 ox = max(0, floor((gfx_w - 1060*S)/2));
 oy = max(0, floor((gfx_h - 412*S)/2));
 mx = (mouse_x - ox)/S;

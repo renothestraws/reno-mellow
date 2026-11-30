@@ -1,8 +1,8 @@
 desc:RM1176 - ReNo Mellow 1176 (FET Limiting Amplifier)
 //tags: dynamics compressor limiter FET 1176
 //@author ReNo Mellow
-//@version 1.4
-//@changelog Factory presets: Dr Pepper, CLA Vox, Samara Vox, Bones Howe, All Buttons In, Snare Punch, Kick Tight (presets do not change Size or color)
+//@version 1.5
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about Compresseur/limiteur FET inspiré du 1176 : ratios 4/8/12/20 et all-buttons, attaque et release ultra-rapides, Punch, Analog, Calib.
 //
 // ---------------------------------------------------------------------------
@@ -308,6 +308,7 @@ slider12 >= 0.5 ? (
   thc7r = 0.97; thc7g = 0.87; thc7b = 0.6;
 );
 S  = floor(slider8 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider8 + 0.5);
+gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/640, gfx_h/310))); ); // fit-to-window
 ox = max(0, floor((gfx_w - 640*S)/2));
 oy = max(0, floor((gfx_h - 310*S)/2));
 mx = (mouse_x - ox)/S;

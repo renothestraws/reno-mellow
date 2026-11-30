@@ -1,8 +1,8 @@
 desc:RMeqp1A - ReNo Mellow EQP-1A (Passive Tube Program Equalizer)
 //tags: equalizer EQ passive tube program pultec-style
 //@author ReNo Mellow
-//@version 1.9
-//@changelog Classic factory presets: kick low end trick, bass, snare, toms, overheads, vocals, guitars, master, Scheps Master (presets do not change Size or color)
+//@version 1.10
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about Égaliseur passif à lampes inspiré du Pultec EQP-1A : courbes calculées par analyse nodale, boost et cut simultanés (truc Pultec), étage à lampes bypassable, HPF/LPF, vumètres LED.
 //
 // ---------------------------------------------------------------------------
@@ -489,6 +489,7 @@ slider17 >= 0.5 ? (
   thc6r = 0.93; thc6g = 0.62; thc6b = 0.22;
 );
 S  = floor(slider12 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider12 + 0.5);
+gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/1200, gfx_h/400))); ); // fit-to-window
 ox = max(0, floor((gfx_w - 1200*S)/2));
 oy = max(0, floor((gfx_h - 400*S)/2));
 mx = (mouse_x - ox)/S;

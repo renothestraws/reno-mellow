@@ -1,8 +1,8 @@
 desc:RMdrumachine - ReNo Mellow Drum Machine (16-pad sample player + step sequencer)
 //tags: drum machine sampler sequencer step 808 909 linn mpc trigger midi instrument
 //@author ReNo Mellow
-//@version 1.10
-//@changelog Classé dans la catégorie Instruments de REAPER (tag « instrument »)
+//@version 1.11
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about Boîte à rythmes / lecteur d'échantillons 16 pads (esprit 808, 909, Linn, Akai) : 4 kits fournis (Doves, IWDwS, Vogue, Monday), Load/Save kit, glisser-déposer de WAV/OGG, notes MIDI réglables, déclenchement MIDI, CV (entrées audio 1-6) et step séquenceur 16 pas par pad avec 8 motifs (A-H, notes 101-108), accent, ghost, découpe des pas, swing, play style push/laid back, half/double time ; choke des hi-hats, anti machine gun, couches, 8 sorties, sortie MIDI.
 //
 // ---------------------------------------------------------------------------
@@ -745,6 +745,7 @@ slider65 >= 0.5 ? (
   thc5r = 0.1; thc5g = 0.06; thc5b = 0.02;
 );
 S  = floor(size_ + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(size_ + 0.5);
+gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/1060, gfx_h/620))); ); // fit-to-window
 ox = max(0, floor((gfx_w - 1060*S)/2));
 oy = max(0, floor((gfx_h - 620*S)/2));
 mx = (mouse_x - ox)/S;

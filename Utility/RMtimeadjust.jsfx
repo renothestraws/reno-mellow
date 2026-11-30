@@ -1,7 +1,7 @@
 desc:RMtimeadjust - ReNo Mellow time adjustment (positive or negative delay)
 //@author ReNo Mellow
-//@version 1.0
-//@changelog First release: delay in ms + samples, negative delay through PDC, total in ms / samples / distance, polarity invert
+//@version 1.1
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about
 //  # RMtimeadjust
 //  Time alignment delay: move a track later (positive delay) or earlier (negative delay).
@@ -165,6 +165,7 @@ function draw_box(i, lab) local(x, w)
 theme_set();
 sz = floor(slider4 + 0.5);
 sc = sz >= 4 ? 2 : 0.75 + 0.25 * sz;
+gfx_w > 0 && gfx_h > 0 ? ( sc = max(0.3, min(sc, min(gfx_w/LW, gfx_h/LH))); ); // fit-to-window
 sc != last_sc ? (
   gfx_setfont(1, "Arial", 12 * sc, 'b');
   gfx_setfont(2, "Arial", 24 * sc, 'b');

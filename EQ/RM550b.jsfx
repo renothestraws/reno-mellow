@@ -1,8 +1,8 @@
 desc:RM550b - ReNo Mellow 550b (Discrete 4-Band EQ)
 //tags: equalizer EQ proportional-q 500-series api-style 550b
 //@author ReNo Mellow
-//@version 1.5
-//@changelog Factory presets for live mixing: Male Vocal, Female Vocal, Speech, Acoustic Guitar, Electric Guitar, Piano, Keys Pad, Bass, Kick, Snare, Toms, Overheads (presets do not change Size or color)
+//@version 1.6
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about Égaliseur 4 bandes inspiré de l'API 550b : Q proportionnel réciproque calé sur les courbes d'usine, crans de gain, shelf/cloche en HF et LF, couleur ampli discret + transfo.
 //
 // ---------------------------------------------------------------------------
@@ -386,6 +386,7 @@ spl1 = min(max(yr*calib_c*out_g, -1), 1);
 
 @gfx 300 1054
 S  = floor(slider14 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider14 + 0.5);
+gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/300, gfx_h/1054))); ); // fit-to-window
 ox = max(0, floor((gfx_w - 300*S)/2));
 oy = max(0, floor((gfx_h - 1054*S)/2)) + 34*S; // bandeau SIZE au-dessus du y = 0 logique
 mx = (mouse_x - ox)/S;

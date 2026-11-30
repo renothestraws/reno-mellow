@@ -1,8 +1,8 @@
 desc:RM1982Verb - ReNo Mellow convolution reverb (IR loader, zero latency, attack, predelay, decay, mod, width, output EQ)
 //tags: reverb convolution impulse response ir zero latency predelay decay width eq
 //@author ReNo Mellow
-//@version 1.5
-//@changelog IR Buddy now comes as its own package "ReNo Mellow - IR Buddy" (shared with RMampsim): install it once from ReaPack (Scripts category) or packages/IR Buddy.ReaperPkg.
+//@version 1.6
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about
 //  # RM1982Verb
 //  Convolution reverb in the 1982 series. Load your own impulse responses (WAV, mono or stereo, up to 10 s).
@@ -864,6 +864,7 @@ function kbx_apply(i) local(v)
 );
 
 S  = floor(slider14 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider14 + 0.5);
+gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/1220, gfx_h/470))); ); // fit-to-window
 ox = max(0, floor((gfx_w - 1220*S)/2));
 oy = max(0, floor((gfx_h - 470*S)/2));
 mx = (mouse_x - ox)/S;

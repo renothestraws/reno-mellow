@@ -1,8 +1,8 @@
 desc:RMtownQ - ReNo Mellow town Q (7-Band Passive Graphic EQ)
 //tags: equalizer EQ graphic passive inductor stepped motown-style detroit
 //@author ReNo Mellow
-//@version 1.4
-//@changelog Keyboard value entry: double-click a knob or its value, type, Enter (Esc = cancel)
+//@version 1.5
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about Égaliseur graphique passif 7 bandes inspiré de l'EQ Motown (MotorCity) : commutateurs rotatifs ±8 dB par crans de 1 dB, Q proportionnel, gain général, transfos.
 //
 // ---------------------------------------------------------------------------
@@ -313,6 +313,7 @@ spl1 = min(max(yr*calib_c*out_g, -1), 1);
 
 @gfx 1560 380
 S  = floor(slider12 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider12 + 0.5);
+gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/1560, gfx_h/380))); ); // fit-to-window
 ox = max(0, floor((gfx_w - 1560*S)/2));
 oy = max(0, floor((gfx_h - 380*S)/2));
 mx = (mouse_x - ox)/S;

@@ -1,8 +1,8 @@
 desc:RM808screamer - ReNo Mellow Mid-Hump Overdrive (circuit model)
 //tags: overdrive drive distortion guitar pedal mid hump diode clipping
 //@author ReNo Mellow
-//@version 1.0
-//@changelog First release: overdrive circuit model calibrated on a real TS808 reissue (7 captures). OVERDRIVE / TONE / LEVEL with measured pot curves (LEVEL +3 dB headroom), IN CAL -12..+24 dBu (default 0), ON / BYPASS footswitch with the pedal's buffered bypass, HQ x2, response display, in/out peak meters.
+//@version 1.1
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about Overdrive à bosse de médiums inspirée de l'Ibanez TS808 Tube Screamer (marque citée uniquement comme référence). Modèle du circuit calibré sur une vraie pédale : étage de gain 720 Hz avec diodes et 51 pF dans la contre-réaction (résolu échantillon par échantillon), tonalité active, LEVEL, buffers d'entrée et de sortie. Latence nulle (HQ optionnel).
 //
 // ---------------------------------------------------------------------------
@@ -315,6 +315,7 @@ slider8 >= 0.5 ? (
   thc5r = 0.1; thc5g = 0.06; thc5b = 0.02;
 );
 S  = floor(slider7 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider7 + 0.5);
+gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/900, gfx_h/412))); ); // fit-to-window
 ox = max(0, floor((gfx_w - 900*S)/2));
 oy = max(0, floor((gfx_h - 412*S)/2));
 mx = (mouse_x - ox)/S;

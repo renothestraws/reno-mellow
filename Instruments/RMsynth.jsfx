@@ -1,8 +1,8 @@
 desc:RMsynth - ReNo Mellow Wavetable Synth (Serum-inspired, presets by category)
 //tags: synth synthesizer wavetable instrument serum unison filter lfo matrix
 //@author ReNo Mellow
-//@version 1.2
-//@changelog 1.2 : 128 presets d'usine (16 par catégorie au lieu de 6), niveaux recalibrés, limiteur de sécurité caché (aucune sortie au-dessus de 0 dBFS), MASTER jusqu'à +12 dB. 1.1 : correction des notes fantômes et des éclairs dans l'interface (variables partagées entre l'interface et le moteur audio). 1.0 : 2 oscillateurs wavetable (10 tables, 14 warps, unisson 8 voix), sub, noise, filtre 9 types, 3 enveloppes, 2 LFO, matrice 8 slots avec glisser-déposer, 6 effets, presets par catégorie (128 d'usine + 64 utilisateur)
+//@version 1.3
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about Synthétiseur wavetable dans l'esprit de Serum (Xfer Records), façade ReNo Mellow. Oscillateurs A/B à tables d'onde générées (BASIC, PWM, SYNC, HARMO, VOWEL, ORGAN, FM, FOLD, GLASS, SPECTRAL) sans aliasing (mip-maps), 14 modes de warp (sync, bend, PWM, asym, mirror, flip, quantize, FM/AM/RM), unisson jusqu'à 8 voix (detune, blend, largeur), sub, bruit coloré, filtre (LP/HP/BP 12-24, ladder, notch, peak), 3 enveloppes AHDSR, 2 LFO (synchro tempo, trig/free/env, rise), matrice de modulation 8 slots (glisser ENV/LFO sur un potard), mono/legato/glide, effets (distorsion, chorus, delay, reverb, compresseur, EQ). Presets rangés par type : BASS, LEAD, PAD, ANALOG, PLUCK, KEYS, BELL, FX (16 presets d'usine + 8 emplacements utilisateur par catégorie).
 //
 // ---------------------------------------------------------------------------
@@ -1354,6 +1354,7 @@ slider139 >= 0.5 ? (
 );
 size_ = floor(slider138 + 0.5);
 S  = size_ >= 4 ? 2 : 0.75 + 0.25*size_;
+gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/1100, gfx_h/676))); ); // fit-to-window
 ox = max(0, floor((gfx_w - 1100*S)/2));
 oy = max(0, floor((gfx_h - 676*S)/2));
 mx = (mouse_x - ox)/S;

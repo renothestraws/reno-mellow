@@ -1,8 +1,8 @@
 desc:RMEL8 - ReNo Mellow EL8 (Distressor-style compressor)
 //tags: dynamics compressor limiter distortion VCA distressor EL8
 //@author ReNo Mellow
-//@version 1.4
-//@changelog Factory presets: Drums Buss, Bass Opto, Snare Grabber, Kick Pop Classic, Anything sound better (presets do not change Size or color)
+//@version 1.5
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about Compresseur de caractère inspiré du Distressor : ratios de 1:1 à Nuke, détecteur HP/Band/Link, Dist2/Dist3, Mix, Smooth.
 //
 // ---------------------------------------------------------------------------
@@ -517,6 +517,7 @@ slider17 >= 0.5 ? (
   thc6r = 0.93; thc6g = 0.62; thc6b = 0.22;
 );
 S  = floor(slider12 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider12 + 0.5);
+gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/640, gfx_h/310))); ); // fit-to-window
 ox = max(0, floor((gfx_w - 640*S)/2));
 oy = max(0, floor((gfx_h - 310*S)/2));
 mx = (mouse_x - ox)/S;

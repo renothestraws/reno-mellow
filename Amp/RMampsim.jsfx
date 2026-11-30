@@ -1,8 +1,8 @@
 desc:RMampsim - ReNo Mellow NAM amp player (A2 models, cab IR loader, zero latency)
 //tags: amp simulator guitar bass neural amp modeler nam a2 capture cabinet impulse response ir zero latency
 //@author ReNo Mellow
-//@version 1.1
-//@changelog New ANTI HISS knob: 24 dB/oct low-pass (Butterworth, no resonance), OFF then 20 kHz down to 4 kHz, finest between 10 and 4 kHz.
+//@version 1.2
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about
 //  # RMampsim
 //  Neural Amp Modeler (NAM) A2 player + cabinet impulse response, zero latency.
@@ -4434,6 +4434,7 @@ function kbx_apply(i) local(v)
 );
 
 S  = floor(slider13 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider13 + 0.5);
+gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/1060, gfx_h/470))); ); // fit-to-window
 ox = max(0, floor((gfx_w - 1060*S)/2));
 oy = max(0, floor((gfx_h - 470*S)/2));
 mx = (mouse_x - ox)/S;

@@ -1,8 +1,8 @@
 desc:RM1982clip - ReNo Mellow 1982 (Clipper)
 //tags: dynamics clipper soft-clip limiter loudness
 //@author ReNo Mellow
-//@version 1.5
-//@changelog Keyboard value entry: double-click a knob or its value, type, Enter (Esc = cancel)
+//@version 1.6
+//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
 //@about Clipper : seuil, gain d'entrée, knee de dur à doux, gain de sortie, affichage de la forme d'onde avant/après, HQ.
 //
 // ---------------------------------------------------------------------------
@@ -221,6 +221,7 @@ slider7 >= 0.5 ? (
   thc5r = 0.1; thc5g = 0.06; thc5b = 0.02;
 );
 S  = floor(slider5 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider5 + 0.5);
+gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/1060, gfx_h/412))); ); // fit-to-window
 ox = max(0, floor((gfx_w - 1060*S)/2));
 oy = max(0, floor((gfx_h - 412*S)/2));
 mx = (mouse_x - ox)/S;
