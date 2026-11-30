@@ -32,6 +32,7 @@ Glisser le fichier dans la fenêtre de REAPER pour l'installer.
 | EQ | RMdevilQ | 1.9 | [RMdevilQ.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMdevilQ.ReaperPkg) |
 | EQ | RMeq4 | 1.9 | [RMeq4.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMeq4.ReaperPkg) |
 | EQ | RMeqp1A | 1.11 | [RMeqp1A.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMeqp1A.ReaperPkg) |
+| EQ | RMtonalGE9 | 1.0 | [RMtonalGE9.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMtonalGE9.ReaperPkg) |
 | EQ | RMtownQ | 1.6 | [RMtownQ.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMtownQ.ReaperPkg) |
 | EQ | RMvioletQ | 1.5 | [RMvioletQ.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMvioletQ.ReaperPkg) |
 | Color | RM1982Bass | 2.2 | [RM1982Bass.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982Bass.ReaperPkg) |

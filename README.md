@@ -39,6 +39,7 @@ Collection de compresseurs, processeurs de dynamique, égaliseurs, effets de cou
 | **RMvioletQ** | Égaliseur passif stéréo de mastering (inspiré du Manley Massive Passive Mastering) |
 | **RMdevilQ** | Égaliseur 4 bandes très coloré (inspiré du Chandler Little Devil) |
 | **RMtownQ** | Égaliseur graphique passif 7 bandes (inspiré de l'EQ Motown) |
+| **RMtonalGE9** | Égaliseur graphique 9 bandes au format pédale dont les fréquences suivent l'accordage choisi (C à B, diapason 432-446 Hz), modèle analogique (inspiré des MXR 10-band / Boss GE-7) |
 | **RM1982Fletcher** | Égaliseur original à un bouton (courbes de Fletcher-Munson) |
 | **RMcleanEQ** | EQ précise et transparente inspirée du Pro-Q 3 : 10 bandes, cuts jusqu'à 96 dB/oct, Mid/Side, solo, analyseur |
 
