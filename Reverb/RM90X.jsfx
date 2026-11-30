@@ -1,8 +1,8 @@
 desc:RM90X - ReNo Mellow 90X (Digital Multi-Effect Processor)
 //tags: multi-effect reverb early-reflections delay echo flanger chorus phaser tremolo symphonic pitch freeze gate compressor pan eq SPX90 vintage digital
 //@author ReNo Mellow
-//@version 1.5
-//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
+//@version 1.6
+//@changelog Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed
 //@about Multi-effet numérique inspiré de la Yamaha SPX90II : les 30 programmes d'usine (4 réverbes, early reflections, gate reverb, reverse gate, delay, echo, flanger, chorus, phasing, tremolo, symphonic, ADR noise gate, compressor, reverb & gate, 4 pitch change, 2 freeze, pan, triggered pan, delay vibrato, EQ paramétrique), mémoires utilisateur 31 à 90 avec titres, face avant opérationnelle (LCD 2 x 16, PARAMETER, BALANCE, STORE, RECALL, UTILITY, BYPASS), MIDI (notes et program change). Traitement interne à 31,25 kHz / 16 bits comme l'original, sans latence ; réverbes calées sur des réponses impulsionnelles de l'appareil.
 //
 // ---------------------------------------------------------------------------
@@ -1013,8 +1013,7 @@ spl1 = min(max(yr, -1), 1);
 @gfx 1060 240
 // thème : orange ou vert (double-clic sur le nom du plug-in), mémorisé dans slider18
 slider18 >= 0.5 ? ( thc6r = 0.4; thc6g = 0.82; thc6b = 0.75; ) : ( thc6r = 0.93; thc6g = 0.62; thc6b = 0.22; );
-S  = floor(slider17 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider17 + 0.5);
-gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/1060, gfx_h/240))); ); // fit-to-window
+S = max(0.5, min(3, min(gfx_w/1060, gfx_h/240))); // free resize: the UI follows the window size
 ox = max(0, floor((gfx_w - 1060*S)/2));
 oy = max(0, floor((gfx_h - 240*S)/2));
 mx = (mouse_x - ox)/S;
@@ -1323,13 +1322,7 @@ draw_btn(274, oby, 60, 22, slider15 < 0.5 && slider16 < 0.5, "STEREO");
 draw_btn(338, oby, 60, 22, slider15 < 0.5 && slider16 >= 0.5, "MONO");
 gfx_setfont(3); col(0.55,0.54,0.50);
 text_l(420, oby + 6, "LCD: DRAG / WHEEL = DATA    SHIFT = FINE    CTRL+CLICK = DEFAULT");
-gfx_setfont(3); col(0.85,0.82,0.75); text_l(850, oby + 6, "SIZE");
 szx = 880; sz = floor(slider17 + 0.5);
-draw_btn(szx, oby, 31.4, 22, sz == 0, "75");
-draw_btn(szx + 34.4, oby, 31.4, 22, sz == 1, "100");
-draw_btn(szx + 68.8, oby, 31.4, 22, sz == 2, "125");
-draw_btn(szx + 103.2, oby, 31.4, 22, sz == 3, "150");
-draw_btn(szx + 137.6, oby, 31.4, 22, sz == 4, "200");
 
 // ---- Souris ---------------------------------------------------------------------------
 md = mouse_cap & 1;
@@ -1359,12 +1352,7 @@ g_ctrl = mouse_cap & 4;
   ) : in_rect(84, oby, 68, 22) ? ( slider15 = 0; slider_automate(2^14); ) :
     in_rect(156, oby, 68, 22) ? ( slider15 = 1; slider_automate(2^14); ) :
     in_rect(274, oby, 60, 22) ? ( slider16 = 0; slider_automate(2^15); ) :
-    in_rect(338, oby, 60, 22) ? ( slider16 = 1; slider_automate(2^15); ) :
-    in_rect(szx + 0.0, oby, 31.4, 22) ? ( slider17 = 0; sliderchange(2^16); ) :
-    in_rect(szx + 34.4, oby, 31.4, 22) ? ( slider17 = 1; sliderchange(2^16); ) :
-    in_rect(szx + 68.8, oby, 31.4, 22) ? ( slider17 = 2; sliderchange(2^16); ) :
-    in_rect(szx + 103.2, oby, 31.4, 22) ? ( slider17 = 3; sliderchange(2^16); ) :
-    in_rect(szx + 137.6, oby, 31.4, 22) ? ( slider17 = 4; sliderchange(2^16); );
+    in_rect(338, oby, 60, 22) ? ( slider16 = 1; slider_automate(2^15); );
 );
 // répétition des touches DEC / INC / MEMORY
 (md && hold_id > 0 && gnow - hold_t0 > 0.4 && gnow - hold_last > 0.06) ? (

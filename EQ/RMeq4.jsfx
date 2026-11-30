@@ -1,8 +1,8 @@
 desc:RMeq4 - ReNo Mellow EQ4 (6-Band Air EQ)
 //tags: equalizer EQ air band shelf maag-style
 //@author ReNo Mellow
-//@version 1.8
-//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
+//@version 1.9
+//@changelog Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed
 //@about Égaliseur 6 bandes inspiré du Maag EQ4 : cloches larges calées sur les relevés, shelf 2,5 kHz et Air Band (2,5 à 40 kHz) aux aigus soyeux.
 //
 // ---------------------------------------------------------------------------
@@ -321,17 +321,16 @@ pk_hold > 0 ? pk_hold -= 1;
 spl0 = min(max(zl, -1), 1);
 spl1 = min(max(zr, -1), 1);
 
-@gfx 300 962
+@gfx 300 928
 // thème : orange ou vert (double-clic sur le nom du plug-in), mémorisé dans slider13
 slider13 >= 0.5 ? (
   thc6r = 0.4; thc6g = 0.82; thc6b = 0.75;
 ) : (
   thc6r = 0.93; thc6g = 0.62; thc6b = 0.22;
 );
-S  = floor(slider11 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider11 + 0.5);
-gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/300, gfx_h/962))); ); // fit-to-window
+S = max(0.5, min(3, min(gfx_w/300, gfx_h/928))); // free resize: the UI follows the window size
 ox = max(0, floor((gfx_w - 300*S)/2));
-oy = max(0, floor((gfx_h - 962*S)/2)) + 34*S; // bandeau SIZE au-dessus du y = 0 logique
+oy = max(0, floor((gfx_h - 928*S)/2));
 mx = (mouse_x - ox)/S;
 my = (mouse_y - oy)/S;
 
@@ -344,15 +343,7 @@ gfx_setfont(5, "Arial", max(5, floor(10*S)));
 // ---- Façade bleue ------------------------------------------------------------------------
 col(0.08,0.10,0.14); gfx_rect(0,0,gfx_w,gfx_h);
 
-// ---- Bandeau SIZE (en haut : toujours visible) ----------------------------------
-col(0.06,0.06,0.065); rct(6, -28, 288, 28, 1);
-gfx_setfont(5); col(0.85,0.82,0.75); text_c(29, -14, "SIZE");
 gfx_setfont(1); tsz_i = floor(slider11 + 0.5); tsz_n = 0;
-loop(5,
-  tsz_n == 0 ? strcpy(#tsz, "75%") : tsz_n == 1 ? strcpy(#tsz, "100%") : tsz_n == 2 ? strcpy(#tsz, "125%") : tsz_n == 3 ? strcpy(#tsz, "150%") : strcpy(#tsz, "200%");
-  draw_btn(52 + tsz_n*48.4, -25, 44.4, 22, tsz_i == tsz_n, #tsz);
-  tsz_n += 1;
-);
 col(0.17,0.53,0.86); rct(6,6,288,866,1);
 col(0.24,0.62,0.93); rct(6,6,288,3,1);
 col(0.11,0.40,0.70); rct(6,869,288,3,1);
@@ -586,7 +577,6 @@ mb1 = mouse_cap & 1;
   dist(196, 898) < 13 ? drag = 10;
   dist(84, 812) < 22 ? set_sl(8, slider8 >= 0.5 ? 0 : 1);
   in_rect(250, 887, 42, 22) ? set_sl(12, slider12 >= 0.5 ? 0 : 1);
-  tsz_n = 0; loop(5, in_rect(52 + tsz_n*48.4, -25, 44.4, 22) ? (slider11 = tsz_n; sliderchange(slider11);); tsz_n += 1;);
   start = drag > 0 ? slider(drag) : 0;
   (drag > 0 && (mouse_cap & 4)) ? ( set_sl(drag, 0); drag = 0; );
 );

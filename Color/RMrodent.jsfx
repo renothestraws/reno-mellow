@@ -1,8 +1,8 @@
 desc:RMrodent - ReNo Mellow Op-Amp Distortion (circuit model)
 //tags: distortion overdrive fuzz guitar pedal op-amp hard clipping filter
 //@author ReNo Mellow
-//@version 1.1
-//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
+//@version 1.2
+//@changelog Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed
 //@about Distorsion à ampli op inspirée de la ProCo RAT (marque citée uniquement comme référence). Modèle du circuit calibré sur le plug-in TSE R47 : ampli op à bande passante limitée et gain jusqu'à ~67 dB (DISTORTION), écrêtage dur par diodes à la masse, filtre passe-bas FILTER, VOLUME. Latence nulle (HQ optionnel).
 //
 // ---------------------------------------------------------------------------
@@ -331,8 +331,7 @@ slider8 >= 0.5 ? (
   thc2r = 1.0; thc2g = 0.7; thc2b = 0.2;
   thc5r = 0.1; thc5g = 0.06; thc5b = 0.02;
 );
-S  = floor(slider7 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider7 + 0.5);
-gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/900, gfx_h/412))); ); // fit-to-window
+S = max(0.5, min(3, min(gfx_w/900, gfx_h/412))); // free resize: the UI follows the window size
 ox = max(0, floor((gfx_w - 900*S)/2));
 oy = max(0, floor((gfx_h - 412*S)/2));
 mx = (mouse_x - ox)/S;
@@ -457,15 +456,9 @@ gfx_setfont(6); col(0.55,0.56,0.60); text_c(RX + 318, 309, "CLIP");
 // ---- Bandeau -------------------------------------------------------------------------
 gfx_setfont(1);
 draw_btn(470, 377, 60, 24, slider6 >= 0.5, "HQ");
-gfx_setfont(3); col(0.62,0.63,0.66); text_c(658, 389, "SIZE");
 gfx_setfont(1);
 sz = floor(slider7 + 0.5);
 ui = 0;
-loop(5,
-  ui == 0 ? strcpy(#s, "75%") : ui == 1 ? strcpy(#s, "100%") : ui == 2 ? strcpy(#s, "125%") : ui == 3 ? strcpy(#s, "150%") : strcpy(#s, "200%");
-  draw_btn(680 + ui*42, 377, 40, 24, sz == ui, #s);
-  ui += 1;
-);
 gfx_setfont(5); col(0.45,0.46,0.50); text_l(34, 389, "Ctrl-click: default  -  Shift: fine  -  Value: click = type");
 
 // ---------- keyboard value entry (ReNo Mellow standard) ----------
@@ -554,7 +547,6 @@ mb1 = mouse_cap & 1;
   in_rect(170, 270, 140, 76) ? set_sl(5, slider5 >= 0.5 ? 0 : 1);
   in_rect(470, 377, 60, 24) ? set_sl(6, slider6 >= 0.5 ? 0 : 1);
   in_rect(RX, 268, 330, 48) ? ( pi_h = 0; po_h = 0; );
-  ui = 0; loop(5, in_rect(680 + ui*42, 377, 40, 24) ? ( slider7 = ui; sliderchange(slider7); ); ui += 1;);
   (drag > 0 && (mouse_cap & 4)) ? (
     drag == 1 ? set_sl(1, 5) : drag == 2 ? set_sl(2, 5) : drag == 3 ? set_sl(3, 5) : set_sl(4, -4);
     drag = 0;

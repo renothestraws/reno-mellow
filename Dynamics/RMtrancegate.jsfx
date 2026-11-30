@@ -1,7 +1,7 @@
 desc:RMtrancegate - ReNo Mellow programmable trance gate
 //@author ReNo Mellow
-//@version 1.2
-//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
+//@version 1.3
+//@changelog Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed
 //@about
 //  # RMtrancegate
 //  Programmable audio gate synced to the project tempo (inspired by the Kilohearts Trance Gate).
@@ -155,7 +155,7 @@ spl0 *= d_gain;
 spl1 *= d_gain;
 d_pos += d_inc;
 
-@gfx 360 630
+@gfx 360 596
 // ---------- layout constants (logical units) ----------
 LW = 360;
 LH = 630;           // incl. 34 for the SIZE strip
@@ -383,8 +383,7 @@ function hit_step() local(a)
 // ---------- frame setup ----------
 theme_set();
 sz = floor(slider8 + 0.5);
-sc = sz >= 4 ? 2 : 0.75 + 0.25 * sz;
-gfx_w > 0 && gfx_h > 0 ? ( sc = max(0.3, min(sc, min(gfx_w/LW, gfx_h/LH))); ); // fit-to-window
+sc = max(0.5, min(3, min(gfx_w/LW, gfx_h/(LH - 34)))); // free resize: the UI follows the window size
 sc != last_sc ? (
   gfx_setfont(1, "Arial", 13 * sc);
   gfx_setfont(2, "Arial", 24 * sc, 'b');
@@ -394,7 +393,7 @@ sc != last_sc ? (
   last_sc = sc;
 );
 ox = max(0, floor((gfx_w - LW * sc) / 2));
-oy = max(0, floor((gfx_h - LH * sc) / 2)) + 34 * sc;
+oy = max(0, floor((gfx_h - (LH - 34) * sc) / 2));
 mx = (mouse_x - ox) / sc;
 my = (mouse_y - oy) / sc;
 cur_pat();
@@ -403,24 +402,9 @@ cur_pat();
 col(0.07, 0.07, 0.075);
 gfx_rect(0, 0, gfx_w, gfx_h);
 
-// SIZE strip (top)
 col(0.045, 0.045, 0.05);
-rct(6, -28, LW - 12, 28);
 gfx_setfont(4);
 col(0.55, 0.56, 0.58);
-text_l(14, -14, "SIZE");
-gi = 0;
-loop(5,
-  gx = 52 + gi * 60;
-  gi == sz ? ( acc(); rct(gx, -25, 56, 22); acc_d(); ) : ( col(0.16, 0.165, 0.18); rct(gx, -25, 56, 22); col(0.70, 0.71, 0.73); );
-  gi == 0 ? strcpy(#lb, "75%");
-  gi == 1 ? strcpy(#lb, "100%");
-  gi == 2 ? strcpy(#lb, "125%");
-  gi == 3 ? strcpy(#lb, "150%");
-  gi == 4 ? strcpy(#lb, "200%");
-  text_c(gx + 28, -14, #lb);
-  gi += 1;
-);
 
 // panel
 col(0.115, 0.12, 0.13);
@@ -678,14 +662,6 @@ m_pr = g_lcap & 2;
 
 m_l && !m_pl ? (
   g_tg = 0;
-  // size buttons
-  my >= -25 && my < -3 ? (
-    gi = 0;
-    loop(5,
-      in_rect(52 + gi * 60, -25, 56, 22) ? ( slider8 = gi; sliderchange(slider8); );
-      gi += 1;
-    );
-  );
   // title double-click : theme
   in_rect(th_x0, 16, th_x1 - th_x0, 28) ? (
     time_precise() - th_t < 0.35 ? (

@@ -1,8 +1,8 @@
 desc:RMsynth - ReNo Mellow Wavetable Synth (Serum-inspired, presets by category)
 //tags: synth synthesizer wavetable instrument serum unison filter lfo matrix
 //@author ReNo Mellow
-//@version 1.3
-//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
+//@version 1.4
+//@changelog Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed
 //@about Synthétiseur wavetable dans l'esprit de Serum (Xfer Records), façade ReNo Mellow. Oscillateurs A/B à tables d'onde générées (BASIC, PWM, SYNC, HARMO, VOWEL, ORGAN, FM, FOLD, GLASS, SPECTRAL) sans aliasing (mip-maps), 14 modes de warp (sync, bend, PWM, asym, mirror, flip, quantize, FM/AM/RM), unisson jusqu'à 8 voix (detune, blend, largeur), sub, bruit coloré, filtre (LP/HP/BP 12-24, ladder, notch, peak), 3 enveloppes AHDSR, 2 LFO (synchro tempo, trig/free/env, rise), matrice de modulation 8 slots (glisser ENV/LFO sur un potard), mono/legato/glide, effets (distorsion, chorus, delay, reverb, compresseur, EQ). Presets rangés par type : BASS, LEAD, PAD, ANALOG, PLUCK, KEYS, BELL, FX (16 presets d'usine + 8 emplacements utilisateur par catégorie).
 //
 // ---------------------------------------------------------------------------
@@ -1353,8 +1353,7 @@ slider139 >= 0.5 ? (
   thc5r = 0.1; thc5g = 0.06; thc5b = 0.02;
 );
 size_ = floor(slider138 + 0.5);
-S  = size_ >= 4 ? 2 : 0.75 + 0.25*size_;
-gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/1100, gfx_h/676))); ); // fit-to-window
+S = max(0.5, min(3, min(gfx_w/1100, gfx_h/676))); // free resize: the UI follows the window size
 ox = max(0, floor((gfx_w - 1100*S)/2));
 oy = max(0, floor((gfx_h - 676*S)/2));
 mx = (mouse_x - ox)/S;
@@ -1623,13 +1622,7 @@ vu_l > 0.98 ? col(1.0,0.30,0.20) : col(thc0r,thc0g,thc0b); rct(926, 600, 130*gx_
 vu_r > 0.98 ? col(1.0,0.30,0.20) : col(thc0r,thc0g,thc0b); rct(926, 612, 130*gx_mr, 8, 1);
 
 // ---- Bandeau -------------------------------------------------------------------------
-gfx_setfont(3); col(0.62,0.63,0.66); text_c(856, 657, "SIZE");
 gfx_setfont(1);
-draw_btn(880, 645, 36, 24, size_ == 0, "75");  reg(880, 645, 36, 24, 4, 0, 70);
-draw_btn(920, 645, 36, 24, size_ == 1, "100"); reg(920, 645, 36, 24, 4, 0, 71);
-draw_btn(960, 645, 36, 24, size_ == 2, "125"); reg(960, 645, 36, 24, 4, 0, 72);
-draw_btn(1000, 645, 36, 24, size_ == 3, "150"); reg(1000, 645, 36, 24, 4, 0, 73);
-draw_btn(1040, 645, 36, 24, size_ == 4, "200"); reg(1040, 645, 36, 24, 4, 0, 74);
 gfx_setfont(5); col(0.45,0.46,0.50);
 text_l(34, 657, "Ctrl-click: default  -  Shift: fine  -  wheel: adjust  -  drag ENV / LFO tab onto a knob: modulate  -  right-click knob: remove mod");
 

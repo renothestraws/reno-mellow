@@ -1,8 +1,8 @@
 desc:RM1982gen - ReNo Mellow 1982 Tone Gate Generator
 //tags: generator gate tone sub kick noise
 //@author ReNo Mellow
-//@version 1.6
-//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
+//@version 1.7
+//@changelog Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed
 //@about Générateur déclenché par l'entrée (tone gate, d'après Tone Gate de remaincalm.org, GPL) : sinus, carré, dent de scie (anti-repliement), bruit rose, bruit blanc ; seuil, hold, fade in/out, passe-bas (50 Hz - 15 kHz) et passe-haut (off - 500 Hz) ; Dynamic pitch (à l'ouverture, glissement de Freq vers Freq /4 à x4 en un temps égal au Fade out) ; saisie des valeurs au clavier (double-clic) ; phase remise à zéro à chaque déclenchement ; idéal pour un sub sous un kick ou une tonalité sous une snare.
 //
 // ---------------------------------------------------------------------------
@@ -281,8 +281,7 @@ slider14 >= 0.5 ? (
   thc3r = 1.0; thc3g = 0.85; thc3b = 0.6;
   thc5r = 0.1; thc5g = 0.06; thc5b = 0.02;
 );
-S  = floor(slider12 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider12 + 0.5);
-gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/1060, gfx_h/412))); ); // fit-to-window
+S = max(0.5, min(3, min(gfx_w/1060, gfx_h/412))); // free resize: the UI follows the window size
 ox = max(0, floor((gfx_w - 1060*S)/2));
 oy = max(0, floor((gfx_h - 412*S)/2));
 mx = (mouse_x - ox)/S;
@@ -415,14 +414,8 @@ loop(9,
 );
 
 // ---- Bandeau -------------------------------------------------------------------------
-gfx_setfont(3); col(0.62,0.63,0.66); text_c(818, 389, "SIZE");
 gfx_setfont(1);
 sz = floor(slider12 + 0.5);
-draw_btn(842, 377, 36.0, 24, sz == 0, "75");
-draw_btn(882, 377, 36.0, 24, sz == 1, "100");
-draw_btn(922, 377, 36.0, 24, sz == 2, "125");
-draw_btn(962, 377, 36.0, 24, sz == 3, "150");
-draw_btn(1002, 377, 36.0, 24, sz == 4, "200");
 gfx_setfont(5); col(0.45,0.46,0.50);
 text_l(34, 389, "Double-click: type a value  -  Ctrl-click: default  -  Shift: fine  -  based on Tone Gate by remaincalm.org (GPL)");
 
@@ -439,11 +432,6 @@ mb1 = mouse_cap & 1;
   ui = 0; loop(5, in_rect(34 + ui*100, 88, 94, 28) ? ( set_sl(4, ui); ); ui += 1;);
   in_rect(34, 146, 64, 58) ? ( set_sl(10, 0); );
   ui = 1; loop(12, in_rect(104 + ((ui - 1) % 6)*70, ui <= 6 ? 146 : 176, 64, 28) ? ( set_sl(10, ui); ); ui += 1;);
-in_rect(842, 377, 36, 24) ? ( set_sl(12, 0); );
-  in_rect(882, 377, 36, 24) ? ( set_sl(12, 1); );
-  in_rect(922, 377, 36, 24) ? ( set_sl(12, 2); );
-  in_rect(962, 377, 36, 24) ? ( set_sl(12, 3); );
-  in_rect(1002, 377, 36, 24) ? ( set_sl(12, 4); );
 );
 (mb1 && drag >= 0) ? (
   fine = (mouse_cap & 8) ? 0.15 : 1;

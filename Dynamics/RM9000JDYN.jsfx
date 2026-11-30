@@ -1,8 +1,8 @@
 desc:RM9000JDYN - ReNo Mellow 9000J Channel Dynamics
 //tags: dynamics compressor gate expander VCA SSL 9000J channel strip
 //@author ReNo Mellow
-//@version 1.5
-//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
+//@version 1.6
+//@changelog Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed
 //@about Dynamiques de tranche inspirées de la SSL 9000J : compresseur RMS/peak, gate/expandeur avec hold, bypass séparés, vumètre d'entrée.
 //
 // ---------------------------------------------------------------------------
@@ -343,17 +343,16 @@ m = max(crl, crr); cm = m > cm ? m : m + c_led*(cm - m);
 m = max(ggl, ggr); gm = m > gm ? m : m + c_led*(gm - m);
 in_m = 10*log10(max(in_p, 0.00000000000000000001)) + REF_DB;
 
-@gfx 320 772
+@gfx 320 738
 // thème : orange ou vert (double-clic sur le nom du plug-in), mémorisé dans slider20
 slider20 >= 0.5 ? (
   thc6r = 0.4; thc6g = 0.82; thc6b = 0.75;
 ) : (
   thc6r = 0.93; thc6g = 0.62; thc6b = 0.22;
 );
-S  = floor(slider14 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider14 + 0.5);
-gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/320, gfx_h/772))); ); // fit-to-window
+S = max(0.5, min(3, min(gfx_w/320, gfx_h/738))); // free resize: the UI follows the window size
 ox = max(0, floor((gfx_w - 320*S)/2));
-oy = max(0, floor((gfx_h - 772*S)/2)) + 34*S; // bandeau SIZE au-dessus du y = 0 logique
+oy = max(0, floor((gfx_h - 738*S)/2));
 mx = (mouse_x - ox)/S;
 my = (mouse_y - oy)/S;
 
@@ -366,15 +365,7 @@ gfx_setfont(5, "Arial", max(7, floor(16*S)), 'b');
 // ---- Fond : face grise brossée ------------------------------------------------
 col(0.11,0.105,0.10); gfx_rect(0,0,gfx_w,gfx_h);
 
-// ---- Bandeau SIZE (en haut : toujours visible) ----------------------------------
-col(0.08,0.08,0.08); rct(6, -28, 308, 28, 1);
-gfx_setfont(3); col(0.85,0.82,0.75); text_c(29, -14, "SIZE");
 gfx_setfont(1); tsz_i = floor(slider14 + 0.5); tsz_n = 0;
-loop(5,
-  tsz_n == 0 ? strcpy(#tsz, "75%") : tsz_n == 1 ? strcpy(#tsz, "100%") : tsz_n == 2 ? strcpy(#tsz, "125%") : tsz_n == 3 ? strcpy(#tsz, "150%") : strcpy(#tsz, "200%");
-  draw_btn(52 + tsz_n*52.4, -25, 48.4, 22, tsz_i == tsz_n, #tsz);
-  tsz_n += 1;
-);
 col(0.30,0.30,0.31);  rct(6,6,308,726,1);
 j = 0; col(0.33,0.33,0.34);
 loop(60, ln(8, 40 + j*11, 312, 40 + j*11); j += 1;);
@@ -690,7 +681,6 @@ md = mouse_cap & 1;
   in_rect(lx - 20, 556, 40, 40)  ? (slider10 = slider10 >= 0.5 ? 0 : 1; slider_automate(slider10););
   in_rect(rx + 17, 615, 38, 38)  ? (slider11 = slider11 >= 0.5 ? 0 : 1; slider_automate(slider11););
   in_rect(14, 708, 70, 20)       ? (slider15 = slider15 >= 0.5 ? 0 : 1; slider_automate(slider15););
-  tsz_n = 0; loop(5, in_rect(52 + tsz_n*52.4, -25, 48.4, 22) ? (slider14 = tsz_n; sliderchange(slider14);); tsz_n += 1;);
 );
 
 (md && drag > 0) ? (

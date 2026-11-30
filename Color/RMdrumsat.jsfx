@@ -1,8 +1,8 @@
 desc:RMdrumsat - ReNo Mellow Drum Saturator (mirror EQ + 4000 saturation)
 //tags: drums saturation drive color harmonics mirror eq shelf meter vu peak
 //@author ReNo Mellow
-//@version 1.2
-//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
+//@version 1.3
+//@changelog Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed
 //@about Saturation pour la batterie : le grave est atténué de 12 dB (low shelf 1 kHz) avant la saturation "4000", puis restitué à l'identique après, pour ne pas surcharger la saturation avec les basses. DRIVE (couleur à volume constant), GAIN propre, VU-mètres calibrables, crête-mètre, clipper interne, HQ optionnel.
 //
 // ---------------------------------------------------------------------------
@@ -372,8 +372,7 @@ slider8 >= 0.5 ? (
   thc2r = 1.0; thc2g = 0.7; thc2b = 0.2;
   thc5r = 0.1; thc5g = 0.06; thc5b = 0.02;
 );
-S  = floor(slider4 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider4 + 0.5);
-gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/1060, gfx_h/412))); ); // fit-to-window
+S = max(0.5, min(3, min(gfx_w/1060, gfx_h/412))); // free resize: the UI follows the window size
 ox = max(0, floor((gfx_w - 1060*S)/2));
 oy = max(0, floor((gfx_h - 412*S)/2));
 mx = (mouse_x - ox)/S;
@@ -482,7 +481,6 @@ clip_hold > 0 ? col(1.00,0.20,0.15) : col(0.20,0.05,0.04); gfx_circle(PX(1014), 
 gfx_setfont(6); col(0.55,0.56,0.60); text_c(1014, 349, "CLIP");
 
 // ---- Bandeau -------------------------------------------------------------------------
-gfx_setfont(3); col(0.62,0.63,0.66); text_c(812, 389, "SIZE");
 gfx_setfont(3); col(0.62,0.63,0.66); text_c(430, 389, "METER");
 gfx_setfont(1);
 draw_btn(458, 377, 44, 24, slider3 < 0.5, "IN");
@@ -491,11 +489,6 @@ draw_btn(592, 377, 60, 24, slider6 >= 0.5, "HQ");
 draw_btn(706, 377, 80, 24, slider5 >= 0.5, "AES17 +3");
 sz = floor(slider4 + 0.5);
 ui = 0;
-loop(5,
-  ui == 0 ? strcpy(#s, "75%") : ui == 1 ? strcpy(#s, "100%") : ui == 2 ? strcpy(#s, "125%") : ui == 3 ? strcpy(#s, "150%") : strcpy(#s, "200%");
-  draw_btn(830 + ui*42, 377, 40, 24, sz == ui, #s);
-  ui += 1;
-);
 gfx_setfont(5); col(0.45,0.46,0.50); text_l(34, 389, "Ctrl-click: default  -  Shift: fine  -  click max: reset");
 
 // ---- Souris ----------------------------------------------------------------------------------
@@ -595,7 +588,6 @@ mb1 = mouse_cap & 1;
   in_rect(592, 377, 60, 24) ? set_sl(6, slider6 >= 0.5 ? 0 : 1);
   (in_rect(934, 322, 64, 32) || in_rect(400, 74, 516, 230)) ? ( pm0 = 0; pm1 = 0; );
   in_rect(706, 377, 80, 24) ? set_sl(5, slider5 >= 0.5 ? 0 : 1);
-  ui = 0; loop(5, in_rect(830 + ui*42, 377, 40, 24) ? ( slider4 = ui; sliderchange(slider4); ); ui += 1;);
   (drag > 0 && (mouse_cap & 4)) ? (
     drag == 1 ? set_sl(1, 0) : drag == 3 ? set_sl(7, 0) : set_sl(2, -18);
     drag = 0;

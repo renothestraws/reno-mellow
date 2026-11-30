@@ -1,8 +1,8 @@
 desc:RMnyc21 - ReNo Mellow Bass Preamp / DI (circuit model)
 //tags: bass preamp di overdrive amp emulation sansamp blend presence
 //@author ReNo Mellow
-//@version 1.3
-//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
+//@version 1.4
+//@changelog Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed
 //@about Préampli / DI pour basse inspiré du Tech 21 SansAmp Bass Driver DI (marque citée uniquement comme référence). Modèle calibré sur le plug-in TSE BOD : voicing avant saturation (creux vers 720 Hz, comblé par MID et déplacé par SHIFT entre 160 Hz et 1,6 kHz, PRESENCE), étage DRIVE à écrêtage doux asymétrique, voicing ampli / baffle, voie directe mélangée par BLEND, LOW / HIGH après le mélange, LEVEL. Suréchantillonnage x4 sans latence (HQ x8).
 //
 // ---------------------------------------------------------------------------
@@ -384,8 +384,7 @@ slider14 >= 0.5 ? (
   thc2r = 1.0; thc2g = 0.7; thc2b = 0.2;
   thc5r = 0.1; thc5g = 0.06; thc5b = 0.02;
 );
-S  = floor(slider10 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider10 + 0.5);
-gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/900, gfx_h/412))); ); // fit-to-window
+S = max(0.5, min(3, min(gfx_w/900, gfx_h/412))); // free resize: the UI follows the window size
 ox = max(0, floor((gfx_w - 900*S)/2));
 oy = max(0, floor((gfx_h - 412*S)/2));
 mx = (mouse_x - ox)/S;
@@ -496,15 +495,9 @@ gfx_setfont(6); col(0.55,0.56,0.60); text_c(RX + 290, 283, "CLIP");
 // ---- Bandeau -------------------------------------------------------------------------
 gfx_setfont(1);
 draw_btn(470, 377, 60, 24, slider9 >= 0.5, "HQ");
-gfx_setfont(3); col(0.62,0.63,0.66); text_c(658, 389, "SIZE");
 gfx_setfont(1);
 sz = floor(slider10 + 0.5);
 ui = 0;
-loop(5,
-  ui == 0 ? strcpy(#s, "75%") : ui == 1 ? strcpy(#s, "100%") : ui == 2 ? strcpy(#s, "125%") : ui == 3 ? strcpy(#s, "150%") : strcpy(#s, "200%");
-  draw_btn(680 + ui*42, 377, 40, 24, sz == ui, #s);
-  ui += 1;
-);
 gfx_setfont(5); col(0.45,0.46,0.50); text_l(34, 389, "Ctrl-click: default  -  Shift: fine  -  Value: click = type");
 
 // ---------- keyboard value entry (ReNo Mellow standard) ----------
@@ -589,7 +582,6 @@ mb1 = mouse_cap & 1;
   in_rect(FSX, FSY, 140, 76) ? set_sl(8, slider8 >= 0.5 ? 0 : 1);
   in_rect(470, 377, 60, 24) ? set_sl(9, slider9 >= 0.5 ? 0 : 1);
   in_rect(RX, 244, 300, 46) ? ( pi_h = 0; po_h = 0; );
-  ui = 0; loop(5, in_rect(680 + ui*42, 377, 40, 24) ? ( slider10 = ui; sliderchange(slider10); ); ui += 1;);
   (drag > 0 && (mouse_cap & 4)) ? ( set_sl(KT[(drag-1)*12], KT[(drag-1)*12+6]); drag = 0; );
 );
 (mb1 && drag > 0) ? (

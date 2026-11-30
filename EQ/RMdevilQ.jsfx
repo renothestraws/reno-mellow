@@ -1,8 +1,8 @@
 desc:RMdevilQ - ReNo Mellow devil Q (Colored British 4-Band EQ)
 //tags: equalizer EQ inductor saturation colored 500-series british chandler-style
 //@author ReNo Mellow
-//@version 1.8
-//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
+//@version 1.9
+//@changelog Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed
 //@about Égaliseur 4 bandes à l'anglaise inspiré du Chandler Little Devil : shelfs à condensateur, médiums à inductance avec Q hi/lo, low cut, et une couleur riche et épaisse réglable (HEAT).
 //
 // ---------------------------------------------------------------------------
@@ -416,11 +416,10 @@ os == 2 ? (
 spl0 = min(max(yl*calib_c*out_g, -1), 1);
 spl1 = min(max(yr*calib_c*out_g, -1), 1);
 
-@gfx 300 1062
-S  = floor(slider14 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider14 + 0.5);
-gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/300, gfx_h/1062))); ); // fit-to-window
+@gfx 300 1028
+S = max(0.5, min(3, min(gfx_w/300, gfx_h/1028))); // free resize: the UI follows the window size
 ox = max(0, floor((gfx_w - 300*S)/2));
-oy = max(0, floor((gfx_h - 1062*S)/2)) + 34*S; // bandeau SIZE au-dessus du y = 0 logique
+oy = max(0, floor((gfx_h - 1028*S)/2));
 mx = (mouse_x - ox)/S;
 my = (mouse_y - oy)/S;
 
@@ -433,15 +432,7 @@ gfx_setfont(5, "Arial", max(5, floor(10*S)), 'b');
 // ---- Façade rouge ------------------------------------------------------------------------
 col(0.12,0.05,0.05); gfx_rect(0,0,gfx_w,gfx_h);
 
-// ---- Bandeau SIZE (en haut : toujours visible) ----------------------------------
-col(0.07,0.03,0.03); rct(6, -28, 288, 28, 1);
-gfx_setfont(5); col(0.92,0.80,0.70); text_c(29, -14, "SIZE");
 gfx_setfont(1); tsz_i = floor(slider14 + 0.5); tsz_n = 0;
-loop(5,
-  tsz_n == 0 ? strcpy(#tsz, "75%") : tsz_n == 1 ? strcpy(#tsz, "100%") : tsz_n == 2 ? strcpy(#tsz, "125%") : tsz_n == 3 ? strcpy(#tsz, "150%") : strcpy(#tsz, "200%");
-  draw_btn(52 + tsz_n*48.4, -25, 44.4, 22, tsz_i == tsz_n, #tsz);
-  tsz_n += 1;
-);
 col(0.80,0.08,0.07); rct(6, 6, 288, 936, 1);
 col(0.86,0.14,0.12); rct(6, 6, 288, 3, 1);
 col(0.55,0.04,0.04); rct(6, 939, 288, 3, 1);
@@ -705,7 +696,6 @@ mb1 = mouse_cap & 1;
   in_rect(74, 852, 74, 38)  ? set_sl(10, floor(slider10 + 0.5) ~ 1);
   in_rect(152, 852, 74, 38) ? set_sl(10, floor(slider10 + 0.5) ~ 2);
   in_rect(56, 993, 234, 22) ? set_sl(16, slider16 >= 0.5 ? 0 : 1);
-  tsz_n = 0; loop(5, in_rect(52 + tsz_n*48.4, -25, 44.4, 22) ? (slider14 = tsz_n; sliderchange(slider14);); tsz_n += 1;);
   start = drag > 0 ? slider(drag) : 0;
   // Ctrl-clic : valeur par défaut
   (drag > 0 && (mouse_cap & 4)) ? (

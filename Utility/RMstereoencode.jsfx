@@ -1,7 +1,7 @@
 desc:RMstereoencode - ReNo Mellow M/S encoder / decoder
 //@author ReNo Mellow
-//@version 1.2
-//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
+//@version 1.3
+//@changelog Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed
 //@about
 //  # RMstereoencode
 //  Blumlein / Mid-Side processor: encode, decode and reshape the stereo image.
@@ -215,8 +215,7 @@ function draw_fmt(x, cur, lab) local(i)
 // ---------- frame setup ----------
 theme_set();
 sz = floor(slider8 + 0.5);
-sc = sz >= 4 ? 2 : 0.75 + 0.25 * sz;
-gfx_w > 0 && gfx_h > 0 ? ( sc = max(0.3, min(sc, min(gfx_w/LW, gfx_h/LH))); ); // fit-to-window
+sc = max(0.5, min(3, min(gfx_w/LW, gfx_h/LH))); // free resize: the UI follows the window size
 sc != last_sc ? (
   gfx_setfont(1, "Arial", 12 * sc, 'b');
   gfx_setfont(2, "Arial", 24 * sc, 'b');
@@ -308,19 +307,6 @@ gfx_setfont(4);
 col(0.45, 0.46, 0.48);
 text_l(16, 220, "Drag: adjust   Shift: fine   Ctrl-click / double-click: default");
 col(0.55, 0.56, 0.58);
-text_r(438, 220, "SIZE");
-gi = 0;
-loop(5,
-  gx = 446 + gi * 38;
-  gi == sz ? ( acc(); rct(gx, 209, 34, 22); acc_d(); ) : ( col(0.16, 0.165, 0.18); rct(gx, 209, 34, 22); col(0.70, 0.71, 0.73); );
-  gi == 0 ? strcpy(#lb, "75");
-  gi == 1 ? strcpy(#lb, "100");
-  gi == 2 ? strcpy(#lb, "125");
-  gi == 3 ? strcpy(#lb, "150");
-  gi == 4 ? strcpy(#lb, "200");
-  text_c(gx + 17, 220, #lb);
-  gi += 1;
-);
 
 // ---------- mouse ----------
 
@@ -447,13 +433,6 @@ m_pl = g_lcap & 1;
 
 m_l && !m_pl ? (
   g_tg = 0;
-  my >= 209 && my < 231 ? (
-    gi = 0;
-    loop(5,
-      in_rect(446 + gi * 38, 209, 34, 22) ? ( slider8 = gi; sliderchange(slider8); );
-      gi += 1;
-    );
-  );
   in_rect(th_x0, 18, th_x1 - th_x0, 28) ? (
     time_precise() - th_t < 0.35 ? (
       slider9 = slider9 >= 0.5 ? 0 : 1; sliderchange(slider9); th_t = 0;

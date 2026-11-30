@@ -1,7 +1,7 @@
 desc:RM1982Delay - ReNo Mellow multi-model multi-tap delay
 //@author ReNo Mellow
-//@version 1.2
-//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
+//@version 1.3
+//@changelog Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed
 //@about
 //  # RM1982Delay
 //  Multi-model, multi-tap delay: 23 characters from 1940s tape to telephone lines, up to 6 taps.
@@ -813,8 +813,7 @@ function in_val(i) ( in_rect(k_x(i) - 36, k_y(i) + k_r(i) + 5, 72, 20); );
 theme_set();
 g_sel = max(0, min(5, floor(slider3 + 0.5)));
 sz = floor(slider4 + 0.5);
-sc = sz >= 4 ? 2 : 0.75 + 0.25 * sz;
-gfx_w > 0 && gfx_h > 0 ? ( sc = max(0.3, min(sc, min(gfx_w/LW, gfx_h/LH))); ); // fit-to-window
+sc = max(0.5, min(3, min(gfx_w/LW, gfx_h/LH))); // free resize: the UI follows the window size
 sc != last_sc ? (
   gfx_setfont(1, "Arial", 12 * sc, 'b');
   gfx_setfont(2, "Arial", 24 * sc, 'b');
@@ -970,19 +969,6 @@ gfx_setfont(4);
 col(0.45, 0.46, 0.48);
 text_l(16, 290, "Tap: dbl-click = on/off   Value: click = type   Shift: fine   Ctrl-click: default");
 col(0.55, 0.56, 0.58);
-text_r(LW - 202, 290, "SIZE");
-gi = 0;
-loop(5,
-  gx = LW - 194 + gi * 38;
-  gi == sz ? ( acc(); rct(gx, 279, 34, 22); acc_d(); ) : ( col(0.16, 0.165, 0.18); rct(gx, 279, 34, 22); col(0.70, 0.71, 0.73); );
-  gi == 0 ? strcpy(#lb, "75");
-  gi == 1 ? strcpy(#lb, "100");
-  gi == 2 ? strcpy(#lb, "125");
-  gi == 3 ? strcpy(#lb, "150");
-  gi == 4 ? strcpy(#lb, "200");
-  text_c(gx + 17, 290, #lb);
-  gi += 1;
-);
 
 // ---------- keyboard ----------
 g_ed ? (
@@ -1006,13 +992,6 @@ m_l && !m_pl ? (
   g_tg = 0;
   g_was = g_ed;
   g_ed ? ( apply_entry(g_ed); g_ed = 0; );
-  my >= 279 && my < 301 ? (
-    gi = 0;
-    loop(5,
-      in_rect(LW - 194 + gi * 38, 279, 34, 22) ? ( slider4 = gi; sliderchange(slider4); );
-      gi += 1;
-    );
-  );
   in_rect(th_x0, 18, th_x1 - th_x0, 28) ? (
     time_precise() - th_t < 0.35 ? (
       slider5 = slider5 >= 0.5 ? 0 : 1; sliderchange(slider5); th_t = 0;

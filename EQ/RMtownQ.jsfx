@@ -1,8 +1,8 @@
 desc:RMtownQ - ReNo Mellow town Q (7-Band Passive Graphic EQ)
 //tags: equalizer EQ graphic passive inductor stepped motown-style detroit
 //@author ReNo Mellow
-//@version 1.5
-//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
+//@version 1.6
+//@changelog Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed
 //@about Égaliseur graphique passif 7 bandes inspiré de l'EQ Motown (MotorCity) : commutateurs rotatifs ±8 dB par crans de 1 dB, Q proportionnel, gain général, transfos.
 //
 // ---------------------------------------------------------------------------
@@ -312,8 +312,7 @@ spl0 = min(max(yl*calib_c*out_g, -1), 1);
 spl1 = min(max(yr*calib_c*out_g, -1), 1);
 
 @gfx 1560 380
-S  = floor(slider12 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider12 + 0.5);
-gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/1560, gfx_h/380))); ); // fit-to-window
+S = max(0.5, min(3, min(gfx_w/1560, gfx_h/380))); // free resize: the UI follows the window size
 ox = max(0, floor((gfx_w - 1560*S)/2));
 oy = max(0, floor((gfx_h - 380*S)/2));
 mx = (mouse_x - ox)/S;
@@ -384,14 +383,8 @@ col(0.94,0.94,0.96); sprintf(#s, "%+.1f dB", slider10); text_l(124, 350, #s);
 col(0.82,0.82,0.86); text_c(230, 350, "OUTPUT");
 draw_knob_s(272, 350, 11, (slider11 + 12)/24);
 col(0.94,0.94,0.96); sprintf(#s, "%+.1f dB", slider11); text_l(288, 350, #s);
-col(0.82,0.82,0.86); text_c(1040, 350, "SIZE");
 gfx_setfont(1);
 sz = floor(slider12 + 0.5);
-draw_btn(1066, 338, 50.4, 24, sz == 0, "75%");
-draw_btn(1120.4, 338, 50.4, 24, sz == 1, "100%");
-draw_btn(1174.8, 338, 50.4, 24, sz == 2, "125%");
-draw_btn(1229.2, 338, 50.4, 24, sz == 3, "150%");
-draw_btn(1283.6, 338, 50.4, 24, sz == 4, "200%");
 draw_btn(1360, 338, 90, 24, slider13 >= 0.5, "COLOR");
 draw_btn(1456, 338, 64, 24, slider14 >= 0.5, "HQ");
 
@@ -533,11 +526,6 @@ mb1 = mouse_cap & 1;
   (in_rect(1240, 100, 44, 120)) ? set_sl(9, slider9 >= 0.5 ? 0 : 1);
   in_rect(1360, 338, 90, 24) ? set_sl(13, slider13 >= 0.5 ? 0 : 1);
   in_rect(1456, 338, 64, 24) ? set_sl(14, slider14 >= 0.5 ? 0 : 1);
-  in_rect(1066, 338, 50.4, 24) ? (slider12 = 0; sliderchange(slider12););
-  in_rect(1120.4, 338, 50.4, 24) ? (slider12 = 1; sliderchange(slider12););
-  in_rect(1174.8, 338, 50.4, 24) ? (slider12 = 2; sliderchange(slider12););
-  in_rect(1229.2, 338, 50.4, 24) ? (slider12 = 3; sliderchange(slider12););
-  in_rect(1283.6, 338, 50.4, 24) ? (slider12 = 4; sliderchange(slider12););
   start = drag > 0 ? slider(drag) : 0;
   (drag > 0 && (mouse_cap & 4)) ? ( set_sl(drag, 0); drag = 0; );
 );

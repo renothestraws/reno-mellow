@@ -1,8 +1,8 @@
 desc:RMampsim - ReNo Mellow NAM amp player (A2 models, cab IR loader, zero latency)
 //tags: amp simulator guitar bass neural amp modeler nam a2 capture cabinet impulse response ir zero latency
 //@author ReNo Mellow
-//@version 1.2
-//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
+//@version 1.3
+//@changelog Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed
 //@about
 //  # RMampsim
 //  Neural Amp Modeler (NAM) A2 player + cabinet impulse response, zero latency.
@@ -4433,8 +4433,7 @@ function kbx_apply(i) local(v)
   i == 9 ? ( kbx_ok ? ( v < 100 ? ( v *= 1000; ); k_put(9, ah_val(v)); ); ) : ( kbx_ok ? k_put(i, v); );
 );
 
-S  = floor(slider13 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider13 + 0.5);
-gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/1060, gfx_h/470))); ); // fit-to-window
+S = max(0.5, min(3, min(gfx_w/1060, gfx_h/470))); // free resize: the UI follows the window size
 ox = max(0, floor((gfx_w - 1060*S)/2));
 oy = max(0, floor((gfx_h - 470*S)/2));
 mx = (mouse_x - ox)/S;
@@ -4625,15 +4624,9 @@ loop(7,
 );
 
 // ---- Bandeau ---------------------------------------------------------------------------------
-gfx_setfont(3); col(0.62,0.63,0.66); text_c(808, 447, "SIZE");
 gfx_setfont(1);
 sz = floor(slider13 + 0.5);
 ui = 0;
-loop(5,
-  ui == 0 ? strcpy(#s, "75%") : ui == 1 ? strcpy(#s, "100%") : ui == 2 ? strcpy(#s, "125%") : ui == 3 ? strcpy(#s, "150%") : strcpy(#s, "200%");
-  draw_btn(830 + ui*42, 435, 40, 24, sz == ui, #s);
-  ui += 1;
-);
 gfx_setfont(5); col(0.45,0.46,0.50); text_l(34, 447, "Drag: knobs (Shift = fine)  -  Ctrl-click: default  -  Value: click = type  -  Drop a .wav = cab IR  -  Double-click name: color");
 
 // ---- Saisie clavier : clic sur une valeur ou double-clic sur un potard --------------------
@@ -4706,7 +4699,6 @@ mb1 = mouse_cap & 1;
     in_rect(144, 290, 300, 26) ? ( (br_was && br_kind == 1) ? br_on = 0 : br_open(1); );
   );
   in_rect(950, 84, 92, 312) ? ( gm_i0 = gm_o0 = gm_o1 = 0; );
-  ui = 0; loop(5, in_rect(830 + ui*42, 435, 40, 24) ? ( slider13 = ui; sliderchange(slider13); ); ui += 1;);
 );
 (mb1 && drag > 0) ? (
   fine = (mouse_cap & 8) ? 0.2 : 1;

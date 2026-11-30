@@ -1,7 +1,7 @@
 desc:RMarpeggio - ReNo Mellow MIDI Arpeggiator
 //@author ReNo Mellow
-//@version 1.2
-//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
+//@version 1.3
+//@changelog Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed
 //@about Arpégiateur MIDI synchronisé au tempo de REAPER (ou en roue libre transport arrêté). Modes Up, Down, Up/Down, Down/Up, Up & Down, Converge, Diverge, Random, Walk, As Played, Chord ; cadences 1/1 à 1/32 (pointées et triolets) ; 1 à 4 octaves vers le haut, le bas ou les deux ; gate 5-200 % ; swing ; repeat ; humanize ; latch ; key sync ; thru ; canal de sortie. Séquenceur de 1 à 16 pas : on/off et vélocité, liaisons (TIE), transposition d'octave par pas. 14 presets d'usine et 8 mémoires utilisateur nommables (enregistrées avec le projet et dans les presets REAPER). Latence nulle.
 //tags: MIDI arpeggiator arp sequencer pattern
 //
@@ -635,8 +635,7 @@ slider18 >= 0.5 ? (
   thc5r = 0.1; thc5g = 0.06; thc5b = 0.02;
   thc6r = 0.6; thc6g = 0.36; thc6b = 0.09;
 );
-S  = floor(size_idx + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(size_idx + 0.5);
-gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/980, gfx_h/544))); ); // fit-to-window
+S = max(0.5, min(3, min(gfx_w/980, gfx_h/544))); // free resize: the UI follows the window size
 ox = max(0, floor((gfx_w - 980*S)/2));
 oy = max(0, floor((gfx_h - 544*S)/2));
 mx = (mouse_x - ox)/S;
@@ -1106,16 +1105,7 @@ whs != 0 ? (
 // ---- Barre du bas -------------------------------------------------------------------
 gfx_setfont(5); col(0.45,0.46,0.5);
 text_l(12, 523, "STEP: CLICK = ON/OFF, DRAG = LEVEL   TIE / OCT: CLICK (RIGHT = DOWN)   KNOBS: DRAG / WHEEL, CTRL+CLICK = DEFAULT");
-gfx_setfont(3); col(0.62,0.63,0.66); text_c(758, 523, "SIZE");
 sz = floor(size_idx + 0.5);
-draw_btn(782, 511, 34.4, 24, sz == 0, "75");
-draw_btn(820.4, 511, 34.4, 24, sz == 1, "100");
-draw_btn(858.8, 511, 34.4, 24, sz == 2, "125");
-draw_btn(897.2, 511, 34.4, 24, sz == 3, "150");
-draw_btn(935.6, 511, 34.4, 24, sz == 4, "200");
-lclick ? (
-  ui = 0; loop(5, in_rect(782 + ui*38.4, 511, 34.4, 24) ? ( size_idx = ui; slider_automate(65536); ); ui += 1;);
-);
 last_cap = mouse_cap;
 
 // ---- Thème : double-clic sur le nom du plug-in = orange / vert ----------------------------

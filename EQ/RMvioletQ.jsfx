@@ -1,8 +1,8 @@
 desc:RMvioletQ - ReNo Mellow violet Q (Passive Stereo Mastering EQ)
 //tags: equalizer EQ passive tube mastering stereo manley-style
 //@author ReNo Mellow
-//@version 1.4
-//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
+//@version 1.5
+//@changelog Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed
 //@about Égaliseur passif stéréo à lampes inspiré du Manley Massive Passive (version Mastering) : 2 x 4 bandes à crans, BANDWIDTH qui sculpte les shelfs (courbes Pultec), combinaison parallèle, LP/HP, Link.
 //
 // ---------------------------------------------------------------------------
@@ -673,8 +673,7 @@ spl0 = min(max(yl*calib_c*out_g, -1), 1);
 spl1 = min(max(yr*calib_c*out_g, -1), 1);
 
 @gfx 1560 540
-S  = floor(slider52 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider52 + 0.5);
-gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/1560, gfx_h/540))); ); // fit-to-window
+S = max(0.5, min(3, min(gfx_w/1560, gfx_h/540))); // free resize: the UI follows the window size
 ox = max(0, floor((gfx_w - 1560*S)/2));
 oy = max(0, floor((gfx_h - 540*S)/2));
 mx = (mouse_x - ox)/S;
@@ -730,14 +729,8 @@ col(0.92,0.92,0.96); sprintf(#s, "%+.1f dB", slider50); text_l(124, 508, #s);
 col(0.82,0.82,0.88); text_c(230, 508, "OUTPUT");
 draw_knob_s(272, 508, 11, (slider51 + 12)/24);
 col(0.92,0.92,0.96); sprintf(#s, "%+.1f dB", slider51); text_l(288, 508, #s);
-col(0.82,0.82,0.88); text_c(1040, 508, "SIZE");
 gfx_setfont(1);
 sz = floor(slider52 + 0.5);
-draw_btn(1066, 496, 50.4, 24, sz == 0, "75%");
-draw_btn(1120.4, 496, 50.4, 24, sz == 1, "100%");
-draw_btn(1174.8, 496, 50.4, 24, sz == 2, "125%");
-draw_btn(1229.2, 496, 50.4, 24, sz == 3, "150%");
-draw_btn(1283.6, 496, 50.4, 24, sz == 4, "200%");
 draw_btn(1360, 496, 90, 24, slider53 >= 0.5, "COLOR");
 draw_btn(1456, 496, 64, 24, slider54 >= 0.5, "HQ");
 
@@ -1315,11 +1308,6 @@ mb1 = mouse_cap & 1;
   dist(272, 508) < 14 ? drag = 51;
   in_rect(1360, 496, 90, 24) ? set_sl(53, slider53 >= 0.5 ? 0 : 1);
   in_rect(1456, 496, 64, 24) ? set_sl(54, slider54 >= 0.5 ? 0 : 1);
-  in_rect(1066, 496, 50.4, 24) ? (slider52 = 0; sliderchange(slider52););
-  in_rect(1120.4, 496, 50.4, 24) ? (slider52 = 1; sliderchange(slider52););
-  in_rect(1174.8, 496, 50.4, 24) ? (slider52 = 2; sliderchange(slider52););
-  in_rect(1229.2, 496, 50.4, 24) ? (slider52 = 3; sliderchange(slider52););
-  in_rect(1283.6, 496, 50.4, 24) ? (slider52 = 4; sliderchange(slider52););
   start = drag > 0 ? slider(drag) : 0;
   // Ctrl-clic : valeur par défaut
   (drag > 0 && (mouse_cap & 4)) ? (

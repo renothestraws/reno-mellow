@@ -1,8 +1,8 @@
 desc:RM1982dynawindow - ReNo Mellow 1982 (Dynamic Window Compressor/Expander)
 //tags: dynamics compressor expander window sidechain
 //@author ReNo Mellow
-//@version 1.5
-//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
+//@version 1.6
+//@changelog Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed
 //@about Compresseur/expandeur original à fenêtre : signal intact autour du seuil, compression 2/4/20:1 au-dessus, expansion 1:2/1:4/1:8 en dessous, side-chain externe.
 //
 // ---------------------------------------------------------------------------
@@ -366,8 +366,7 @@ slider13 >= 0.5 ? (
   thc1r = 1.0; thc1g = 0.7; thc1b = 0.35;
   thc5r = 0.1; thc5g = 0.06; thc5b = 0.02;
 );
-S  = floor(slider6 + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(slider6 + 0.5);
-gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/1120, gfx_h/412))); ); // fit-to-window
+S = max(0.5, min(3, min(gfx_w/1120, gfx_h/412))); // free resize: the UI follows the window size
 ox = max(0, floor((gfx_w - 1120*S)/2));
 oy = max(0, floor((gfx_h - 412*S)/2));
 mx = (mouse_x - ox)/S;
@@ -548,15 +547,9 @@ text_l(840, 342, #s);
 // ---- Bandeau -----------------------------------------------------------------------
 col(0.05,0.05,0.055); rct(6, 372, 1108, 34, 1);
 oby = 378;
-gfx_setfont(3); col(0.62,0.63,0.66); text_c(842, oby + 11, "SIZE");
 szx = 868;
 gfx_setfont(1);
 sz = floor(slider6 + 0.5);
-draw_btn(szx, oby, 42.4, 22, sz == 0, "75%");
-draw_btn(szx + 46.4, oby, 42.4, 22, sz == 1, "100%");
-draw_btn(szx + 92.8, oby, 42.4, 22, sz == 2, "125%");
-draw_btn(szx + 139.2, oby, 42.4, 22, sz == 3, "150%");
-draw_btn(szx + 185.6, oby, 42.4, 22, sz == 4, "200%");
 
 // ---- Souris -----------------------------------------------------------------------
 
@@ -674,11 +667,6 @@ mb1 = mouse_cap & 1;
   in_rect(650, 322, 52, 24) ? set_sl(12, 0);
   in_rect(706, 322, 52, 24) ? set_sl(12, 1);
   in_rect(762, 322, 52, 24) ? set_sl(12, 2);
-  in_rect(szx, oby, 42.4, 22) ? (slider6 = 0; sliderchange(slider6););
-  in_rect(szx + 46.4, oby, 42.4, 22) ? (slider6 = 1; sliderchange(slider6););
-  in_rect(szx + 92.8, oby, 42.4, 22) ? (slider6 = 2; sliderchange(slider6););
-  in_rect(szx + 139.2, oby, 42.4, 22) ? (slider6 = 3; sliderchange(slider6););
-  in_rect(szx + 185.6, oby, 42.4, 22) ? (slider6 = 4; sliderchange(slider6););
   // Ctrl+clic : valeur par défaut
   (drag > 0 && (mouse_cap & 4)) ? (
     set_sl(drag, drag == 1 ? -24 : drag == 7 ? 9 : 0);

@@ -1,7 +1,7 @@
 desc:RMdrumhumanizer - ReNo Mellow MIDI Drum Humanizer
 //@author ReNo Mellow
-//@version 1.5
-//@changelog The interface now fits the floating window: when the window is smaller than the chosen Size, the UI shrinks to stay fully visible (enlarge the window to get the full Size)
+//@version 1.6
+//@changelog Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed
 //@about Humaniseur MIDI de batterie en trois groupes : TIGHT (jusqu'à 12 notes, 0-20 % du fader), POCKET (jusqu'à 12 notes, 20-40 %), LOOSE (toutes les autres notes, 40-100 %). Vélocité et timing ; Laid Back (notes en retard, latence nulle) ou Rush (notes en avance, anticipation compensée par REAPER).
 //tags: MIDI drums humanize velocity timing groove
 //
@@ -297,8 +297,7 @@ slider34 >= 0.5 ? (
   thc5r = 0.1; thc5g = 0.06; thc5b = 0.02;
   thc6r = 0.93; thc6g = 0.62; thc6b = 0.22;
 );
-S  = floor(size_idx + 0.5) >= 4 ? 2 : 0.75 + 0.25*floor(size_idx + 0.5);
-gfx_w > 0 && gfx_h > 0 ? ( S = max(0.3, min(S, min(gfx_w/760, gfx_h/420))); ); // fit-to-window
+S = max(0.5, min(3, min(gfx_w/760, gfx_h/420))); // free resize: the UI follows the window size
 ox = max(0, floor((gfx_w - 760*S)/2));
 oy = max(0, floor((gfx_h - 420*S)/2));
 mx = (mouse_x - ox)/S;
@@ -551,16 +550,7 @@ whs != 0 ? (
 // ---- Barre du bas -------------------------------------------------------------------
 gfx_setfont(5); col(0.45,0.46,0.5);
 text_l(12, 389, "SLOT: CLICK = LEARN  -  WHEEL = NOTE  -  RIGHT-CLICK = CLEAR     FADERS: DRAG / WHEEL     CTRL+CLICK = DEFAULT");
-gfx_setfont(3); col(0.62,0.63,0.66); text_c(538, 389, "SIZE");
 sz = floor(size_idx + 0.5);
-draw_btn(562, 377, 34.4, 24, sz == 0, "75");
-draw_btn(600.4, 377, 34.4, 24, sz == 1, "100");
-draw_btn(638.8, 377, 34.4, 24, sz == 2, "125");
-draw_btn(677.2, 377, 34.4, 24, sz == 3, "150");
-draw_btn(715.6, 377, 34.4, 24, sz == 4, "200");
-lclick ? (
-  ui = 0; loop(5, in_rect(562 + ui*38.4, 377, 34.4, 24) ? ( size_idx = ui; slider_automate(32); ); ui += 1;);
-);
 last_cap = mouse_cap;
 
 // ---- Thème : double-clic sur le nom du plug-in = orange / vert ----------------------------
