@@ -1,7 +1,7 @@
 desc:RM1982width - ReNo Mellow stereo width (mid / side levels)
 //@author ReNo Mellow
-//@version 1.3
-//@changelog Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed
+//@version 1.4
+//@changelog New SWAP L/R button: swaps left and right (click-free 10 ms crossfade)
 //@about
 //  # RM1982width
 //  Stereo width control: the signal is split into mid (L+R) and side (L-R),
@@ -9,6 +9,7 @@ desc:RM1982width - ReNo Mellow stereo width (mid / side levels)
 //  - MID and SIDE knobs from -60 dB (off) to +12 dB, 0 dB = untouched.
 //  - Side down = narrower (side off = mono), side up = wider ; mid down = wider, mid off = side only.
 //  - Width readout (side level relative to mid) and correlation meter.
+//  - SWAP L/R button: swaps left and right (the side is inverted, with a click-free 10 ms crossfade).
 //  - Drag (Shift = fine), Ctrl-click or double-click = 0 dB, mouse wheel. Zero latency, no clipper.
 //  - Double-click the plug-in name to switch the colour (green / orange).
 
@@ -16,6 +17,7 @@ slider1:0<-60,12,0.1>-Mid (dB)
 slider2:0<-60,12,0.1>-Side (dB)
 slider3:1<0,4,1{75%,100%,125%,150%,200%}>-Size
 slider4:1<0,1,1{Orange,Green}>-Theme (double-click the plug-in name)
+slider5:0<0,1,1{Off,On}>-Swap L/R
 
 in_pin:left input
 in_pin:right input
@@ -25,7 +27,7 @@ out_pin:right output
 @init
 ext_noinit = 1;
 pdc_delay = 0;
-d_mg = 1; d_sg = 1;
+d_mg = 1; d_sg = 1; d_sw = slider5 >= 0.5 ? -1 : 1;
 d_cll = 0; d_crr = 0; d_clr = 0;
 
 @block
@@ -33,12 +35,15 @@ d_tmg = slider1 <= -59.95 ? 0 : 10 ^ (slider1 / 20);
 d_tsg = slider2 <= -59.95 ? 0 : 10 ^ (slider2 / 20);
 d_sm = 1 - exp(-1 / (0.01 * srate));
 d_ca = 1 - exp(-1 / (0.3 * srate));
+d_tsw = slider5 >= 0.5 ? -1 : 1;
 
 @sample
 d_mg += (d_tmg - d_mg) * d_sm;
 d_sg += (d_tsg - d_sg) * d_sm;
+d_sw += (d_tsw - d_sw) * d_sm;
 d_m = (spl0 + spl1) * 0.5 * d_mg;
-d_s = (spl0 - spl1) * 0.5 * d_sg;
+// SWAP L/R = side inversée (fondu de 10 ms)
+d_s = (spl0 - spl1) * 0.5 * d_sg * d_sw;
 spl0 = d_m + d_s;
 spl1 = d_m - d_s;
 d_cll += (spl0 * spl0 - d_cll) * d_ca;
@@ -230,6 +235,14 @@ gfx_setfont(4);
 col(0.45, 0.46, 0.48);
 text_l(16, 210, "Ctrl-click: 0 dB");
 col(0.55, 0.56, 0.58);
+// bouton SWAP L/R
+slider5 >= 0.5 ? acc() : col(0.16, 0.165, 0.18);
+rct(LW - 116, 201, 100, 18);
+col(0.03, 0.03, 0.035);
+gfx_rect(PX(LW - 116), PY(201), 100 * sc, 18 * sc, 0);
+gfx_setfont(1);
+slider5 >= 0.5 ? acc_d() : col(0.72, 0.73, 0.76);
+text_c(LW - 66, 210, "SWAP L/R");
 
 // ---------- mouse ----------
 
@@ -347,6 +360,7 @@ m_l && !m_pl ? (
       slider4 = slider4 >= 0.5 ? 0 : 1; sliderchange(slider4); th_t = 0;
     ) : th_t = time_precise();
   );
+  in_rect(LW - 116, 201, 100, 18) ? ( slider5 = slider5 >= 0.5 ? 0 : 1; sliderchange(slider5); );
   gi = 1;
   loop(2,
     sqr(mx - k_x(gi)) + sqr(my - KY) <= sqr(KR + 8) ? (
