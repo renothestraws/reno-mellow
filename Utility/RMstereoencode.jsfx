@@ -1,11 +1,12 @@
 desc:RMstereoencode - ReNo Mellow M/S encoder / decoder
 //@author ReNo Mellow
-//@version 1.3
-//@changelog Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed
+//@version 1.4
+//@changelog New R/L input and output format: stereo with left and right swapped
 //@about
 //  # RMstereoencode
 //  Blumlein / Mid-Side processor: encode, decode and reshape the stereo image.
-//  - Input and output format: L/R (stereo), M/S (mid left, side right) or S/M (mid right, side left).
+//  - Input and output format: L/R (stereo), M/S (mid left, side right), S/M (mid right, side left)
+//    or R/L (stereo with left and right swapped).
 //    Stereo in -> M/S out = encoder ; M/S in -> stereo out = decoder (e.g. M/S microphone pair).
 //  - Mid and side gain (-60 dB = off), mid and side pan, side polarity flip.
 //  - Correlation meter of the resulting left / right image (+1 mono, 0 wide, -1 out of phase).
@@ -13,13 +14,13 @@ desc:RMstereoencode - ReNo Mellow M/S encoder / decoder
 //  - Zero latency. Double-click the plug-in name to switch the colour (green / orange).
 //  Based on the "Blumlein processing and M/S manipulation" JSFX.
 
-slider1:2<0,2,1{Mid L Side R,Mid R Side L,Stereo}>-Input Format
+slider1:2<0,3,1{Mid L Side R,Mid R Side L,Stereo,Stereo R/L}>-Input Format
 slider2:0<-60,18,0.1>-Mid Gain (dB)
 slider3:0<-60,24,0.1>-Side Gain (dB)
 slider4:0<-1,1,0.01>-Mid Pan
 slider5:0<-1,1,0.01>-Side Pan
 slider6:0<0,1,1{Preserved,Flipped}>-Side Polarity
-slider7:2<0,2,1{Mid L Side R,Mid R Side L,Stereo}>-Output Format
+slider7:2<0,3,1{Mid L Side R,Mid R Side L,Stereo,Stereo R/L}>-Output Format
 slider8:1<0,4,1{75%,100%,125%,150%,200%}>-Size
 slider9:1<0,1,1{Orange,Green}>-Theme (double-click the plug-in name)
 
@@ -54,7 +55,9 @@ d_mr += (d_tmr - d_mr) * d_sm;
 d_sl += (d_tsl - d_sl) * d_sm;
 d_sr += (d_tsr - d_sr) * d_sm;
 
-d_in == 2 ? (
+d_in == 3 ? (
+  d_m = (spl0 + spl1) * 0.5; d_s = (spl1 - spl0) * 0.5;
+) : d_in == 2 ? (
   d_m = (spl0 + spl1) * 0.5; d_s = (spl0 - spl1) * 0.5;
 ) : d_in == 1 ? (
   d_m = spl1; d_s = spl0;
@@ -72,7 +75,9 @@ d_cll += (d_l * d_l - d_cll) * d_ca;
 d_crr += (d_r * d_r - d_crr) * d_ca;
 d_clr += (d_l * d_r - d_clr) * d_ca;
 
-d_out == 2 ? (
+d_out == 3 ? (
+  spl0 = d_r; spl1 = d_l;
+) : d_out == 2 ? (
   spl0 = d_l; spl1 = d_r;
 ) : d_out == 1 ? (
   spl0 = (d_l - d_r) * 0.5; spl1 = (d_l + d_r) * 0.5;
@@ -189,25 +194,26 @@ function pan_str(v)
   v >= 0.005 ? ( sprintf(#va, "R %d", floor(v * 100 + 0.5)); );
 );
 
-// format selector : 3 stacked buttons, index 2 (L/R) first
+// format selector : 4 stacked buttons, index 2 (L/R) first, index 3 (R/L) last
 function fmt_label(i)
 (
   strcpy(#fl, "L / R");
   i == 0 ? strcpy(#fl, "M / S");
   i == 1 ? strcpy(#fl, "S / M");
+  i == 3 ? strcpy(#fl, "R / L");
 );
-function fmt_y(i) ( i == 2 ? 82 : i == 0 ? 108 : 134; );
+function fmt_y(i) ( i == 2 ? 76 : i == 0 ? 98 : i == 1 ? 120 : 142; );
 function draw_fmt(x, cur, lab) local(i)
 (
   gfx_setfont(4);
   col(0.62, 0.63, 0.66);
-  text_c(x + 36, 68, lab);
+  text_c(x + 36, 64, lab);
   gfx_setfont(1);
   i = 0;
-  loop(3,
-    i == cur ? ( acc(); rct(x, fmt_y(i), 72, 22); acc_d(); ) : ( col(0.16, 0.165, 0.18); rct(x, fmt_y(i), 72, 22); col(0.80, 0.81, 0.83); );
+  loop(4,
+    i == cur ? ( acc(); rct(x, fmt_y(i), 72, 20); acc_d(); ) : ( col(0.16, 0.165, 0.18); rct(x, fmt_y(i), 72, 20); col(0.80, 0.81, 0.83); );
     fmt_label(i);
-    text_c(x + 36, fmt_y(i) + 11, #fl);
+    text_c(x + 36, fmt_y(i) + 10, #fl);
     i += 1;
   );
 );
@@ -439,9 +445,9 @@ m_l && !m_pl ? (
     ) : th_t = time_precise();
   );
   gi = 0;
-  loop(3,
-    in_rect(30, fmt_y(gi), 72, 22) ? ( slider1 = gi; sliderchange(slider1); );
-    in_rect(538, fmt_y(gi), 72, 22) ? ( slider7 = gi; sliderchange(slider7); );
+  loop(4,
+    in_rect(30, fmt_y(gi), 72, 20) ? ( slider1 = gi; sliderchange(slider1); );
+    in_rect(538, fmt_y(gi), 72, 20) ? ( slider7 = gi; sliderchange(slider7); );
     gi += 1;
   );
   in_rect(458, 102, 64, 26) ? ( slider6 = slider6 >= 0.5 ? 0 : 1; sliderchange(slider6); );
