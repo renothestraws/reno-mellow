@@ -43,6 +43,7 @@ Glisser le fichier dans la fenêtre de REAPER pour l'installer.
 | Color | RM1982Sum | 1.6 | [RM1982Sum.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982Sum.ReaperPkg) |
 | Color | RM1982maximizer | 1.5 | [RM1982maximizer.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982maximizer.ReaperPkg) |
 | Color | RM808screamer | 1.2 | [RM808screamer.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM808screamer.ReaperPkg) |
+| Color | RMHardsim | 1.0 | [RMHardsim.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMHardsim.ReaperPkg) |
 | Color | RMdeathzone | 1.2 | [RMdeathzone.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMdeathzone.ReaperPkg) |
 | Color | RMdrumsat | 1.3 | [RMdrumsat.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMdrumsat.ReaperPkg) |
 | Color | RMmuffin | 1.2 | [RMmuffin.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMmuffin.ReaperPkg) |
@@ -70,4 +71,4 @@ Glisser le fichier dans la fenêtre de REAPER pour l'installer.
 | MIDI | RMNotefilter | 1.0 | [RMNotefilter.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMNotefilter.ReaperPkg) |
 | MIDI | RMarpeggio | 1.3 | [RMarpeggio.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMarpeggio.ReaperPkg) |
 | MIDI | RMdrumhumanizer | 1.6 | [RMdrumhumanizer.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMdrumhumanizer.ReaperPkg) |
-| Scripts | IR Buddy | 1.3 | [IR Buddy.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/IR%20Buddy.ReaperPkg) |
+| Scripts | IR Buddy | 1.4 | [IR Buddy.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/IR%20Buddy.ReaperPkg) |

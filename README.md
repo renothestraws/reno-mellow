@@ -60,6 +60,7 @@ Collection de compresseurs, processeurs de dynamique, égaliseurs, effets de cou
 | **RMdeathzone** | Distorsion à très haut gain d'après le schéma de la MT-2 : deux étages d'écrêtage, saturation en V (creux à 500 Hz), LOW / MIDDLE / MID FREQ / HIGH à Q variable, ANTI HISS (6–16 kHz), suréchantillonnage x4 sans latence (HQ x8), IN CAL, bypass transparent |
 | **RMmuffin** | Fuzz à fort sustain d'après les schémas de la Big Muff, 4 versions (US, RAM, USSR, TRI) : deux étages d'écrêtage à diodes, SUSTAIN (48 dB), TONE passif à creux de médiums, suréchantillonnage x4 sans latence (HQ x8), IN CAL, bypass transparent |
 | **RMnyc21** | Préampli / DI basse inspiré du SansAmp Bass Driver DI, calibré sur la TSE BOD : LEVEL, DRIVE, SUB, LOW, HIGH, BLEND, PRESENCE, MID (comble le creux) et SHIFT (déplace le creux de 160 Hz à 1,6 kHz), suréchantillonnage x4 sans latence (HQ x8), IN CAL, bypass transparent |
+| **RMHardsim** | Lecteur de modèles NAM A2 de matériel de studio (préamplis, consoles, compresseurs à réglage fixe, pédales), compagnon de RMampsim sans baffle ni EQ, latence nulle : LITE / FULL, INPUT, IN CAL, MIX (dry/wet), OUTPUT, STEREO (un modèle par canal), fenêtre redimensionnable. Livré avec 3 modèles (Tube EQ Smile, British Console Color, Sonic Enhancer) ; vos modèles dans REAPER/Data/RM Hardware ; nécessite le paquet **IR Buddy** |
 
 ## Réverbération et multi-effet
 
@@ -79,7 +80,7 @@ Collection de compresseurs, processeurs de dynamique, égaliseurs, effets de cou
 
 | Script | Description |
 |---|---|
-| **IR Buddy** | Scripts communs à RM1982Verb et RMampsim, à installer une fois : capture de l'IR de vos réverbes plug-ins, ajout de vos dossiers d'IR, Rescan (index des IR et des modèles NAM), Open RM IR / RM Amp folder, Capture for NAM (signal T3K sweep v3, ampli seul ou full rig). ReaPack : catégorie Scripts, « ReNo Mellow - IR Buddy » |
+| **IR Buddy** | Scripts communs à RM1982Verb, RMampsim et RMHardsim, à installer une fois : capture de l'IR de vos réverbes plug-ins, ajout de vos dossiers d'IR, Rescan (index des IR et des modèles NAM d'amplis et de matériel), Open RM IR / RM Amp / RM Hardware folder, Capture for NAM (signal T3K sweep v3, ampli seul ou full rig). ReaPack : catégorie Scripts, « ReNo Mellow - IR Buddy » |
 
 ## Modulation
 

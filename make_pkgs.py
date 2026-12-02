@@ -9,6 +9,10 @@ et une fiche dans Docs/ReNo Mellow/ affichée par REAPER à l'installation.
 import os, re, sys, zipfile, glob
 user = sys.argv[1] if len(sys.argv) > 1 else "renothestraws"
 repo = sys.argv[2] if len(sys.argv) > 2 else "reno-mellow"
+# nom du dépôt dans ReaPack (attribut name d'index.xml) : ReaPack installe dans Effects/<nom>/<catégorie>/ et
+# Scripts/<nom>/<catégorie>/ ; les paquets utilisent les mêmes chemins pour ne pas créer de doublons
+m_ = re.search(r'<index[^>]*name="([^"]+)"', open("index.xml", encoding="utf-8").read())
+IDXNAME = m_.group(1) if m_ else "ReNo Mellow"
 branch = sys.argv[3] if len(sys.argv) > 3 else "main"
 CATS = ["Dynamics", "EQ", "Color", "Utility", "Instruments", "Reverb", "Amp", "Modulation", "MIDI"]
 os.makedirs("packages", exist_ok=True)
@@ -23,7 +27,7 @@ for cat in CATS:
         desc = re.search(r"^desc:(.*)$", s, re.M).group(1).strip()
         ver = tag(s, "version") or "1.0"
         info = "%s\nVersion %s\n\n%s\n\nNouveautés : %s\n\nInstallé dans Effects/%s/%s/ ; dans REAPER : navigateur d'effets, chercher « %s » (F5 pour rafraîchir).\nhttps://github.com/%s/%s\n" % (
-            desc, ver, tag(s, "about"), tag(s, "changelog"), repo, cat, name, user, repo)
+            desc, ver, tag(s, "about"), tag(s, "changelog"), IDXNAME, cat, name, user, repo)
         doc = "Docs/ReNo Mellow/%s.txt" % name
         meta = 'NAME "%s - ReNo Mellow"\nAUTHOR "ReNo Mellow"\nVERSION "%s"\nURL "https://github.com/%s/%s"\nINFO "%s"\n' % (name, ver, user, repo, doc)
         rdir = os.path.join(cat, name + ".res")
@@ -39,9 +43,9 @@ for cat in CATS:
         with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
             z.writestr("reaper-package-info.txt", meta)
             z.writestr(doc, info)
-            z.write(f, "Effects/%s/%s/%s.jsfx" % (repo, cat, name))
+            z.write(f, "Effects/%s/%s/%s.jsfx" % (IDXNAME, cat, name))
             if os.path.isfile(f + ".rpl"):   # presets d'usine
-                z.write(f + ".rpl", "Effects/%s/%s/%s.jsfx.rpl" % (repo, cat, name))
+                z.write(f + ".rpl", "Effects/%s/%s/%s.jsfx.rpl" % (IDXNAME, cat, name))
             ddir = os.path.join(cat, name)
             if os.path.isdir(ddir):
                 for root, _, files in os.walk(ddir):
@@ -54,7 +58,7 @@ for cat in CATS:
                         p = os.path.join(root_, fn_)
                         z.write(p, os.path.relpath(p, rdir).replace(os.sep, "/"))
         rows.append((cat, name, ver, out))
-# paquets de scripts (dossier Scripts/<Nom>/) -> Scripts/ReNo_Mellow/<Nom>/ ; bibliothèques non enregistrées comme actions
+# paquets de scripts (dossier Scripts/<Nom>/) -> Scripts/<nom de l'index>/Scripts/<Nom>/ (même chemin que ReaPack) ; bibliothèques non enregistrées comme actions
 for sd in sorted(d for d in glob.glob("Scripts/*") if os.path.isdir(d)):
     dn = os.path.basename(sd)
     luas = sorted(glob.glob(os.path.join(sd, "*.lua")))
@@ -68,18 +72,18 @@ for sd in sorted(d for d in glob.glob("Scripts/*") if os.path.isdir(d)):
     title = os.path.basename(mainf)[:-4]
     if title.startswith("ReNo Mellow - "): title = title[len("ReNo Mellow - "):]
     doc = "Docs/ReNo Mellow/%s.txt" % title
-    info = "%s\nVersion %s\n\n%s\n\nNouveautés : %s\n\nActions installées dans Scripts/ReNo_Mellow/%s/ (liste d'actions : chercher « %s »).\nhttps://github.com/%s/%s\n" % (
+    info = "%s\nVersion %s\n\n%s\n\nNouveautés : %s\n\nActions installées dans Scripts/ReNo Mellow/Scripts/%s/ (liste d'actions : chercher « %s »).\nhttps://github.com/%s/%s\n" % (
         ltag("description"), ver, ltag("about"), ltag("changelog"), dn, title, user, repo)
     meta = 'NAME "%s - ReNo Mellow"\nAUTHOR "ReNo Mellow"\nVERSION "%s"\nURL "https://github.com/%s/%s"\nINFO "%s"\n' % (title, ver, user, repo, doc)
     for l in luas:
         if not os.path.basename(l).startswith("ReNo Mellow - "):
-            meta += "SCRIPT_NO_REG Scripts/ReNo_Mellow/%s/%s\n" % (dn, os.path.basename(l))
+            meta += "SCRIPT_NO_REG Scripts/%s/Scripts/%s/%s\n" % (IDXNAME, dn, os.path.basename(l))
     out = "packages/%s.ReaperPkg" % title
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("reaper-package-info.txt", meta)
         z.writestr(doc, info)
         for l in luas:
-            z.write(l, "Scripts/ReNo_Mellow/%s/%s" % (dn, os.path.basename(l)))
+            z.write(l, "Scripts/%s/Scripts/%s/%s" % (IDXNAME, dn, os.path.basename(l)))
     rows.append(("Scripts", title, ver, out))
 url = "https://github.com/%s/%s/raw/%s/" % (user, repo, branch)
 with open("packages/LIENS.md", "w", encoding="utf-8") as fo:

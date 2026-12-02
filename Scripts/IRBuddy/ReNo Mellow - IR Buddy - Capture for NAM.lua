@@ -211,7 +211,7 @@ local function report(pk, g)
       .. "2. When the training is done, download the .nam (A2) into REAPER/Data/RM Amp. Keep \"Full Rig\" in its name or folder:\n   RMampsim then switches its CAB off for it.\n"
   else
     txt = txt .. "Next steps:\n1. tone3000.com: create a capture (signal \"T3K sweep v3\"), type \"Amp Head\", and upload this file as the output.\n"
-      .. "2. When the training is done, download the .nam (A2) into REAPER/Data/RM Amp.\n"
+      .. "2. When the training is done, download the .nam (A2) into REAPER/Data/RM Amp\n   (amps, for RMampsim) or REAPER/Data/RM Hardware (outboard gear, for RMHardsim).\n"
   end
   txt = txt
     .. "3. Run \"IR Buddy - Rescan RM IR\": the model appears in RMampsim.\n\nOpen the folder now?"

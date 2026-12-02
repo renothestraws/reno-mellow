@@ -1,7 +1,7 @@
 -- @noindex
 -- ReNo Mellow - IR Buddy : index des IR (RM1982Verb, RMampsim) et des modèles NAM (RMampsim)
 -- Parcourt REAPER/Data/RM IR (sous-dossiers et liens compris) et écrit REAPER/Data/RMIRIndex/index.txt ;
--- parcourt REAPER/Data/RM Amp (*.nam), convertit chaque modèle A2 en REAPER/Data/RMIRIndex/NAM/*.wav (IRBuddy_nam.lua)
+-- parcourt REAPER/Data/RM Amp et REAPER/Data/RM Hardware (*.nam), convertit chaque modèle A2 en REAPER/Data/RMIRIndex/NAM/*.wav (IRBuddy_nam.lua)
 -- et écrit REAPER/Data/RMIRIndex/amps.txt (même format, en-tête RMAMPINDEX 2, chemin absolu = fichier converti) :
 --   RMIRINDEX 1
 --   D<tab>nom du dossier            (un par dossier contenant des .wav, dans l'ordre ; "(root)" = RM IR lui-même)
@@ -87,15 +87,15 @@ end
 
 -- conversion des .nam (avec cache : un modèle déjà converti et de même taille n'est pas refait)
 M.skipped = {}
-local function nam_xform_factory()
+local function nam_xform_factory(sub, cname, pfx)
   local here = debug.getinfo(1, "S").source:match("^@(.*[\\/])") or ""
   local ok, N = pcall(dofile, here .. "IRBuddy_nam.lua")
   if not ok then return nil end
   local res = r.GetResourcePath()
-  local cdir = res .. SEP .. "Data" .. SEP .. "RMIRIndex" .. SEP .. "NAM"
+  local cdir = res .. SEP .. "Data" .. SEP .. "RMIRIndex" .. SEP .. sub
   r.RecursiveCreateDirectory(cdir, 0)
   local cache = {}
-  local cf = io.open(cdir .. SEP .. "cache3.txt", "rb")
+  local cf = io.open(cdir .. SEP .. cname, "rb")
   if cf then
     for line in cf:lines() do
       local rel, sz = line:match("^(.-)\t(%-?%d+)$")
@@ -104,7 +104,6 @@ local function nam_xform_factory()
     cf:close()
   end
   local newcache = {}
-  M.skipped = {}
   local function xform(abs, rel)
     local dst = cdir .. SEP .. rel:gsub("[/\\:]", "__") .. ".wav"
     local sz = fsize(abs)
@@ -117,11 +116,11 @@ local function nam_xform_factory()
       newcache[#newcache + 1] = rel .. "\t" .. sz
       return dst
     end
-    M.skipped[#M.skipped + 1] = rel .. ": " .. tostring(why)
+    M.skipped[#M.skipped + 1] = pfx .. rel .. ": " .. tostring(why)
     return nil
   end
   local function save()
-    local w = io.open(cdir .. SEP .. "cache3.txt", "wb")
+    local w = io.open(cdir .. SEP .. cname, "wb")
     if w then w:write(table.concat(newcache, "\n"), "\n"); w:close() end
   end
   return xform, save
@@ -129,14 +128,19 @@ end
 
 function M.rescan()
   local a, b = rescan_dir("RM IR", ".wav", "RMIRINDEX 1", "index.txt")
-  r.RecursiveCreateDirectory(r.GetResourcePath() .. SEP .. "Data" .. SEP .. "RM Amp", 0)
-  local xform, save = nam_xform_factory()
-  local c = 0
-  if xform then
-    c = rescan_dir("RM Amp", ".nam", "RMAMPINDEX 2", "amps.txt", xform) or 0
+  M.skipped = {}
+  -- modèles d'amplis (RMampsim) et de matériel de studio (RMHardsim)
+  local function nam_root(dir, sub, cname, idxname)
+    r.RecursiveCreateDirectory(r.GetResourcePath() .. SEP .. "Data" .. SEP .. dir, 0)
+    local xform, save = nam_xform_factory(sub, cname, dir .. "/")
+    if not xform then return 0 end
+    local c = rescan_dir(dir, ".nam", "RMAMPINDEX 2", idxname, xform) or 0
     save()
+    return c
   end
-  return a, b, c
+  local c = nam_root("RM Amp", "NAM", "cache3.txt", "amps.txt")
+  local d = nam_root("RM Hardware", "NAMHW", "cache.txt", "hard.txt")
+  return a, b, c, d
 end
 
 return M
