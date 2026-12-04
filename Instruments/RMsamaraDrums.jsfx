@@ -1,7 +1,8 @@
 desc:RMsamaraDrums - ReNo Mellow realistic drum kit
+tags: instrument drums sampler
 //@author ReNo Mellow
-//@version 1.1
-//@changelog 1.1: first public release. Kit entirely recorded by ReNo Mellow (32 articulations, 484 layers, 10-channel samples: Dry, OH, Room Shell, Room Cymbals, Chamber). Mixer with 16 strips and 26 outputs, multi-layer engine against the machine-gun effect, hi-hat CC4 with calibration, MIDI learn and map slots (Save map action), per-piece ambience sends, tune, damp, start, probability and velocity window, MIDI eat modes.
+//@version 1.2
+//@changelog 1.2: listed under Instruments in the REAPER FX browser (tags line). 1.1: first public release.
 //@about Realistic single-kit virtual drums. 10-channel samples (Dry, OH, Room Shell, Room Cymbals, Chamber) loaded from Data/RMsamaraDrums. Internal mixer without effects, every strip can feed its own output. Samples RMsamaraDrums (c) 2026 Renaud Labarbe / ReNo Mellow. All rights reserved.
 
 in_pin:none
