@@ -59,7 +59,7 @@ Glisser le fichier dans la fenêtre de REAPER pour l'installer.
 | Instruments | RM5000 | 1.0 | [RM5000.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM5000.ReaperPkg) |
 | Instruments | RMdrumachine | 1.12 | [RMdrumachine.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMdrumachine.ReaperPkg) |
 | Instruments | RMoneshot | 1.12 | [RMoneshot.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMoneshot.ReaperPkg) |
-| Instruments | RMsynth | 1.4 | [RMsynth.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMsynth.ReaperPkg) |
+| Instruments | RMsynth | 2.0 | [RMsynth.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMsynth.ReaperPkg) |
 | Reverb | RM1982Delay | 1.3 | [RM1982Delay.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982Delay.ReaperPkg) |
 | Reverb | RM1982Verb | 1.7 | [RM1982Verb.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982Verb.ReaperPkg) |
 | Reverb | RM90X | 1.6 | [RM90X.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM90X.ReaperPkg) |
