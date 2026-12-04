@@ -106,6 +106,7 @@ Collection de compresseurs, processeurs de dynamique, égaliseurs, effets de cou
 | **RMdrumachine** ([manuel PDF](Instruments/RMdrumachine/RMdrumachine_Manual.pdf)) | Boîte à rythmes 16 pads avec 4 kits fournis, 8 motifs, step séquenceur (accent, ghost, découpe des pas, swing, play style), MIDI et CV, 8 sorties |
 | **RMsynth** | Synthé hybride (tables d'onde + multisample) dans l'esprit de Serum et d'ANA 2 : 2 oscillateurs (10 tables, 14 warps, unisson 8 voix), sub, bruit, couche SAMPLE (jusqu'à 64 zones WAV glissées sur la façade, note racine lue ou détectée, plages de notes et de vélocité, boucle avec fondu), filtre 13 types (dont FORMANT, COMB +/-, SCREAM), 3 enveloppes + G-ENV dessinable, 2 LFO, matrice de modulation (glisser-déposer), arpégiateur avec motif 16 pas, mémoire d'accords (strum), 6 effets, bouton RND ; presets rangés par type (BASS, LEAD, PAD, ANALOG, PLUCK, KEYS, BELL, FX) : 170 d'usine (808, trance, dubstep…) + 64 emplacements utilisateur ; limiteur de sécurité (jamais au-dessus de 0 dBFS) |
 | **RM5000** | Sampler simple dans l'esprit du ReaSamplOmatic5000 : 8 samples (glisser-déposer), choix par vélocité (plages manuelles), round-robin ou aléatoire ; modes Shot / Note / Free avec détection de la note racine ; Start, End, Loop start, Loop end (fondu), reverse, zoom de la forme d'onde ; ADSR, note-off, portamento (legato) ; filtres de notes et de vélocités, probabilité, 7 courbes de vélocité dont Bezier ; MIDI thru / eat / eat played ; choke entre instances ; micro-aléatoire de volume, pitch, timbre et transitoire |
+| **RMsamaraDrums** ([manuel PDF](Instruments/RMsamaraDrums/RMsamaraDrums_Manual_FR.pdf) · [manual EN](Instruments/RMsamaraDrums/RMsamaraDrums_Manual_EN.pdf)) | Batterie virtuelle réaliste construite autour d'un seul kit, entièrement enregistré par ReNo Mellow : 32 articulations, 484 couches, échantillons 10 canaux (Dry, OH, Room Shell, Room Cymbals, Chamber) ; moteur multicouche contre l'effet mitraillette (fûts et cymbales traités différemment), hi-hat CC4 avec calibration, mixeur 16 tranches sans effet et 26 sorties (sorties directes par pièce), envois d'ambiance par pièce, MIDI learn, cartes de notes (import, 8 emplacements, action « Save map »), modes MIDI eat. Kit d'environ 450 Mo (ReaPack ou paquet + 3 paquets Samples) |
 | **RMoneshot** | Lecteur one-shot intelligent (snare, kick) : la vélocité, le hasard et le rythme de jeu font varier niveau, timbre, résonance et pitch d'un seul sample |
 
 ## Utilitaires
@@ -149,6 +150,8 @@ Pour les sons par défaut du RMdrumachine, copier aussi le dossier `Instruments/
 
 Gratuit pour tout usage, y compris commercial.
 
+Samples RMsamaraDrums © 2026 Renaud Labarbe / ReNo Mellow. Tous droits réservés.
+
 Les noms de marques cités (1176, LA-2A, LA-3A, Distressor, SSL, dbx, Fairchild, Neve, Pultec,
 Maag, Klark Teknik, API, Manley, Massive Passive, Chandler, Little Devil, Motown, MotorCity,
 FabFilter, Pro-G, Pro-DS)
@@ -159,4 +162,4 @@ des plugins. ReNo Mellow n'est affilié à aucune de ces marques.
 
 ## Installation individuelle (sans ReaPack)
 
-Chaque plug-in existe aussi en paquet REAPER `.ReaperPkg` (un fichier par plug-in, Windows / macOS / Linux) : voir la liste des liens de téléchargement dans [packages/LIENS.md](packages/LIENS.md). Glisser le fichier téléchargé dans la fenêtre de REAPER pour l'installer.
+Chaque plug-in existe aussi en paquet REAPER `.ReaperPkg` (un fichier par plug-in, Windows / macOS / Linux) : voir la liste des liens de téléchargement dans [packages/LIENS.md](packages/LIENS.md). Glisser le fichier téléchargé dans la fenêtre de REAPER pour l'installer. Pour RMsamaraDrums, installer le paquet du plug-in et ses 3 paquets « RMsamaraDrums Samples ».

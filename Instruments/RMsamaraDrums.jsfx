@@ -1,0 +1,1420 @@
+desc:RMsamaraDrums - ReNo Mellow realistic drum kit
+//@author ReNo Mellow
+//@version 1.1
+//@changelog 1.1: first public release. Kit entirely recorded by ReNo Mellow (32 articulations, 484 layers, 10-channel samples: Dry, OH, Room Shell, Room Cymbals, Chamber). Mixer with 16 strips and 26 outputs, multi-layer engine against the machine-gun effect, hi-hat CC4 with calibration, MIDI learn and map slots (Save map action), per-piece ambience sends, tune, damp, start, probability and velocity window, MIDI eat modes.
+//@about Realistic single-kit virtual drums. 10-channel samples (Dry, OH, Room Shell, Room Cymbals, Chamber) loaded from Data/RMsamaraDrums. Internal mixer without effects, every strip can feed its own output. Samples RMsamaraDrums (c) 2026 Renaud Labarbe / ReNo Mellow. All rights reserved.
+
+in_pin:none
+out_pin:Main L
+out_pin:Main R
+out_pin:Kick
+out_pin:Snare
+out_pin:Tom A
+out_pin:Tom B
+out_pin:Tom C
+out_pin:Tom D
+out_pin:Hi-hat
+out_pin:Ride
+out_pin:Crash 1 L
+out_pin:Crash 1 R
+out_pin:Crash 2 L
+out_pin:Crash 2 R
+out_pin:China L
+out_pin:China R
+out_pin:Splash L
+out_pin:Splash R
+out_pin:OH L
+out_pin:OH R
+out_pin:Room Shell L
+out_pin:Room Shell R
+out_pin:Room Cymbals L
+out_pin:Room Cymbals R
+out_pin:Chamber L
+out_pin:Chamber R
+
+slider1:0<-60,12,0.1>-Kick fader
+slider2:0<-60,12,0.1>-Snare fader
+slider3:0<-60,12,0.1>-Tom A fader
+slider4:0<-60,12,0.1>-Tom B fader
+slider5:0<-60,12,0.1>-Tom C fader
+slider6:0<-60,12,0.1>-Tom D fader
+slider7:-3<-60,12,0.1>-Hi-hat fader
+slider8:-4.5<-60,12,0.1>-Ride fader
+slider9:-3<-60,12,0.1>-Crash 1 fader
+slider10:-3<-60,12,0.1>-Crash 2 fader
+slider11:0<-60,12,0.1>-China fader
+slider12:0<-60,12,0.1>-Splash fader
+slider13:0<-60,12,0.1>-OH fader
+slider14:0<-60,12,0.1>-Room Shell fader
+slider15:0<-60,12,0.1>-Room Cymbals fader
+slider16:0<-60,12,0.1>-Chamber fader
+slider17:0<-100,100,1>-Kick pan
+slider18:0<-100,100,1>-Snare pan
+slider19:-31<-100,100,1>-Tom A pan
+slider20:27<-100,100,1>-Tom B pan
+slider21:-68<-100,100,1>-Tom C pan
+slider22:68<-100,100,1>-Tom D pan
+slider23:-60<-100,100,1>-Hi-hat pan
+slider24:33<-100,100,1>-Ride pan
+slider25:0<-100,100,1>-Crash 1 pan
+slider26:0<-100,100,1>-Crash 2 pan
+slider27:0<-100,100,1>-China pan
+slider28:0<-100,100,1>-Splash pan
+slider29:0<-100,100,1>-OH pan
+slider30:0<-100,100,1>-Room Shell pan
+slider31:0<-100,100,1>-Room Cymbals pan
+slider32:0<-100,100,1>-Chamber pan
+slider33:0<0,1,1{Off,On}>-Kick mute
+slider34:0<0,1,1{Off,On}>-Snare mute
+slider35:0<0,1,1{Off,On}>-Tom A mute
+slider36:0<0,1,1{Off,On}>-Tom B mute
+slider37:0<0,1,1{Off,On}>-Tom C mute
+slider38:0<0,1,1{Off,On}>-Tom D mute
+slider39:0<0,1,1{Off,On}>-Hi-hat mute
+slider40:0<0,1,1{Off,On}>-Ride mute
+slider41:0<0,1,1{Off,On}>-Crash 1 mute
+slider42:0<0,1,1{Off,On}>-Crash 2 mute
+slider43:0<0,1,1{Off,On}>-China mute
+slider44:0<0,1,1{Off,On}>-Splash mute
+slider45:0<0,1,1{Off,On}>-OH mute
+slider46:0<0,1,1{Off,On}>-Room Shell mute
+slider47:0<0,1,1{Off,On}>-Room Cymbals mute
+slider48:0<0,1,1{Off,On}>-Chamber mute
+slider49:0<0,1,1{Off,On}>-Kick solo
+slider50:0<0,1,1{Off,On}>-Snare solo
+slider51:0<0,1,1{Off,On}>-Tom A solo
+slider52:0<0,1,1{Off,On}>-Tom B solo
+slider53:0<0,1,1{Off,On}>-Tom C solo
+slider54:0<0,1,1{Off,On}>-Tom D solo
+slider55:0<0,1,1{Off,On}>-Hi-hat solo
+slider56:0<0,1,1{Off,On}>-Ride solo
+slider57:0<0,1,1{Off,On}>-Crash 1 solo
+slider58:0<0,1,1{Off,On}>-Crash 2 solo
+slider59:0<0,1,1{Off,On}>-China solo
+slider60:0<0,1,1{Off,On}>-Splash solo
+slider61:0<0,1,1{Off,On}>-OH solo
+slider62:0<0,1,1{Off,On}>-Room Shell solo
+slider63:0<0,1,1{Off,On}>-Room Cymbals solo
+slider64:0<0,1,1{Off,On}>-Chamber solo
+slider65:0<0,1,1{Normal,Inverted}>-Kick polarity
+slider66:0<0,1,1{Normal,Inverted}>-Snare polarity
+slider67:0<0,1,1{Normal,Inverted}>-Tom A polarity
+slider68:0<0,1,1{Normal,Inverted}>-Tom B polarity
+slider69:0<0,1,1{Normal,Inverted}>-Tom C polarity
+slider70:0<0,1,1{Normal,Inverted}>-Tom D polarity
+slider71:0<0,1,1{Normal,Inverted}>-Hi-hat polarity
+slider72:0<0,1,1{Normal,Inverted}>-Ride polarity
+slider73:0<0,1,1{Normal,Inverted}>-Crash 1 polarity
+slider74:0<0,1,1{Normal,Inverted}>-Crash 2 polarity
+slider75:0<0,1,1{Normal,Inverted}>-China polarity
+slider76:0<0,1,1{Normal,Inverted}>-Splash polarity
+slider77:0<0,1,1{Normal,Inverted}>-OH polarity
+slider78:0<0,1,1{Normal,Inverted}>-Room Shell polarity
+slider79:0<0,1,1{Normal,Inverted}>-Room Cymbals polarity
+slider80:0<0,1,1{Normal,Inverted}>-Chamber polarity
+slider81:0<0,2,1{Main,Direct,Main + Direct}>-Kick output
+slider82:0<0,2,1{Main,Direct,Main + Direct}>-Snare output
+slider83:0<0,2,1{Main,Direct,Main + Direct}>-Tom A output
+slider84:0<0,2,1{Main,Direct,Main + Direct}>-Tom B output
+slider85:0<0,2,1{Main,Direct,Main + Direct}>-Tom C output
+slider86:0<0,2,1{Main,Direct,Main + Direct}>-Tom D output
+slider87:0<0,2,1{Main,Direct,Main + Direct}>-Hi-hat output
+slider88:0<0,2,1{Main,Direct,Main + Direct}>-Ride output
+slider89:0<0,2,1{Main,Direct,Main + Direct}>-Crash 1 output
+slider90:0<0,2,1{Main,Direct,Main + Direct}>-Crash 2 output
+slider91:0<0,2,1{Main,Direct,Main + Direct}>-China output
+slider92:0<0,2,1{Main,Direct,Main + Direct}>-Splash output
+slider93:0<0,2,1{Main,Direct,Main + Direct}>-OH output
+slider94:0<0,2,1{Main,Direct,Main + Direct}>-Room Shell output
+slider95:0<0,2,1{Main,Direct,Main + Direct}>-Room Cymbals output
+slider96:0<0,2,1{Main,Direct,Main + Direct}>-Chamber output
+slider97:0<-60,12,0.1>-Master
+slider98:3<0,3,0.1>-Vol random (dB)
+slider99:30<0,30,1>-Pitch random (cents)
+slider100:116<100,127,1>-Rimshot from velocity
+slider101:1<0,1,1{Off,On}>-HH follows CC4
+slider102:0<0,1,1{Off,On}>-HH CC4 invert
+slider103:1<0,1,1{Off,On}>-HH pedal from CC4
+slider104:1<0,1,1{Orange,Green}>-Theme (double-click the plug-in name)
+slider105:0.43<0.2,1.5,0.01>-Velocity curve
+slider106:0<0,127,1>-HH CC4 calibration: open
+slider107:127<0,127,1>-HH CC4 calibration: closed
+slider108:0<-60,6,0.1>-Kick to OH (dB)
+slider109:0<-60,6,0.1>-Kick to Room Shell (dB)
+slider110:0<-60,6,0.1>-Kick to Room Cymbals (dB)
+slider111:0<-60,6,0.1>-Kick to Chamber (dB)
+slider112:0<-60,6,0.1>-Snare to OH (dB)
+slider113:0<-60,6,0.1>-Snare to Room Shell (dB)
+slider114:0<-60,6,0.1>-Snare to Room Cymbals (dB)
+slider115:0<-60,6,0.1>-Snare to Chamber (dB)
+slider116:0<-60,6,0.1>-Tom A to OH (dB)
+slider117:0<-60,6,0.1>-Tom A to Room Shell (dB)
+slider118:0<-60,6,0.1>-Tom A to Room Cymbals (dB)
+slider119:0<-60,6,0.1>-Tom A to Chamber (dB)
+slider120:0<-60,6,0.1>-Tom B to OH (dB)
+slider121:0<-60,6,0.1>-Tom B to Room Shell (dB)
+slider122:0<-60,6,0.1>-Tom B to Room Cymbals (dB)
+slider123:0<-60,6,0.1>-Tom B to Chamber (dB)
+slider124:0<-60,6,0.1>-Tom C to OH (dB)
+slider125:0<-60,6,0.1>-Tom C to Room Shell (dB)
+slider126:0<-60,6,0.1>-Tom C to Room Cymbals (dB)
+slider127:0<-60,6,0.1>-Tom C to Chamber (dB)
+slider128:0<-60,6,0.1>-Tom D to OH (dB)
+slider129:0<-60,6,0.1>-Tom D to Room Shell (dB)
+slider130:0<-60,6,0.1>-Tom D to Room Cymbals (dB)
+slider131:0<-60,6,0.1>-Tom D to Chamber (dB)
+slider132:0<-60,6,0.1>-Hi-hat to OH (dB)
+slider133:0<-60,6,0.1>-Hi-hat to Room Shell (dB)
+slider134:0<-60,6,0.1>-Hi-hat to Room Cymbals (dB)
+slider135:0<-60,6,0.1>-Hi-hat to Chamber (dB)
+slider136:0<-60,6,0.1>-Ride to OH (dB)
+slider137:0<-60,6,0.1>-Ride to Room Shell (dB)
+slider138:0<-60,6,0.1>-Ride to Room Cymbals (dB)
+slider139:0<-60,6,0.1>-Ride to Chamber (dB)
+slider140:0<-60,6,0.1>-Crash 1 to OH (dB)
+slider141:0<-60,6,0.1>-Crash 1 to Room Shell (dB)
+slider142:0<-60,6,0.1>-Crash 1 to Room Cymbals (dB)
+slider143:0<-60,6,0.1>-Crash 1 to Chamber (dB)
+slider144:0<-60,6,0.1>-Crash 2 to OH (dB)
+slider145:0<-60,6,0.1>-Crash 2 to Room Shell (dB)
+slider146:0<-60,6,0.1>-Crash 2 to Room Cymbals (dB)
+slider147:0<-60,6,0.1>-Crash 2 to Chamber (dB)
+slider148:0<-60,6,0.1>-China to OH (dB)
+slider149:0<-60,6,0.1>-China to Room Shell (dB)
+slider150:0<-60,6,0.1>-China to Room Cymbals (dB)
+slider151:0<-60,6,0.1>-China to Chamber (dB)
+slider152:0<-60,6,0.1>-Splash to OH (dB)
+slider153:0<-60,6,0.1>-Splash to Room Shell (dB)
+slider154:0<-60,6,0.1>-Splash to Room Cymbals (dB)
+slider155:0<-60,6,0.1>-Splash to Chamber (dB)
+slider156:0<-2,2,0.01>-Kick tune (st)
+slider157:0<-2,2,0.01>-Snare tune (st)
+slider158:0<-2,2,0.01>-Tom A tune (st)
+slider159:0<-2,2,0.01>-Tom B tune (st)
+slider160:0<-2,2,0.01>-Tom C tune (st)
+slider161:0<-2,2,0.01>-Tom D tune (st)
+slider162:0<-2,2,0.01>-Hi-hat tune (st)
+slider163:0<-2,2,0.01>-Ride tune (st)
+slider164:0<-2,2,0.01>-Crash 1 tune (st)
+slider165:0<-2,2,0.01>-Crash 2 tune (st)
+slider166:0<-2,2,0.01>-China tune (st)
+slider167:0<-2,2,0.01>-Splash tune (st)
+slider168:0<0,100,1>-Kick damp (%)
+slider169:0<0,100,1>-Snare damp (%)
+slider170:0<0,100,1>-Tom A damp (%)
+slider171:0<0,100,1>-Tom B damp (%)
+slider172:0<0,100,1>-Tom C damp (%)
+slider173:0<0,100,1>-Tom D damp (%)
+slider174:0<0,100,1>-Hi-hat damp (%)
+slider175:0<0,100,1>-Ride damp (%)
+slider176:0<0,100,1>-Crash 1 damp (%)
+slider177:0<0,100,1>-Crash 2 damp (%)
+slider178:0<0,100,1>-China damp (%)
+slider179:0<0,100,1>-Splash damp (%)
+slider180:0<0,20,0.1>-Kick start (ms)
+slider181:0<0,20,0.1>-Snare start (ms)
+slider182:0<0,20,0.1>-Tom A start (ms)
+slider183:0<0,20,0.1>-Tom B start (ms)
+slider184:0<0,20,0.1>-Tom C start (ms)
+slider185:0<0,20,0.1>-Tom D start (ms)
+slider186:0<0,20,0.1>-Hi-hat start (ms)
+slider187:0<0,20,0.1>-Ride start (ms)
+slider188:0<0,20,0.1>-Crash 1 start (ms)
+slider189:0<0,20,0.1>-Crash 2 start (ms)
+slider190:0<0,20,0.1>-China start (ms)
+slider191:0<0,20,0.1>-Splash start (ms)
+slider192:100<0,100,1>-Kick probability (%)
+slider193:100<0,100,1>-Snare probability (%)
+slider194:100<0,100,1>-Tom A probability (%)
+slider195:100<0,100,1>-Tom B probability (%)
+slider196:100<0,100,1>-Tom C probability (%)
+slider197:100<0,100,1>-Tom D probability (%)
+slider198:100<0,100,1>-Hi-hat probability (%)
+slider199:100<0,100,1>-Ride probability (%)
+slider200:100<0,100,1>-Crash 1 probability (%)
+slider201:100<0,100,1>-Crash 2 probability (%)
+slider202:100<0,100,1>-China probability (%)
+slider203:100<0,100,1>-Splash probability (%)
+slider204:1<1,127,1>-Kick velocity min
+slider205:1<1,127,1>-Snare velocity min
+slider206:1<1,127,1>-Tom A velocity min
+slider207:1<1,127,1>-Tom B velocity min
+slider208:1<1,127,1>-Tom C velocity min
+slider209:1<1,127,1>-Tom D velocity min
+slider210:1<1,127,1>-Hi-hat velocity min
+slider211:1<1,127,1>-Ride velocity min
+slider212:1<1,127,1>-Crash 1 velocity min
+slider213:1<1,127,1>-Crash 2 velocity min
+slider214:1<1,127,1>-China velocity min
+slider215:1<1,127,1>-Splash velocity min
+slider216:127<1,127,1>-Kick velocity max
+slider217:127<1,127,1>-Snare velocity max
+slider218:127<1,127,1>-Tom A velocity max
+slider219:127<1,127,1>-Tom B velocity max
+slider220:127<1,127,1>-Tom C velocity max
+slider221:127<1,127,1>-Tom D velocity max
+slider222:127<1,127,1>-Hi-hat velocity max
+slider223:127<1,127,1>-Ride velocity max
+slider224:127<1,127,1>-Crash 1 velocity max
+slider225:127<1,127,1>-Crash 2 velocity max
+slider226:127<1,127,1>-China velocity max
+slider227:127<1,127,1>-Splash velocity max
+slider228:38<0,100,1>-Tone random (%)
+slider229:10<0,15,1>-Transient random (%)
+slider230:50<0,100,1>-Fatigue (%)
+slider231:0<0,3,1{Thru,Eat all,Eat played,Eat selected}>-MIDI out
+slider232:0<0,3,1{Mixer,Kit,Mapping,Engine}>-Page
+slider233:1<0,1,1{Off,On}>-Eat Kick notes
+slider234:1<0,1,1{Off,On}>-Eat Snare notes
+slider235:1<0,1,1{Off,On}>-Eat Tom A notes
+slider236:1<0,1,1{Off,On}>-Eat Tom B notes
+slider237:1<0,1,1{Off,On}>-Eat Tom C notes
+slider238:1<0,1,1{Off,On}>-Eat Tom D notes
+slider239:1<0,1,1{Off,On}>-Eat Hi-hat notes
+slider240:1<0,1,1{Off,On}>-Eat Ride notes
+slider241:1<0,1,1{Off,On}>-Eat Crash 1 notes
+slider242:1<0,1,1{Off,On}>-Eat Crash 2 notes
+slider243:1<0,1,1{Off,On}>-Eat China notes
+slider244:1<0,1,1{Off,On}>-Eat Splash notes
+slider245:3<0,100,1>-Shell retrigger damp (%)
+
+options:maxmem=128000000
+options:gmem=RMsamaraDrums
+
+@init
+ext_noinit = 1;
+gfx_ext_retina = 1;
+
+// ---------- mémoire ----------
+m_art = 1000;      // 32 articulations x 16
+m_lay = 2000;      // 800 couches x 8
+m_voi = 330000;    // 64 voix x 64 (après le tampon de lecture)
+m_bus = 13000;     // 16 tranches x 2
+m_met = 13100;     // crêtes par tranche (L,R)
+m_led = 13200;     // voyants de frappe par tranche
+m_map = 14000;     // note -> articulation
+m_que = 15000;     // file MIDI : 256 x 4
+m_g = 17000;       // gains calculés par tranche : gL, gR, gDir, route
+m_pf = 17300;      // pièces : micros présents (OH, Room, Room 2, Chamber)
+m_slot = 17400;    // emplacements de cartes Maps/Map1..8.txt présents
+m_snd = 17200;     // envois d'ambiance par pièce : OH, Room, Room 2, Chamber (linéaire)
+m_scr = 20000;     // tampon de lecture (299997)
+m_pk = 1000000;    // échantillons compactés (3 x 16 bits par case)
+NART = 32; NVOI = 64;
+SRK = 48000;
+
+// ---------- table des articulations ----------
+// strip (tranche Dry) et piece (pièce physique) de chaque articulation
+function art_strip(a) (
+  a <= 1 ? 0 : a <= 4 ? 1 : a <= 6 ? 2 : a <= 8 ? 3 : a <= 10 ? 4 : a <= 12 ? 5 :
+  a <= 20 ? 6 : a <= 23 ? 7 : a <= 25 ? 8 : a <= 27 ? 9 : a <= 29 ? 10 : 11;
+);
+function is_choke(a) ( a == 25 || a == 27 || a == 29 || a == 31; );
+function is_hh_open(a) ( (a >= 15 && a <= 18) || a == 20; );
+function is_hh_closing(a) ( a == 13 || a == 14 || a == 19; );
+
+// ---------- lecture des échantillons compactés ----------
+function rd(base, i) local(s, v, k, t) (
+  s = floor(i / 3); k = i - s * 3; v = base[s];
+  k == 0 ? ( t = v - floor(v / 65536) * 65536; ) :
+  k == 1 ? ( t = floor(v / 65536); t = t - floor(t / 65536) * 65536; ) :
+           ( t = floor(v / 4294967296); );
+  (t - 32768) * 0.000030517578125;
+);
+
+// ---------- lecture d'une voix (interpolation + couleur aléatoire) ----------
+// globales utilisées : vv (voix), bs (base), ip, fr, f0
+function vrd(o, k) local(x, st) (
+  x = rd(bs, o + ip);
+  fr != 0 ? x = x * f0 + rd(bs, o + ip + 1) * fr;
+  vv[30] > 0 ? ( st = vv + 31 + k; st[0] += (x - st[0]) * vv[30]; x = st[0]; );
+  x;
+);
+
+// ---------- carte MIDI ----------
+function rim_art(a) ( a == 3 || a == 6 || a == 8 || a == 10 || a == 12; );
+function note_of(a) local(n, r) (
+  r = -1; n = 0;
+  while (r < 0 && n < 128) ( m_map[n] == a ? r = n; n += 1; );
+  r;
+);
+function assign_note(a, n) local(i) (
+  n >= 0 && n < 128 ? (
+    rim_art(a) && m_map[n] == a - 1 ? (
+      // même note que le centre : rimshot par la vélocité
+      i = 0; loop(128, m_map[i] == a ? m_map[i] = -1; i += 1;);
+    ) : (
+      i = 0; loop(128, m_map[i] == a ? m_map[i] = -1; i += 1;);
+      m_map[n] = a;
+    );
+  );
+);
+function map_clear() local(i) ( i = 0; loop(128, m_map[i] = -1; i += 1;); );
+function map_default() (
+  map_clear();
+  m_map[36] = 0; m_map[35] = 1;
+  m_map[38] = 2; m_map[39] = 4;
+  m_map[40] = 5; m_map[41] = 7; m_map[42] = 9; m_map[43] = 11;
+  m_map[46] = 13; m_map[47] = 14; m_map[48] = 15; m_map[49] = 16; m_map[50] = 17; m_map[51] = 18;
+  m_map[44] = 19; m_map[45] = 20;
+  m_map[52] = 21; m_map[53] = 22; m_map[54] = 23;
+  m_map[55] = 24; m_map[56] = 25; m_map[57] = 26; m_map[58] = 27;
+  m_map[59] = 28; m_map[60] = 29; m_map[61] = 30; m_map[62] = 31;
+);
+// General MIDI (canal batterie)
+function map_gm() (
+  map_clear();
+  m_map[36] = 0; m_map[35] = 1;
+  m_map[38] = 2; m_map[40] = 2; m_map[37] = 4;
+  m_map[50] = 5; m_map[48] = 5; m_map[47] = 7; m_map[45] = 7; m_map[43] = 9; m_map[41] = 11;
+  m_map[42] = 14; m_map[44] = 19; m_map[46] = 18;
+  m_map[51] = 21; m_map[59] = 21; m_map[53] = 22;
+  m_map[49] = 24; m_map[57] = 26; m_map[52] = 28; m_map[55] = 30;
+);
+map_ok != 1 ? ( map_default(); map_ok = 1; );
+learn_a = -1; learn_all = 0;
+
+// noms reconnus à l'import (fichiers de noms de notes) : minuscules, sans espaces
+function art_alias(a) (
+  a == 0 ? strcpy(#al, "kickr|kick|kick1|bassdrum|bd|kickright") :
+  a == 1 ? strcpy(#al, "kickl|kick2|kickleft") :
+  a == 2 ? strcpy(#al, "snare|snarecenter|snarehit|sd") :
+  a == 3 ? strcpy(#al, "snarerimshot|rimshot|snarerim") :
+  a == 4 ? strcpy(#al, "snarexstick|xstick|sidestick|crossstick|snaresidestick|snarecrossstick") :
+  a == 5 ? strcpy(#al, "toma|tomacenter|tom1|hightom|racktom1") :
+  a == 6 ? strcpy(#al, "tomarimshot|tomarim|tom1rimshot") :
+  a == 7 ? strcpy(#al, "tomb|tombcenter|tom2|midtom|racktom2") :
+  a == 8 ? strcpy(#al, "tombrimshot|tombrim|tom2rimshot") :
+  a == 9 ? strcpy(#al, "tomc|tomccenter|tom3|floortom1|floortom|lowtom") :
+  a == 10 ? strcpy(#al, "tomcrimshot|tomcrim|tom3rimshot") :
+  a == 11 ? strcpy(#al, "tomd|tomdcenter|tom4|floortom2") :
+  a == 12 ? strcpy(#al, "tomdrimshot|tomdrim|tom4rimshot") :
+  a == 13 ? strcpy(#al, "hhtight|hihattight") :
+  a == 14 ? strcpy(#al, "hhclose|hhclosed|hihatclosed|closedhihat|hh|hihat") :
+  a == 15 ? strcpy(#al, "hhopen0|hihatopen0") :
+  a == 16 ? strcpy(#al, "hhopen1|hihatopen1") :
+  a == 17 ? strcpy(#al, "hhopen2|hihatopen2|hhhalfopen") :
+  a == 18 ? strcpy(#al, "hhopen3|hihatopen3|hhopen|hihatopen|openhihat") :
+  a == 19 ? strcpy(#al, "hhpedalchick|hhchick|hhpedal|pedalhihat|hihatpedal|hhfoot") :
+  a == 20 ? strcpy(#al, "hhpedalching|hhpedalchng|hhching|hhsplash|hihatsplash") :
+  a == 21 ? strcpy(#al, "ridetip|ride|ridebow|ride1") :
+  a == 22 ? strcpy(#al, "ridebell|bell") :
+  a == 23 ? strcpy(#al, "ridecrash|rideedge") :
+  a == 24 ? strcpy(#al, "crash1|crash|crashleft") :
+  a == 25 ? strcpy(#al, "crash1choke|crashchoke") :
+  a == 26 ? strcpy(#al, "crash2|crashright") :
+  a == 27 ? strcpy(#al, "crash2choke") :
+  a == 28 ? strcpy(#al, "china|chinahit") :
+  a == 29 ? strcpy(#al, "chinachoke") :
+  a == 30 ? strcpy(#al, "splash|splashhit") : strcpy(#al, "splashchoke");
+);
+function find_alias() local(a, r, j, l, st, ch)
+(
+  r = -1; a = 0;
+  while (r < 0 && a < NART) (
+    art_alias(a); l = strlen(#al); j = 0; st = 0;
+    while (r < 0 && j <= l) (
+      ch = j < l ? str_getchar(#al, j) : '|';
+      ch == '|' ? (
+        strcpy_substr(#tk, #al, st, j - st);
+        stricmp(#tk, #nm) == 0 ? r = a;
+        st = j + 1;
+      );
+      j += 1;
+    );
+    a += 1;
+  );
+  r;
+);
+// une ligne "36 Kick R" : numéro de note puis nom
+function import_line() local(n, i, l, c, a)
+(
+  l = strlen(#ln); n = 0; i = 0;
+  while (i < l && (c = str_getchar(#ln, i)) >= '0' && c <= '9') ( n = n * 10 + c - '0'; i += 1; );
+  i > 0 && n < 128 ? (
+    strcpy(#nm, "");
+    while (i < l) (
+      c = str_getchar(#ln, i);
+      c >= 'A' && c <= 'Z' ? c += 32;
+      (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ? ( sprintf(#c1, "%c", c); strcat(#nm, #c1); );
+      i += 1;
+    );
+    a = find_alias();
+    a >= 0 ? ( m_map[n] = a; imp_n += 1; );
+  );
+);
+imp_req = 0; imp_n = -1; slot_req = 1;
+function slot_set(i) (
+  i == 1 ? strcpy(#s1, #snm) : i == 2 ? strcpy(#s2, #snm) : i == 3 ? strcpy(#s3, #snm) : i == 4 ? strcpy(#s4, #snm) :
+  i == 5 ? strcpy(#s5, #snm) : i == 6 ? strcpy(#s6, #snm) : i == 7 ? strcpy(#s7, #snm) : strcpy(#s8, #snm);
+);
+function slot_get(i) (
+  i == 1 ? strcpy(#snm, #s1) : i == 2 ? strcpy(#snm, #s2) : i == 3 ? strcpy(#snm, #s3) : i == 4 ? strcpy(#snm, #s4) :
+  i == 5 ? strcpy(#snm, #s5) : i == 6 ? strcpy(#snm, #s6) : i == 7 ? strcpy(#snm, #s7) : strcpy(#snm, #s8);
+);
+function scan_slots() local(i, h)
+(
+  i = 1;
+  loop(8,
+    sprintf(#fp, "RMsamaraDrums/Maps/Map%d.txt", i);
+    h = file_open(#fp); m_slot[i] = 0;
+    sprintf(#snm, "%d  (empty)", i);
+    h >= 0 ? (
+      file_text(h) ? (
+        m_slot[i] = 1; sprintf(#snm, "%d", i);
+        file_avail(h) > 0 ? (
+          file_string(h, #ln);
+          str_getchar(#ln, 0) == '#' && strlen(#ln) > 2 ? ( strcpy_substr(#t5, #ln, 2); sprintf(#snm, "%d  %s", i, #t5); );
+        );
+      );
+      file_close(h);
+    );
+    // retirer un retour à la ligne éventuel
+    strlen(#snm) > 0 && str_getchar(#snm, strlen(#snm) - 1) < 32 ? strcpy_substr(#snm, #snm, 0, strlen(#snm) - 1);
+    slot_set(i);
+    i += 1;
+  );
+);
+function import_map() local(h)
+(
+  h = file_open(#imp);
+  h < 0 ? ( imp_n = -2; ) : (
+    file_text(h) ? (
+      map_clear(); imp_n = 0;
+      while (file_avail(h) > 0) ( file_string(h, #ln); import_line(); );
+      imp_n == 0 ? map_default();
+    ) : imp_n = -3;
+    file_close(h);
+  );
+);
+
+// ---------- chargement du kit (machine à états, dans @block) ----------
+ld_state = 0; ld_art = 0; ld_err = 0; ld_done = 0; ld_total = 0; ld_read = 0;
+ld_h = -1; ld_slot = m_pk; ld_pos = 0;
+
+function names_art(a) (
+  a == 0 ? strcpy(#an, "Kick_R") : a == 1 ? strcpy(#an, "Kick_L") :
+  a == 2 ? strcpy(#an, "Snare_Center") : a == 3 ? strcpy(#an, "Snare_Rimshot") :
+  a == 4 ? strcpy(#an, "Snare_X_Stick") :
+  a == 5 ? strcpy(#an, "Tom_A_Center") : a == 6 ? strcpy(#an, "Tom_A_Rimshot") :
+  a == 7 ? strcpy(#an, "Tom_B_Center") : a == 8 ? strcpy(#an, "Tom_B_Rimshot") :
+  a == 9 ? strcpy(#an, "Tom_C_Center") : a == 10 ? strcpy(#an, "Tom_C_Rimshot") :
+  a == 11 ? strcpy(#an, "Tom_D_Center") : a == 12 ? strcpy(#an, "Tom_D_Rimshot") :
+  a == 13 ? strcpy(#an, "HH_Tight") : a == 14 ? strcpy(#an, "HH_Close") :
+  a == 15 ? strcpy(#an, "HH_Open0") : a == 16 ? strcpy(#an, "HH_Open1") :
+  a == 17 ? strcpy(#an, "HH_Open2") : a == 18 ? strcpy(#an, "HH_Open3") :
+  a == 19 ? strcpy(#an, "HH_Pedal_Chick") : a == 20 ? strcpy(#an, "HH_Pedal_Ching") :
+  a == 21 ? strcpy(#an, "Ride_Tip") : a == 22 ? strcpy(#an, "Ride_Bell") :
+  a == 23 ? strcpy(#an, "Ride_Crash") :
+  a == 24 ? strcpy(#an, "Crash_1") : a == 25 ? strcpy(#an, "Crash_1_Choke") :
+  a == 26 ? strcpy(#an, "Crash_2") : a == 27 ? strcpy(#an, "Crash_2_Choke") :
+  a == 28 ? strcpy(#an, "China") : a == 29 ? strcpy(#an, "China_Choke") :
+  a == 30 ? strcpy(#an, "Splash") : strcpy(#an, "Splash_Choke");
+);
+
+function load_index() local(h, ver, n, a, b, l, nl, j, v, j2)
+(
+  h = file_open("RMsamaraDrums/RMsamaraDrums_kit.txt");
+  h < 0 ? ( ld_err = 1; ) : (
+    file_text(h);
+    file_var(h, ver); file_var(h, n);
+    a = 0; l = 0; ld_total = 0;
+    j = 0; loop(48, m_pf[j] = 0; j += 1;);
+    loop(NART,
+      b = m_art + a * 16;
+      file_var(h, v); b[0] = v;              // nb couches
+      file_var(h, v); b[1] = v;              // pool
+      file_var(h, v); b[2] = v;              // niveau min
+      file_var(h, v); b[3] = v;              // niveau max
+      file_var(h, v); b[4] = v;              // pan d'origine
+      file_var(h, v); b[5] = v;              // dryscale
+      file_var(h, v); b[6] = v;              // canaux Dry
+      b[9] = l;                              // 1re couche
+      b[10] = -1; b[11] = -1;                // dernières couches jouées
+      nl = b[0]; b[7] = 0; b[8] = 0; b[13] = 0;
+      j = 0;
+      loop(nl,
+        file_var(h, v); m_lay[l * 8 + 0] = v;     // niveau
+        file_var(h, v); m_lay[l * 8 + 1] = v;     // offset
+        file_var(h, v); m_lay[l * 8 + 2] = v;     // len Dry
+        file_var(h, v); m_lay[l * 8 + 3] = v;     // len OH
+        file_var(h, v); m_lay[l * 8 + 4] = v;     // len Room
+        file_var(h, v); m_lay[l * 8 + 5] = v;     // len Room2
+        file_var(h, v); m_lay[l * 8 + 6] = v;     // len Chamber
+        v = m_lay[l * 8 + 1] + m_lay[l * 8 + 2] * b[6] +
+            2 * (m_lay[l * 8 + 3] + m_lay[l * 8 + 4] + m_lay[l * 8 + 5] + m_lay[l * 8 + 6]);
+        v > b[8] ? b[8] = v;                 // échantillons de l'articulation
+        b[13] += m_lay[l * 8 + 0];
+        j2 = 0; loop(4, m_lay[l * 8 + 3 + j2] > 0 ? m_pf[art_strip(a) * 4 + j2] = 1; j2 += 1;);
+        l += 1; j += 1;
+      );
+      nl > 0 ? b[13] /= nl;                  // niveau moyen (round robins)
+      ld_total += b[8];
+      a += 1;
+    );
+    file_close(h);
+    ld_total <= 0 ? ld_err = 3;          // index illisible ou vide
+  );
+);
+
+// lecture d'une tranche de fichier, compactage 3 x 16 bits ; renvoie le nombre lu
+function pack_chunk() local(n, i, a0, a1, a2)
+(
+  n = min(file_avail(ld_h), 299997);
+  n > 0 ? (
+    file_mem(ld_h, m_scr, n);
+    // compléter à un multiple de 3
+    i = n; while (i - floor(i / 3) * 3 != 0) ( m_scr[i] = 0; i += 1; );
+    i = 0;
+    while (i < n) (
+      a0 = floor(m_scr[i] * 32768 + 32768.5);
+      a1 = floor(m_scr[i + 1] * 32768 + 32768.5);
+      a2 = floor(m_scr[i + 2] * 32768 + 32768.5);
+      a0 = max(0, min(65535, a0)); a1 = max(0, min(65535, a1)); a2 = max(0, min(65535, a2));
+      ld_slot[0] = a0 + a1 * 65536 + a2 * 4294967296;
+      ld_slot += 1;
+      i += 3;
+    );
+  );
+  n;
+);
+
+function load_step(budget) local(b, nch, sr, n, done)
+(
+  ld_state == 0 ? (
+    load_index();
+    ld_err ? ( ld_state = 9; ) : ( ld_state = 1; ld_art = 0; ld_slot = m_pk; ld_read = 0; );
+  ) : ld_state == 1 ? (
+    // ouvrir l'articulation suivante
+    ld_art >= NART ? ( ld_state = 3; ld_done = 1; ) : (
+      b = m_art + ld_art * 16;
+      b[0] < 1 ? ( ld_art += 1; ) : (
+        names_art(ld_art);
+        sprintf(#fn, "RMsamaraDrums/%s.wav", #an);
+        ld_h = file_open(#fn);
+        ld_h < 0 ? ( ld_err = 2; ld_state = 9; strcpy(#ld_bad, #fn); ) : (
+          nch = 0; sr = 0;
+          file_riff(ld_h, nch, sr);
+          b[12] = ld_slot;         // case de départ (multiple de 3 échantillons)
+          ld_state = 2;
+        );
+      );
+    );
+  ) : ld_state == 2 ? (
+    done = 0;
+    while (!done && budget > 0) (
+      n = pack_chunk();
+      n <= 0 ? done = 1;
+      budget -= max(n, 1);
+      ld_read += n;
+    );
+    done ? (
+      file_close(ld_h); ld_h = -1;
+      ld_art += 1; ld_state = 1;
+    );
+  );
+);
+
+// ---------- voix ----------
+// coupe la voix entière (Dry, OH et ambiances)
+function v_kill_fade(v, secs) local(st) (
+  v[0] ? (
+    st = 1 / max(1, secs * srate);
+    v[6] = max(v[6], st); v[27] = max(v[27], st); v[29] = max(v[29], st);
+  );
+);
+// peau étouffée par un nouveau coup : le Dry s'éteint vite, les OH un peu plus
+// lentement, la réverbération des rooms et de la Chamber continue naturellement
+function v_damp(v, secs) (
+  v[0] ? (
+    v[6] = max(v[6], 1 / max(1, secs * srate));
+    v[27] = max(v[27], 1 / max(1, 3 * secs * srate));
+  );
+);
+
+// pièce physique : 0 kick, 1 snare, 2-5 toms, 6 HH, 7 ride, 8-11 cymbales
+function piece_maxv(p) ( p <= 5 ? 8 : p == 6 ? 4 : p == 7 ? 6 : 4; );
+function piece_fade(p) ( p == 0 ? 0.025 : p == 1 ? 0.03 : 0.08; );
+
+rnd_seed = 1;
+function rnd() ( rand(1); );
+
+function pick_layer(b, t) local(nl, l0, j, best, bd, d, c0, c1, n, r, k, tries)
+(
+  nl = b[0]; l0 = b[9];
+  b[1] ? (
+    // round robins : tirage parmi toutes les couches, jamais les 2 dernières
+    tries = 0;
+    k = floor(rnd() * nl); k >= nl ? k = nl - 1;
+    while (nl > 2 && (k == b[10] || k == b[11]) && tries < 20) (
+      k = floor(rnd() * nl); k >= nl ? k = nl - 1; tries += 1;
+    );
+    nl == 2 && k == b[10] ? k = 1 - k;
+  ) : (
+    // dynamique : couches à moins de 2,5 dB de la plus proche du niveau visé
+    best = 0; bd = 1000; j = 0;
+    loop(nl, d = abs(m_lay[(l0 + j) * 8] - t); d < bd ? ( bd = d; best = j; ); j += 1;);
+    n = 0; j = 0;
+    loop(nl, d = abs(m_lay[(l0 + j) * 8] - t); d <= bd + 2.5 && n < 6 ? ( m_art[600 + n] = j; n += 1; ); j += 1;);
+    tries = 0;
+    r = floor(rnd() * n); r >= n ? r = n - 1; k = m_art[600 + r];
+    while (n > 2 && (k == b[10] || k == b[11]) && tries < 20) (
+      r = floor(rnd() * n); r >= n ? r = n - 1; k = m_art[600 + r]; tries += 1;
+    );
+    n == 2 && k == b[10] ? ( k = m_art[600] == k ? m_art[601] : m_art[600]; );
+  );
+  b[11] = b[10]; b[10] = k;
+  k;
+);
+
+function alloc_voice() local(i, v, best, bg, g)
+(
+  best = -1; i = 0;
+  while (best < 0 && i < NVOI) ( v = m_voi + i * 64; !v[0] ? best = i; i += 1; );
+  best < 0 ? (
+    // plus de voix : on reprend la plus faible
+    bg = 100; i = 0;
+    loop(NVOI, v = m_voi + i * 64; g = v[4] * v[28] * v[8]; g < bg ? ( bg = g; best = i; ); i += 1;);
+  );
+  m_voi + best * 64;
+);
+
+// dernier coup par pièce (fatigue) à m_art + 900
+ii = 0; loop(16, m_art[900 + ii] = -100000000; ii += 1;);
+function hit(a, vel) local(b, p, vn, t, k, li, ldb, gdb, v, i, w, cnt, oldest, ot, tot, o_all, ot_all, dt, lvl, cents, nd, off, tn, dm, gnew, rr)
+(
+  b = m_art + a * 16;
+  ld_done && b[0] > 0 ? (
+    p = art_strip(a);
+    vn = vel / 127;
+    // fatigue : deux coups rapprochés sur la même pièce
+    dt = spl_count - m_art[900 + p];
+    dt < 0.12 * srate ? vn = max(0, vn - fat_amt * (1 - dt / (0.12 * srate)));
+    m_art[900 + p] = spl_count;
+    t = b[2] + (b[3] - b[2]) * vn ^ vel_curve;
+    k = pick_layer(b, t);
+    li = b[9] + k;
+    lvl = m_lay[li * 8];
+    b[1] ? ( gdb = (b[13] - lvl) - 12 * (1 - vn); ) : ( gdb = max(-9, min(9, t - lvl)); );
+    gdb += (rnd() * 2 - 1) * rnd_vol;
+    gnew = 10 ^ (gdb / 20);
+
+    // comportement de la pièce sur les voix qui sonnent encore
+    cnt = 0; oldest = -1; ot = 0; tot = 0; o_all = -1; ot_all = 0; i = 0;
+    loop(NVOI,
+      w = m_voi + i * 64;
+      w[0] && w[23] == p ? (
+        is_choke(a) ? ( v_kill_fade(w, 0.08); ) :
+        p <= 5 ? (
+          // peau refrappée : l'étouffement dépend de la force du nouveau coup
+          // par rapport à ce qui sonne encore (un coup faible étouffe peu)
+          rr = min(1, gnew / max(w[4] * w[45] * w[42], 0.000001)); rr *= rr;
+          w[47] *= 1 - rt_damp * rr; w[48] *= 1 - 0.5 * rt_damp * rr;
+        ) :
+        p == 6 ? (
+          is_hh_closing(a) && is_hh_open(w[1]) ? v_kill_fade(w, 0.04) :
+          is_hh_closing(a) && is_hh_closing(w[1]) ? v_kill_fade(w, 0.06) :
+          ( w[7] *= 0.7; );
+        ) : ( w[7] *= 0.63; );
+        w[6] == 0 && w[29] == 0 ? ( cnt += 1; (oldest < 0 || w[24] < ot) ? ( oldest = i; ot = w[24]; ); );
+        w[29] == 0 ? ( tot += 1; (o_all < 0 || w[24] < ot_all) ? ( o_all = i; ot_all = w[24]; ); );
+      );
+      i += 1;
+    );
+    cnt >= piece_maxv(p) && oldest >= 0 ? v_kill_fade(m_voi + oldest * 64, p <= 5 ? 0.06 : 0.01);
+    // trop de queues de réverbération sur une même pièce : la plus ancienne s'efface
+    tot >= 8 && o_all >= 0 ? v_kill_fade(m_voi + o_all * 64, 0.05);
+
+    v = alloc_voice();
+    nd = b[6];
+    off = m_lay[li * 8 + 1];
+    v[0] = 1; v[1] = a;
+    v[2] = slider(180 + p) * 0.001 * SRK;                 // départ (ms)
+    cents = (rnd() * 2 - 1) * rnd_pitch + slider(156 + p) * 100;   // aléa + accord
+    v[3] = (SRK / srate) * 2 ^ (cents / 1200);
+    // couleur aléatoire (passe-bas doux), attaque aléatoire, étouffement
+    tn = rnd_tone > 0 ? 20000 * (1 - 0.75 * rnd_tone * rnd()) : 0;
+    v[30] = tn > 0 ? 1 - exp(-2 * $pi * min(tn, 0.45 * srate) / srate) : 0;
+    i = 0; loop(10, v[31 + i] = 0; i += 1;);
+    dm = slider(168 + p) / 100;
+    v[41] = dm > 0 ? exp(-1 / ((0.04 + 3 * (1 - dm) * (1 - dm)) * srate)) : 1; v[42] = 1;
+    v[43] = rnd() * rnd_trans * vn; v[44] = 0.012 * SRK;
+    v[4] = 10 ^ (gdb / 20);
+    v[5] = 1; v[6] = 0; v[7] = 1; v[8] = 1;
+    v[26] = 1; v[27] = 0; v[28] = 1; v[29] = 0;
+    v[45] = 1; v[46] = 1; v[47] = 1; v[48] = 1;
+    v[9] = p; v[10] = nd; v[11] = b[12];
+    v[12] = off;                         v[13] = m_lay[li * 8 + 2];
+    v[14] = off + nd * v[13];            v[15] = m_lay[li * 8 + 3];
+    v[16] = v[14] + 2 * v[15];           v[17] = m_lay[li * 8 + 4];
+    v[18] = v[16] + 2 * v[17];           v[19] = m_lay[li * 8 + 5];
+    v[20] = v[18] + 2 * v[19];           v[21] = m_lay[li * 8 + 6];
+    v[22] = max(max(max(v[13], v[15]), max(v[17], v[19])), v[21]);
+    v[23] = p; v[24] = spl_count;
+    v[25] = 1 / b[5];                    // annule le gain de stockage du Dry
+    m_led[p] = 1;
+  );
+);
+
+// ---------- charleston / CC4 ----------
+cc4 = -1; cc4_prev = -1; cc4_t = 0; cc4_raw = -1; cal_st = 0;
+function hh_zone_art(c) (
+  c >= hh_t1 ? 13 : c >= hh_t2 ? 14 : c >= hh_t3 ? 15 : c >= hh_t4 ? 16 : c >= hh_t5 ? 17 : 18;
+);
+hh_t1 = 111; hh_t2 = 85; hh_t3 = 64; hh_t4 = 43; hh_t5 = 22;
+
+function on_cc4(val) local(c, dt, sp, i, w)
+(
+  cc4_raw = val;
+  // calibration : position ouverte -> 0, fermée -> 127 (gère aussi les pédales inversées)
+  c = hh_cal1 != hh_cal0 ? (val - hh_cal0) / (hh_cal1 - hh_cal0) * 127 : val;
+  c = max(0, min(127, c));
+  c = hh_inv ? 127 - c : c;
+  dt = max(1, spl_count - cc4_t);
+  cc4_prev >= 0 ? (
+    sp = abs(c - cc4_prev) / (dt / srate);      // unités CC par seconde
+    // pédale qui se ferme : chick, et les ouverts s'étouffent
+    cc4_prev < hh_t2 && c >= hh_t2 ? (
+      i = 0;
+      loop(NVOI, w = m_voi + i * 64; w[0] && is_hh_open(w[1]) ? v_kill_fade(w, max(0.02, min(0.25, 40 / max(sp, 1)))); i += 1;);
+      hh_pedal && sp > 400 ? hit(19, min(127, max(20, sp / 12)));
+    );
+    // pédale qui s'ouvre vite : ching
+    cc4_prev >= hh_t2 && c < hh_t3 && hh_pedal && sp > 600 ? hit(20, min(127, max(20, sp / 14)));
+  );
+  cc4_prev = c; cc4 = c; cc4_t = spl_count;
+);
+
+function note_on(nt, vel) local(a, p)
+(
+  // apprentissage : la note jouée est attribuée à l'articulation en cours
+  learn_a >= 0 ? (
+    assign_note(learn_a, nt);
+    learn_all ? ( learn_a += 1; learn_a >= NART ? ( learn_a = -1; learn_all = 0; ); ) : learn_a = -1;
+  );
+  a = m_map[nt];
+  a >= 0 ? (
+    // fûts : rimshot au-dessus du seuil
+    (a == 2 || a == 5 || a == 7 || a == 9 || a == 11) && vel >= rim_split ? a += 1;
+    // HH : l'articulation suit le CC4
+    a >= 13 && a <= 18 && hh_follow && cc4 >= 0 ? a = hh_zone_art(cc4);
+    p = art_strip(a);
+    // filtre de vélocité et probabilité par pièce
+    vel >= slider(204 + p) && vel <= slider(216 + p) && rnd() * 100 < slider(192 + p) ? hit(a, vel);
+  );
+);
+
+spl_count = 0; q_n = 0; q_r = 0;
+
+// ---------- interface : helpers ----------
+function col(r, g, b) ( gfx_r = r; gfx_g = g; gfx_b = b; gfx_a = 1; );
+function PX(x) ( ox + x * zz; );
+function PY(y) ( oy + y * zz; );
+function rct(x, y, w, h) ( gfx_rect(PX(x), PY(y), max(1, w * zz), max(1, h * zz)); );
+function text_c(x, y, s) local(w, h) ( gfx_measurestr(s, w, h); gfx_x = PX(x) - w / 2; gfx_y = PY(y) - h / 2; gfx_drawstr(s); );
+function text_l(x, y, s) local(w, h) ( gfx_measurestr(s, w, h); gfx_x = PX(x); gfx_y = PY(y) - h / 2; gfx_drawstr(s); );
+function text_r(x, y, s) local(w, h) ( gfx_measurestr(s, w, h); gfx_x = PX(x) - w; gfx_y = PY(y) - h / 2; gfx_drawstr(s); );
+function in_rect(x, y, w, h) ( mx >= x && mx < x + w && my >= y && my < y + h; );
+function acc(k) ( col(thr * k, thg * k, thb * k); );
+
+// ---------- table des réglages : min, max, défaut, pas par pixel, entier ----------
+m_sm = 18000;
+function sm(i, mn, mx, df, sc, it) ( m_sm[i * 5] = mn; m_sm[i * 5 + 1] = mx; m_sm[i * 5 + 2] = df; m_sm[i * 5 + 3] = sc; m_sm[i * 5 + 4] = it; );
+ii = 1; loop(16, sm(ii, -60, 12, 0, 72 / 210, 0); ii += 1;);
+ii = 17; loop(16, sm(ii, -100, 100, 0, 1, 1); ii += 1;);
+m_sm[19 * 5 + 2] = -31; m_sm[20 * 5 + 2] = 27; m_sm[21 * 5 + 2] = -68; m_sm[22 * 5 + 2] = 68;
+m_sm[23 * 5 + 2] = -60; m_sm[24 * 5 + 2] = 33;
+m_sm[7 * 5 + 2] = -3; m_sm[8 * 5 + 2] = -4.5; m_sm[9 * 5 + 2] = -3; m_sm[10 * 5 + 2] = -3;
+sm(97, -60, 12, 0, 72 / 210, 0);
+sm(98, 0, 3, 3, 0.02, 0); sm(99, 0, 30, 30, 0.2, 1); sm(100, 100, 127, 116, 0.25, 1); sm(105, 0.2, 1.5, 0.43, 0.01, 0);
+ii = 108; loop(48, sm(ii, -60, 6, 0, 0.3, 0); ii += 1;);
+ii = 156; loop(12, sm(ii, -2, 2, 0, 0.02, 0); ii += 1;);
+ii = 168; loop(12, sm(ii, 0, 100, 0, 0.5, 1); ii += 1;);
+ii = 180; loop(12, sm(ii, 0, 20, 0, 0.1, 0); ii += 1;);
+ii = 192; loop(12, sm(ii, 0, 100, 100, 0.5, 1); ii += 1;);
+ii = 204; loop(12, sm(ii, 1, 127, 1, 0.5, 1); ii += 1;);
+ii = 216; loop(12, sm(ii, 1, 127, 127, 0.5, 1); ii += 1;);
+sm(228, 0, 100, 38, 0.5, 1); sm(229, 0, 15, 10, 0.1, 1); sm(230, 0, 100, 50, 0.5, 1); sm(245, 0, 100, 3, 0.5, 1);
+
+function set_sl(i, v) (
+  v = max(m_sm[i * 5], min(m_sm[i * 5 + 1], v));
+  m_sm[i * 5 + 4] ? v = floor(v + 0.5);
+  slider(i) = v; i <= 64 ? sliderchange(2 ^ (i - 1));
+);
+function ctl_default(i) ( m_sm[i * 5 + 2]; );
+function ctl_scale(i) ( m_sm[i * 5 + 3]; );
+function is_db(i) ( (i >= 1 && i <= 16) || i == 97 || (i >= 108 && i <= 155); );
+
+// texte d'une valeur -> #vs
+function val_str(i) local(v) (
+  v = slider(i);
+  is_db(i) ? ( v <= -60 ? strcpy(#vs, "-inf") : sprintf(#vs, "%+.1f", v); ) :
+  i >= 17 && i <= 32 ? ( abs(v) < 0.5 ? strcpy(#vs, "C") : v < 0 ? sprintf(#vs, "L%.0f", -v) : sprintf(#vs, "R%.0f", v); ) :
+  i >= 156 && i <= 167 ? sprintf(#vs, "%+.2f", v) :
+  i >= 180 && i <= 191 ? sprintf(#vs, "%.1f ms", v) :
+  (i >= 168 && i <= 179) || (i >= 192 && i <= 203) || i == 228 || i == 229 || i == 230 || i == 245 ? sprintf(#vs, "%.0f %%", v) :
+  i == 98 ? sprintf(#vs, "%.1f dB", v) : i == 99 ? sprintf(#vs, "%.0f ct", v) :
+  i == 105 ? sprintf(#vs, "%.2f", v) : sprintf(#vs, "%.0f", v);
+);
+
+// saisie clavier
+g_ed = -1; g_was = -1; #ed = "";
+function parse_ed(idx) local(v, c, ok, sg)
+(
+  ok = 0;
+  strlen(#ed) > 0 ? (
+    // virgule -> point
+    sg = 0; loop(strlen(#ed), str_getchar(#ed, sg) == ',' ? str_setchar(#ed, sg, '.'); sg += 1;);
+    c = str_getchar(#ed, 0);
+    idx >= 4000 && idx < 4032 ? (
+      match("%f", #ed, v) ? assign_note(idx - 4000, floor(v + 0.5));
+    ) : (idx >= 17 && idx <= 32) ? (
+      (c == 'C' || c == 'c') ? ( v = 0; ok = 1; ) :
+      (c == 'L' || c == 'l') ? ( strcpy_substr(#t, #ed, 1); match("%f", #t, v) ? ( v = -v; ok = 1; ); ) :
+      (c == 'R' || c == 'r') ? ( strcpy_substr(#t, #ed, 1); match("%f", #t, v) ? ok = 1; ) :
+      ( match("%f", #ed, v) ? ok = 1; );
+    ) : (
+      is_db(idx) && (c == 'o' || c == 'O' || (c == '-' && str_getchar(#ed, 1) == 'i')) ? ( v = -60; ok = 1; ) :
+      ( match("%f", #ed, v) ? ok = 1; );
+    );
+  );
+  ok ? set_sl(idx, v);
+);
+
+drag = 0; drag_i = -1; drag_y0 = 0; drag_v0 = 0; last_cap = 0; last_clk = 0; last_clk_i = -1;
+th_t = 0;
+
+function strip_name(i) (
+  i == 0 ? strcpy(#sn, "KICK") : i == 1 ? strcpy(#sn, "SNARE") : i == 2 ? strcpy(#sn, "TOM A") :
+  i == 3 ? strcpy(#sn, "TOM B") : i == 4 ? strcpy(#sn, "TOM C") : i == 5 ? strcpy(#sn, "TOM D") :
+  i == 6 ? strcpy(#sn, "HI-HAT") : i == 7 ? strcpy(#sn, "RIDE") : i == 8 ? strcpy(#sn, "CRASH 1") :
+  i == 9 ? strcpy(#sn, "CRASH 2") : i == 10 ? strcpy(#sn, "CHINA") : i == 11 ? strcpy(#sn, "SPLASH") :
+  i == 12 ? strcpy(#sn, "OH") : i == 13 ? strcpy(#sn, "ROOM SHELL") : i == 14 ? strcpy(#sn, "ROOM CYMBALS") : strcpy(#sn, "CHAMBER");
+);
+function art_label(a) (
+  a == 0 ? strcpy(#al2, "Kick R") : a == 1 ? strcpy(#al2, "Kick L") :
+  a == 2 ? strcpy(#al2, "Snare") : a == 3 ? strcpy(#al2, "Snare Rimshot") : a == 4 ? strcpy(#al2, "Snare X-Stick") :
+  a == 5 ? strcpy(#al2, "Tom A") : a == 6 ? strcpy(#al2, "Tom A Rimshot") :
+  a == 7 ? strcpy(#al2, "Tom B") : a == 8 ? strcpy(#al2, "Tom B Rimshot") :
+  a == 9 ? strcpy(#al2, "Tom C") : a == 10 ? strcpy(#al2, "Tom C Rimshot") :
+  a == 11 ? strcpy(#al2, "Tom D") : a == 12 ? strcpy(#al2, "Tom D Rimshot") :
+  a == 13 ? strcpy(#al2, "HH Tight") : a == 14 ? strcpy(#al2, "HH Close") :
+  a == 15 ? strcpy(#al2, "HH Open 0") : a == 16 ? strcpy(#al2, "HH Open 1") :
+  a == 17 ? strcpy(#al2, "HH Open 2") : a == 18 ? strcpy(#al2, "HH Open 3") :
+  a == 19 ? strcpy(#al2, "HH Pedal Chick") : a == 20 ? strcpy(#al2, "HH Pedal Ching") :
+  a == 21 ? strcpy(#al2, "Ride Tip") : a == 22 ? strcpy(#al2, "Ride Bell") : a == 23 ? strcpy(#al2, "Ride Crash") :
+  a == 24 ? strcpy(#al2, "Crash 1") : a == 25 ? strcpy(#al2, "Crash 1 Choke") :
+  a == 26 ? strcpy(#al2, "Crash 2") : a == 27 ? strcpy(#al2, "Crash 2 Choke") :
+  a == 28 ? strcpy(#al2, "China") : a == 29 ? strcpy(#al2, "China Choke") :
+  a == 30 ? strcpy(#al2, "Splash") : strcpy(#al2, "Splash Choke");
+);
+function note_name(n) local(o, k) (
+  o = floor(n / 12) - 2; k = n - floor(n / 12) * 12;
+  k == 0 ? strcpy(#nn, "C") : k == 1 ? strcpy(#nn, "C#") : k == 2 ? strcpy(#nn, "D") : k == 3 ? strcpy(#nn, "D#") :
+  k == 4 ? strcpy(#nn, "E") : k == 5 ? strcpy(#nn, "F") : k == 6 ? strcpy(#nn, "F#") : k == 7 ? strcpy(#nn, "G") :
+  k == 8 ? strcpy(#nn, "G#") : k == 9 ? strcpy(#nn, "A") : k == 10 ? strcpy(#nn, "A#") : strcpy(#nn, "B");
+  sprintf(#nn2, "%s%d", #nn, o);
+);
+function fy(v) ( 470 - (max(-60, min(12, v)) + 60) / 72 * 210; );
+function btn(x, y, w, h, on, s) (
+  on ? acc(1) : col(0.20, 0.21, 0.23); rct(x, y, w, h);
+  on ? col(0.10, 0.06, 0.02) : col(0.72, 0.72, 0.74); text_c(x + w / 2, y + h / 2, s);
+);
+// zone de valeur : #vs = texte ; idx = code de saisie
+function vbox(x, y, w, h, idx) (
+  col(0.05, 0.05, 0.055); rct(x, y, w, h);
+  g_ed == idx ? (
+    acc(1); rct(x, y, w, h); col(0.10, 0.06, 0.02);
+    strcpy(#vs, #ed); (time_precise() * 2) & 1 ? strcat(#vs, "_");
+  ) : acc(1);
+  text_c(x + w / 2, y + h / 2, #vs);
+);
+function sbox(x, y, w, h, i) ( val_str(i); vbox(x, y, w, h, i); );
+function lbl(x, y, s) ( col(0.58, 0.58, 0.60); text_l(x, y, s); );
+
+// ---------- zones cliquables, par page ----------
+// KIT : colonnes des réglages par pièce
+// envois : OH, ROOM (Room pour les fûts, Room 2 pour les cymbales), CHAMBER
+function room_k(p) ( ld_done ? ( m_pf[p * 4 + 1] ? 1 : m_pf[p * 4 + 2] ? 2 : -1 ) : ( p <= 5 ? 1 : 2 ); );
+function cham_ok(p) ( ld_done ? m_pf[p * 4 + 3] : p <= 5; );
+function kit_col_ok(c, p) ( c == 1 ? room_k(p) >= 0 : c == 2 ? cham_ok(p) : 1; );
+function kit_col_x(c) ( c < 3 ? 190 + c * 80 : 460 + (c - 3) * 74; );
+function kit_col_idx(c, p) (
+  c == 0 ? 108 + p * 4 : c == 1 ? 108 + p * 4 + max(1, room_k(p)) : c == 2 ? 108 + p * 4 + 3 :
+  c == 3 ? 156 + p : c == 4 ? 168 + p : c == 5 ? 180 + p : c == 6 ? 192 + p : c == 7 ? 204 + p : 216 + p;
+);
+function hit_ctl() local(i, x0, r, c, p)
+(
+  r = -1;
+  // onglets
+  i = 0; loop(4, in_rect(34 + i * 92, 72, 86, 22) ? r = 7000 + i; i += 1;);
+  r < 0 ? (
+    pg == 0 ? (
+      i = 0;
+      while (r < 0 && i < 17) (
+        x0 = 30 + i * 70;
+        i < 16 ? (
+          in_rect(x0 + 6, 142, 52, 18) ? r = 17 + i :
+          in_rect(x0 + 6, 166, 16, 16) ? r = 2033 + i :
+          in_rect(x0 + 24, 166, 16, 16) ? r = 2049 + i :
+          in_rect(x0 + 42, 166, 16, 16) ? r = 2065 + i :
+          in_rect(x0 + 6, 188, 52, 16) ? r = 2081 + i :
+          in_rect(x0 + 6, 482, 52, 18) ? r = 3001 + i :
+          in_rect(x0 + 4, 252, 40, 226) ? r = 1 + i;
+        ) : (
+          in_rect(x0 + 6, 482, 52, 18) ? r = 3097 : in_rect(x0 + 4, 252, 40, 226) ? r = 97;
+        );
+        i += 1;
+      );
+    ) : pg == 1 ? (
+      p = 0;
+      while (r < 0 && p < 12) (
+        c = 0;
+        loop(9, r < 0 && kit_col_ok(c, p) && in_rect(kit_col_x(c), 150 + p * 28, 60, 20) ? r = kit_col_idx(c, p); c += 1;);
+        p += 1;
+      );
+    ) : pg == 2 ? (
+      in_rect(40, 112, 90, 22) ? r = 6001 : in_rect(138, 112, 100, 22) ? r = 6002 :
+      in_rect(246, 112, 80, 22) ? r = 6003 : in_rect(334, 112, 70, 22) ? r = 6004 : (
+        i = 0; loop(8, in_rect(96 + i * 138, 142, 132, 20) && m_slot[i + 1] ? r = 6101 + i; i += 1;);
+        i = 0;
+        while (r < 0 && i < 32) (
+          x0 = i < 16 ? 40 : 640; p = 174 + (i - (i >= 16) * 16) * 20;
+          in_rect(x0 + 260, p, 60, 18) ? r = 4000 + i : in_rect(x0 + 400, p, 70, 18) ? r = 5000 + i;
+          i += 1;
+        );
+      );
+    ) : (
+      in_rect(40, 134, 70, 22) ? r = 1101 : in_rect(116, 134, 70, 22) ? r = 1102 :
+      in_rect(192, 134, 70, 22) ? r = 1103 : in_rect(268, 134, 70, 22) ? r = 1110 :
+      in_rect(160, 212, 70, 22) ? r = 105 : in_rect(420, 212, 70, 22) ? r = 100 : in_rect(680, 212, 70, 22) ? r = 230 : in_rect(940, 212, 70, 22) ? r = 245 :
+      in_rect(160, 290, 70, 22) ? r = 98 : in_rect(420, 290, 70, 22) ? r = 99 :
+      in_rect(680, 290, 70, 22) ? r = 228 : in_rect(940, 290, 70, 22) ? r = 229 :
+      in_rect(40, 368, 90, 22) ? r = 8000 : in_rect(136, 368, 90, 22) ? r = 8001 : in_rect(232, 368, 110, 22) ? r = 8002 :
+      in_rect(348, 368, 120, 22) ? r = 8003 : (
+        slider231 == 3 ? ( i = 0; loop(12, in_rect(40 + i * 96, 400, 90, 20) ? r = 8100 + i; i += 1;); );
+      );
+    );
+  );
+  r;
+);
+
+@slider
+// recalcul complet dans @block
+
+@block
+// chargement réparti sur plusieurs blocs
+ld_state < 3 ? load_step(600000);
+
+// paramètres
+vel_curve = slider105; rnd_vol = slider98; rnd_pitch = slider99; rim_split = slider100;
+rnd_tone = slider228 / 100; rnd_trans = slider229 / 100; fat_amt = slider230 / 100 * 0.06;
+rt_damp = slider245 / 100; rt_c = 1 - exp(-1 / (0.015 * srate));
+// envois d'ambiance par pièce
+ii = 0; loop(48, m_snd[ii] = slider(108 + ii) <= -60 ? 0 : 10 ^ (slider(108 + ii) / 20); ii += 1;);
+// import d'une carte déposée sur la fenêtre
+imp_req ? ( imp_req = 0; import_map(); );
+slot_req ? ( slot_req = 0; scan_slots(); );
+hh_follow = slider101; hh_inv = slider102; hh_pedal = slider103;
+hh_cal0 = slider106; hh_cal1 = slider107;
+thm = slider104;
+thm ? ( thr = 0.424; thg = 0.851; thb = 0.780; ) : ( thr = 1.00; thg = 0.58; thb = 0.12; );
+
+any_solo = 0; ii = 0; loop(16, slider(49 + ii) ? any_solo = 1; ii += 1;);
+mg = slider97 <= -60 ? 0 : 10 ^ (slider97 / 20);
+ii = 0;
+loop(16,
+  gg = slider(1 + ii) <= -60 ? 0 : 10 ^ (slider(1 + ii) / 20);
+  slider(33 + ii) || (any_solo && !slider(49 + ii)) ? gg = 0;
+  slider(65 + ii) ? gg = -gg;
+  pn = slider(17 + ii) / 100;
+  ii < 8 ? (
+    th = (pn + 1) * $pi / 4;
+    m_g[ii * 4 + 0] = gg * cos(th) * mg;
+    m_g[ii * 4 + 1] = gg * sin(th) * mg;
+  ) : (
+    m_g[ii * 4 + 0] = gg * min(1, 1 - pn) * mg;
+    m_g[ii * 4 + 1] = gg * min(1, 1 + pn) * mg;
+  );
+  m_g[ii * 4 + 2] = gg;
+  m_g[ii * 4 + 3] = slider(81 + ii);     // 0 Main, 1 Direct, 2 Main + Direct
+  ii += 1;
+);
+
+// MIDI : file d'attente à l'échantillon près
+q_n = 0; q_r = 0;
+while (midirecv(mo, m1, m2, m3)) (
+  q_n < 256 ? (
+    m_que[q_n * 4] = mo; m_que[q_n * 4 + 1] = m1; m_que[q_n * 4 + 2] = m2; m_que[q_n * 4 + 3] = m3;
+    q_n += 1;
+  );
+  // sortie MIDI : tout / rien / tout sauf les notes jouées par le kit
+  slider231 == 0 ? midisend(mo, m1, m2, m3) :
+  slider231 == 2 ? ( ((m1 & 0xF0) == 0x90 || (m1 & 0xF0) == 0x80) && m_map[m2] >= 0 ? 0 : midisend(mo, m1, m2, m3); ) :
+  slider231 == 3 ? ( ((m1 & 0xF0) == 0x90 || (m1 & 0xF0) == 0x80) && m_map[m2] >= 0 && slider(233 + art_strip(m_map[m2])) ? 0 : midisend(mo, m1, m2, m3); );
+);
+blk_i = 0;
+
+@sample
+while (q_r < q_n && m_que[q_r * 4] <= blk_i) (
+  qs = m_que[q_r * 4 + 1]; qt = qs & 0xF0;
+  qt == 0x90 && m_que[q_r * 4 + 3] > 0 ? note_on(m_que[q_r * 4 + 2], m_que[q_r * 4 + 3]);
+  qt == 0xB0 && m_que[q_r * 4 + 2] == 4 ? on_cc4(m_que[q_r * 4 + 3]);
+  q_r += 1;
+);
+blk_i += 1;
+spl_count += 1;
+
+// remise à zéro des bus
+ii = 0; loop(32, m_bus[ii] = 0; ii += 1;);
+
+ld_done ? (
+  vi = 0;
+  loop(NVOI,
+    vv = m_voi + vi * 64;
+    vv[0] ? (
+      ps = vv[2]; ip = floor(ps); fr = ps - ip; f0 = 1 - fr; lim = fr != 0;
+      ip >= vv[22] ? ( vv[0] = 0; ) : (
+        bs = vv[11]; nd = vv[10]; pp = vv[9]; sb = m_snd + pp * 4;
+        // attaque aléatoire plus douce (12 ms) et étouffement
+        tf = vv[43] > 0 && ip < vv[44] ? 1 - vv[43] * (1 - ip / vv[44]) : 1;
+        gb0 = vv[4] * vv[8] * vv[42] * tf;
+        sd = gb0 * vv[5] * vv[45] * vv[25];
+        sg_o = gb0 * vv[26] * vv[46] * sb[0];
+        sg_a = gb0 * vv[28];
+        ip + lim < vv[13] ? (
+          m_bus[pp * 2] += vrd(vv[12], 0) * sd;
+          nd == 2 ? m_bus[pp * 2 + 1] += vrd(vv[12] + vv[13], 1) * sd;
+        );
+        ip + lim < vv[15] && sg_o != 0 ? ( m_bus[24] += vrd(vv[14], 2) * sg_o; m_bus[25] += vrd(vv[14] + vv[15], 3) * sg_o; );
+        ip + lim < vv[17] && sb[1] != 0 ? ( m_bus[26] += vrd(vv[16], 4) * sg_a * sb[1]; m_bus[27] += vrd(vv[16] + vv[17], 5) * sg_a * sb[1]; );
+        ip + lim < vv[19] && sb[2] != 0 ? ( m_bus[28] += vrd(vv[18], 6) * sg_a * sb[2]; m_bus[29] += vrd(vv[18] + vv[19], 7) * sg_a * sb[2]; );
+        ip + lim < vv[21] && sb[3] != 0 ? ( m_bus[30] += vrd(vv[20], 8) * sg_a * sb[3]; m_bus[31] += vrd(vv[20] + vv[21], 9) * sg_a * sb[3]; );
+        vv[2] = ps + vv[3];
+        // fondus (coup suivant, choke, vol de voix), étouffement, atténuation des cymbales
+        vv[6] > 0 ? ( vv[5] = max(0, vv[5] - vv[6]); );
+        vv[27] > 0 ? ( vv[26] = max(0, vv[26] - vv[27]); );
+        vv[29] > 0 ? ( vv[28] -= vv[29]; vv[28] <= 0 ? vv[0] = 0; );
+        vv[41] < 1 ? ( vv[42] *= vv[41]; vv[42] < 0.00002 ? vv[0] = 0; );
+        vv[8] += (vv[7] - vv[8]) * 0.0003;
+        vv[45] += (vv[47] - vv[45]) * rt_c; vv[46] += (vv[48] - vv[46]) * rt_c;
+      );
+    );
+    vi += 1;
+  );
+);
+
+// mixeur
+oL = 0; oR = 0;
+ii = 0;
+loop(16,
+  gb = m_g + ii * 4;
+  ii < 8 ? (
+    xm = m_bus[ii * 2];
+    sL = xm * gb[0]; sR = xm * gb[1];
+    gb[3] != 1 ? ( oL += sL; oR += sR; );
+    spl(2 + ii) = gb[3] >= 1 ? xm * gb[2] : 0;
+    ax = abs(xm * gb[2]); ax > m_met[ii * 2] ? m_met[ii * 2] = ax;
+  ) : (
+    xl = m_bus[ii * 2]; xr = m_bus[ii * 2 + 1];
+    sL = xl * gb[0]; sR = xr * gb[1];
+    gb[3] != 1 ? ( oL += sL; oR += sR; );
+    spl(10 + (ii - 8) * 2) = gb[3] >= 1 ? xl * gb[2] : 0;
+    spl(11 + (ii - 8) * 2) = gb[3] >= 1 ? xr * gb[2] : 0;
+    ax = max(abs(xl), abs(xr)) * abs(gb[2]); ax > m_met[ii * 2] ? m_met[ii * 2] = ax;
+  );
+  ii += 1;
+);
+spl0 = oL; spl1 = oR;
+ax = max(abs(oL), abs(oR)); ax > m_met[32] ? m_met[32] = ax;
+
+@serialize
+// carte MIDI enregistrée avec le projet / les presets
+ser_v = 1; file_var(0, ser_v);
+ii = 0; loop(128, tmp = m_map[ii]; file_var(0, tmp); m_map[ii] = tmp; ii += 1;);
+
+@gfx 1240 560
+thm = slider104;
+thm ? ( thr = 0.424; thg = 0.851; thb = 0.780; ) : ( thr = 1.00; thg = 0.58; thb = 0.12; );
+pg = slider232;
+W = 1240; H = 560;
+zz = max(0.5, min(3, min(gfx_w / W, gfx_h / H)));
+ox = floor((gfx_w - W * zz) / 2); oy = floor((gfx_h - H * zz) / 2);
+mx = (mouse_x - ox) / zz; my = (mouse_y - oy) / zz;
+gfx_setfont(1, "Arial", 13 * zz);
+gfx_setfont(2, "Arial", 30 * zz, 'b');
+gfx_setfont(3, "Arial", 11 * zz, 'b');
+gfx_setfont(4, "Arial", 10 * zz);
+
+// carte publiée en mémoire partagée pour l'action « RMsamaraDrums - Save map »
+gmem[0] = 1; gi = 0; loop(128, gmem[1 + gi] = m_map[gi]; gi += 1;);
+// glisser-déposer d'un fichier de noms de notes (.txt) : import de la carte
+gfx_getdropfile(0, #dropf) ? ( strcpy(#imp, #dropf); imp_req = 1; gfx_getdropfile(-1); slider232 = 2; pg = 2; );
+
+// fond et panneau
+col(0.07, 0.07, 0.075); gfx_rect(0, 0, gfx_w, gfx_h);
+col(0.115, 0.12, 0.13); rct(10, 10, W - 20, H - 20);
+col(0.125, 0.13, 0.14); gi = 0; loop(26, rct(10, 14 + gi * 21, W - 20, 1); gi += 1;);
+col(0.25, 0.25, 0.27); rct(18, 18, 6, 6); rct(W - 24, 18, 6, 6); rct(18, H - 24, 6, 6); rct(W - 24, H - 24, 6, 6);
+
+// titre
+gfx_setfont(2); acc(1); text_l(34, 38, "RMsamaraDrums");
+gfx_measurestr("RMsamaraDrums", t_w, t_h); th_x0 = 34; th_x1 = 34 + t_w / zz;
+gfx_setfont(3); col(0.62, 0.62, 0.64); text_l(th_x1 + 14, 42, "V I R T U A L   D R U M   K I T");
+gfx_setfont(1); col(0.62, 0.62, 0.64); text_r(W - 34, 30, "ReNo Mellow");
+acc(1); rct(34, 60, W - 68, 2);
+// état du chargement
+gfx_setfont(3);
+ld_state == 9 ? (
+  col(1, 0.35, 0.3);
+  ld_err == 1 ? text_r(W - 34, 46, "KIT NOT FOUND (Data/RMsamaraDrums)") :
+  ld_err == 3 ? text_r(W - 34, 46, "KIT INDEX UNREADABLE") : ( sprintf(#vs, "MISSING: %s", #ld_bad); text_r(W - 34, 46, #vs); );
+) : ld_done ? ( acc(1); sprintf(#vs, "KIT LOADED  %.0f MB", ld_read * 2 / 1000000); text_r(W - 34, 46, #vs); ) :
+( acc(0.8); sprintf(#vs, "LOADING  %.0f %%", ld_total > 0 ? 100 * ld_read / ld_total : 0); text_r(W - 34, 46, #vs); );
+
+// onglets
+gfx_setfont(3);
+btn(34, 72, 86, 22, pg == 0, "MIXER"); btn(126, 72, 86, 22, pg == 1, "KIT");
+btn(218, 72, 86, 22, pg == 2, "MAPPING"); btn(310, 72, 86, 22, pg == 3, "ENGINE");
+// voyants de frappe (toutes pages)
+gfx_setfont(4);
+gi = 0;
+loop(12,
+  lv = m_led[gi]; acc(0.2 + 0.8 * lv); rct(430 + gi * 30, 80, 24, 6);
+  pg != 0 ? m_led[gi] = lv * 0.85;
+  gi += 1;
+);
+cc4_raw < 0 ? strcpy(#vs, "CC4  --") : sprintf(#vs, "CC4  %d", cc4_raw);
+col(0.55, 0.55, 0.57); text_r(W - 34, 83, #vs);
+
+gfx_setfont(4);
+pg == 0 ? (
+  // ================= MIXER =================
+  gi = 0;
+  loop(17,
+    x0 = 30 + gi * 70; mst = gi == 16;
+    col(0.095, 0.10, 0.108); rct(x0, 104, 64, 410);
+    gfx_setfont(3);
+    mst ? strcpy(#sn, "MASTER") : strip_name(gi);
+    col(0.85, 0.85, 0.87);
+    gi == 13 || gi == 14 ? (
+      text_c(x0 + 32, 113, "ROOM"); gi == 13 ? text_c(x0 + 32, 126, "SHELL") : text_c(x0 + 32, 126, "CYMBALS");
+    ) : text_c(x0 + 32, 118, #sn);
+    !mst ? (
+      gi < 12 ? (
+        lv = m_led[gi]; acc(0.25 + 0.75 * lv); rct(x0 + 26, 130, 12, 5);
+        m_led[gi] = lv * 0.85;
+      );
+      gfx_setfont(4);
+      sbox(x0 + 6, 142, 52, 18, 17 + gi);
+      btn(x0 + 6, 166, 16, 16, slider(33 + gi), "M");
+      btn(x0 + 24, 166, 16, 16, slider(49 + gi), "S");
+      btn(x0 + 42, 166, 16, 16, slider(65 + gi), "Ø");
+      rt = slider(81 + gi);
+      rt == 0 ? strcpy(#rl, "MAIN") : rt == 1 ? strcpy(#rl, "DIRECT") : strcpy(#rl, "MAIN+DIR");
+      btn(x0 + 6, 188, 52, 16, rt > 0, #rl);
+      fv = slider(1 + gi); fidx = 1 + gi;
+    ) : ( fv = slider97; fidx = 97; );
+    col(0.05, 0.05, 0.055); rct(x0 + 20, 260, 4, 210);
+    col(0.30, 0.30, 0.32); rct(x0 + 14, fy(0), 16, 1);
+    yy = fy(fv);
+    col(0.78, 0.78, 0.80); rct(x0 + 10, yy - 7, 24, 14); acc(1); rct(x0 + 10, yy - 1, 24, 2);
+    mi = mst ? 32 : gi * 2;
+    pk = m_met[mi]; m_met[mi] = pk * 0.88;
+    pdb = pk > 0.000001 ? 20 * log10(pk) : -100;
+    col(0.05, 0.05, 0.055); rct(x0 + 44, 260, 8, 210);
+    hh = max(0, min(210, (pdb + 60) / 66 * 210));
+    pdb > -0.1 ? col(1, 0.3, 0.25) : acc(0.9); rct(x0 + 44, 470 - hh, 8, hh);
+    gfx_setfont(4);
+    val_str(fidx); vbox(x0 + 6, 482, 52, 18, 3000 + fidx);
+    gi += 1;
+  );
+  col(0.50, 0.50, 0.52);
+  text_l(34, 532, "Fader / value: drag | Shift = fine | Ctrl-click = default | Value: click = type | Wheel | Double-click the name: colour");
+  text_r(W - 34, 532, "Outputs: 1-2 Main | 3-10 Kick-Ride | 11-18 Cymbals | 19-26 OH, Room Shell, Room Cymbals, Chamber");
+) : pg == 1 ? (
+  // ================= KIT =================
+  gfx_setfont(3); acc(1);
+  text_c(190 + 110, 116, "AMBIENCE SENDS (dB)"); text_c(460 + 217, 116, "PIECE");
+  acc(0.5); rct(190, 124, 220, 1); rct(460, 124, 434, 1);
+  gfx_setfont(4); col(0.62, 0.62, 0.64);
+  text_c(220, 138, "OH"); text_c(300, 138, "ROOM"); text_c(380, 138, "CHAMBER");
+  text_c(490, 138, "TUNE (st)"); text_c(564, 138, "DAMP"); text_c(638, 138, "START"); text_c(712, 138, "PROB");
+  text_c(786, 138, "VEL MIN"); text_c(860, 138, "VEL MAX");
+  gp = 0;
+  loop(12,
+    yy = 150 + gp * 28;
+    col(0.095, 0.10, 0.108); rct(34, yy - 3, 886, 26);
+    lv = m_led[gp]; acc(0.25 + 0.75 * lv); rct(42, yy + 7, 10, 6); m_led[gp] = lv * 0.85;
+    gfx_setfont(3); strip_name(gp); col(0.85, 0.85, 0.87); text_l(60, yy + 10, #sn);
+    gfx_setfont(4);
+    gc = 0;
+    loop(9,
+      kit_col_ok(gc, gp) ? (
+        sbox(kit_col_x(gc), yy, 60, 20, kit_col_idx(gc, gp));
+        gc == 1 && room_k(gp) == 2 ? ( col(0.45, 0.45, 0.47); text_l(kit_col_x(gc) + 62, yy + 10, "C"); );
+      ) : (
+        // ce micro ne capte pas cette pièce
+        col(0.08, 0.08, 0.085); rct(kit_col_x(gc), yy, 60, 20);
+        col(0.30, 0.30, 0.32); text_c(kit_col_x(gc) + 30, yy + 10, "-");
+      );
+      gc += 1;
+    );
+    gp += 1;
+  );
+  // aide
+  col(0.095, 0.10, 0.108); rct(940, 104, 266, 410);
+  gfx_setfont(3); acc(1); text_l(954, 122, "HOW IT WORKS");
+  gfx_setfont(4); col(0.66, 0.66, 0.68);
+  text_l(954, 146, "Ambience sends: how much of each piece");
+  text_l(954, 160, "reaches the OH, room and Chamber strips");
+  text_l(954, 174, "(0 dB = as recorded, -inf = none).");
+  text_l(954, 198, "Tune: +/- 2 semitones (all mics).");
+  text_l(954, 212, "Damp: shortens the ring, like a gel");
+  text_l(954, 226, "on the head (0 % = natural).");
+  text_l(954, 240, "Start: skips the first ms of the hit.");
+  text_l(954, 264, "Prob: chance that a hit is played.");
+  text_l(954, 278, "Vel min / max: hits outside are ignored.");
+  text_l(954, 302, "ROOM: the shells go to the Room Shell strip,");
+  text_l(954, 316, "the cymbals (marked C) to the Room Cymbals strip.");
+  text_l(954, 330, "Greyed: that mic did not capture the piece");
+  text_l(954, 344, "(the Chamber only carries the shells).");
+  col(0.50, 0.50, 0.52);
+  text_l(34, 532, "Value: drag | Shift = fine | Ctrl-click = default | Double-click = type | Wheel");
+) : pg == 2 ? (
+  // ================= MAPPING =================
+  gfx_setfont(3);
+  btn(40, 112, 90, 22, learn_all, "LEARN ALL"); btn(138, 112, 100, 22, 0, "DEFAULT MAP");
+  btn(246, 112, 80, 22, 0, "GM MAP"); btn(334, 112, 70, 22, 0, "CLEAR");
+  gfx_setfont(3);
+  learn_a >= 0 ? (
+    art_label(learn_a); sprintf(#vs, "HIT A PAD FOR:  %s     (Esc = stop)", #al2); acc(1); text_l(420, 123, #vs);
+  ) : imp_n >= 0 ? (
+    sprintf(#vs, "MAP IMPORTED: %d NOTES", imp_n); acc(1); text_l(420, 123, #vs);
+  ) : imp_n == -3 ? ( col(1, 0.35, 0.3); text_l(420, 123, "IMPORT: USE A .TXT NOTE-NAME FILE"); ) :
+      imp_n == -2 ? ( col(1, 0.35, 0.3); text_l(420, 123, "IMPORT: FILE NOT READABLE"); ) :
+  ( col(0.58, 0.58, 0.60); text_l(420, 123, "Drop a note-name .txt file here to import a map (e.g. '36 Kick R')"); );
+  // cartes enregistrées (Data/RMsamaraDrums/Maps/Map1..8.txt)
+  gfx_setfont(3); col(0.58, 0.58, 0.60); text_l(40, 152, "LOAD");
+  gfx_setfont(4);
+  gs = 1;
+  loop(8,
+    slot_get(gs);
+    m_slot[gs] ? btn(96 + (gs - 1) * 138, 142, 132, 20, 0, #snm) : (
+      col(0.08, 0.08, 0.085); rct(96 + (gs - 1) * 138, 142, 132, 20); col(0.35, 0.35, 0.37); text_c(96 + (gs - 1) * 138 + 66, 152, #snm);
+    );
+    gs += 1;
+  );
+  time_precise() - slot_t > 2 ? ( slot_req = 1; slot_t = time_precise(); );
+  ga = 0;
+  loop(32,
+    x0 = ga < 16 ? 40 : 640; yy = 174 + (ga - (ga >= 16) * 16) * 20;
+    learn_a == ga ? ( acc(0.35); rct(x0 - 4, yy - 1, 560, 20); ) : ( col(0.095, 0.10, 0.108); rct(x0 - 4, yy - 1, 560, 20); );
+    lv = m_led[art_strip(ga)]; acc(0.2 + 0.8 * lv); rct(x0 + 2, yy + 6, 8, 6);
+    art_label(ga); col(0.85, 0.85, 0.87); text_l(x0 + 18, yy + 9, #al2);
+    nt = note_of(ga);
+    nt >= 0 ? ( sprintf(#vs, "%d", nt); note_name(nt); ) :
+    rim_art(ga) && note_of(ga - 1) >= 0 ? ( strcpy(#vs, "VEL"); sprintf(#nn2, "from vel. %d", slider100); ) :
+    ( strcpy(#vs, "--"); strcpy(#nn2, ""); );
+    vbox(x0 + 260, yy, 60, 18, 4000 + ga);
+    col(0.58, 0.58, 0.60); text_l(x0 + 330, yy + 9, #nn2);
+    btn(x0 + 400, yy, 70, 18, learn_a == ga, "LEARN");
+    ga += 1;
+  );
+  col(0.50, 0.50, 0.52);
+  text_l(34, 532, "LEARN: click, then hit the pad | Note: click = type | VEL = velocity split | SAVE: run the action 'RMsamaraDrums - Save map' (window open), then LOAD");
+) : (
+  // ================= ENGINE =================
+  gfx_setfont(3); acc(1);
+  text_l(40, 118, "HI-HAT CC4"); text_l(40, 196, "DYNAMICS"); text_l(40, 274, "RANDOM (per hit)"); text_l(40, 352, "MIDI");
+  acc(0.5); rct(40, 126, 1150, 1); rct(40, 204, 1150, 1); rct(40, 282, 1150, 1); rct(40, 360, 1150, 1);
+  btn(40, 134, 70, 22, slider101, "FOLLOW"); btn(116, 134, 70, 22, slider102, "INVERT");
+  btn(192, 134, 70, 22, slider103, "PEDAL"); btn(268, 134, 70, 22, cal_st > 0, "CALIB");
+  gfx_setfont(4);
+  cal_st == 1 ? ( acc(1); text_l(356, 145, "CLOSE the pedal fully, then click CALIB"); ) :
+  cal_st == 2 ? ( acc(1); text_l(356, 145, "OPEN the pedal fully, then click CALIB"); ) :
+  ( col(0.58, 0.58, 0.60); text_l(356, 145, "FOLLOW: notes follow the pedal | PEDAL: chick / ching from the pedal | CALIB: close, then open"); );
+  lbl(40, 223, "VELOCITY CURVE"); sbox(160, 212, 70, 22, 105);
+  lbl(300, 223, "RIMSHOT FROM VEL"); sbox(420, 212, 70, 22, 100);
+  lbl(560, 223, "FATIGUE"); sbox(680, 212, 70, 22, 230);
+  lbl(820, 223, "RETRIGGER DAMP"); sbox(940, 212, 70, 22, 245);
+  lbl(40, 301, "VOLUME"); sbox(160, 290, 70, 22, 98);
+  lbl(300, 301, "PITCH"); sbox(420, 290, 70, 22, 99);
+  lbl(560, 301, "TONE"); sbox(680, 290, 70, 22, 228);
+  lbl(820, 301, "TRANSIENT"); sbox(940, 290, 70, 22, 229);
+  gfx_setfont(3);
+  btn(40, 368, 90, 22, slider231 == 0, "THRU"); btn(136, 368, 90, 22, slider231 == 1, "EAT ALL");
+  btn(232, 368, 110, 22, slider231 == 2, "EAT PLAYED"); btn(348, 368, 120, 22, slider231 == 3, "EAT SELECTED");
+  gfx_setfont(4); col(0.58, 0.58, 0.60);
+  text_l(482, 379, "MIDI passed on: all | none | all except the kit's notes | all except the notes of the pieces lit below");
+  slider231 == 3 ? (
+    gs = 0; loop(12, strip_name(gs); btn(40 + gs * 96, 400, 90, 20, slider(233 + gs), #sn); gs += 1;);
+  );
+  col(0.58, 0.58, 0.60);
+  text_l(40, 450, "Velocity curve: lower = louder medium velocities.  Fatigue: fast repeats on a piece get slightly softer.");
+  text_l(40, 482, "Retrigger damp: how much a new hit on a shell damps the one still ringing (a soft hit damps little; 0 % = no damping).");
+  text_l(40, 466, "Tone: random darker hits (0 % = off).  Transient: random softer attack, less on soft hits (0-15 %).");
+  col(0.50, 0.50, 0.52);
+  text_l(34, 532, "Value: drag | Shift = fine | Ctrl-click = default | Double-click = type | Wheel");
+);
+
+// ---------- souris / clavier ----------
+g_ed >= 0 ? (
+  ch = gfx_getchar();
+  while (ch > 0) (
+    ch == 13 ? ( parse_ed(g_ed >= 3000 && g_ed < 3200 ? g_ed - 3000 : g_ed); g_was = g_ed; g_ed = -1; ) :
+    ch == 27 ? ( g_ed = -1; ) :
+    ch == 8 ? ( strlen(#ed) > 0 ? strcpy_substr(#ed, #ed, 0, strlen(#ed) - 1); ) :
+    ch >= 32 && ch < 127 && strlen(#ed) < 12 ? ( sprintf(#t3, "%c", ch); strcat(#ed, #t3); );
+    ch = g_ed >= 0 ? gfx_getchar() : 0;
+  );
+) : learn_a >= 0 ? (
+  ch = gfx_getchar();
+  while (ch > 0) ( ch == 27 ? ( learn_a = -1; learn_all = 0; ); ch = gfx_getchar(); );
+);
+
+(mouse_cap & 1) && !(last_cap & 1) ? (
+  c = hit_ctl();
+  g_ed >= 0 && c != g_ed ? ( parse_ed(g_ed >= 3000 && g_ed < 3200 ? g_ed - 3000 : g_ed); g_ed = -1; );
+  in_rect(th_x0, 20, th_x1 - th_x0, 36) ? (
+    time_precise() - th_t < 0.4 ? ( slider104 = !slider104; sliderchange(slider104); th_t = 0; ) : th_t = time_precise();
+  );
+  c >= 7000 && c <= 7003 ? ( slider232 = c - 7000; ) :
+  c >= 8000 && c <= 8003 ? ( slider231 = c - 8000; ) :
+  c >= 8100 && c <= 8111 ? ( slider(133 + c - 8000) = !slider(133 + c - 8000); ) :
+  c == 6001 ? ( learn_all ? ( learn_all = 0; learn_a = -1; ) : ( learn_all = 1; learn_a = 0; imp_n = -1; ); ) :
+  c == 6002 ? ( map_default(); learn_a = -1; learn_all = 0; imp_n = -1; ) :
+  c >= 6101 && c <= 6108 ? ( sprintf(#imp, "RMsamaraDrums/Maps/Map%d.txt", c - 6100); imp_req = 1; learn_a = -1; learn_all = 0; ) :
+  c == 6003 ? ( map_gm(); learn_a = -1; learn_all = 0; imp_n = -1; ) :
+  c == 6004 ? ( map_clear(); learn_a = -1; learn_all = 0; imp_n = -1; ) :
+  c >= 5000 && c < 5032 ? ( learn_a = learn_a == c - 5000 ? -1 : c - 5000; learn_all = 0; imp_n = -1; ) :
+  c >= 4000 && c < 4032 ? ( g_ed = c; strcpy(#ed, ""); ) :
+  c == 1110 ? (
+    cal_st == 0 ? cal_st = 1 :
+    cal_st == 1 ? ( cc4_raw >= 0 ? ( slider107 = cc4_raw; cal_st = 2; ); ) :
+    ( cc4_raw >= 0 && cc4_raw != slider107 ? ( slider106 = cc4_raw; slider102 = 0; cal_st = 0; ); );
+  ) :
+  c >= 1101 && c <= 1103 ? ( slider(c - 1000) = !slider(c - 1000); ) :
+  c >= 2033 && c < 2081 ? ( slider(c - 2000) = !slider(c - 2000); ) :
+  c >= 2081 && c <= 2096 ? ( slider(c - 2000) = (slider(c - 2000) + 1) % 3; ) :
+  c >= 3001 && c < 3200 ? ( g_ed = c; strcpy(#ed, ""); ) :
+  c >= 1 && c < 1000 ? (
+    mouse_cap & 4 ? set_sl(c, ctl_default(c)) : (
+      // double-clic sur une zone de valeur = saisie
+      !(c >= 1 && c <= 16) && c != 97 && c == last_clk_i && time_precise() - last_clk < 0.35 ? (
+        g_ed = c; strcpy(#ed, ""); drag = 0;
+      ) : ( drag = 1; drag_i = c; drag_y0 = my; drag_v0 = slider(c); );
+      last_clk = time_precise(); last_clk_i = c;
+    );
+  );
+);
+(mouse_cap & 1) && drag ? (
+  set_sl(drag_i, drag_v0 + (drag_y0 - my) * ctl_scale(drag_i) * (mouse_cap & 8 ? 0.1 : 1));
+);
+!(mouse_cap & 1) ? drag = 0;
+mouse_wheel != 0 ? (
+  c = hit_ctl();
+  c >= 1 && c < 1000 && c != 101 && c != 102 && c != 103 ? set_sl(c, slider(c) + mouse_wheel / 120 * max(ctl_scale(c) * 3, m_sm[c * 5 + 4] ? 1 : ctl_scale(c) * 3));
+  mouse_wheel = 0;
+);
+last_cap = mouse_cap;

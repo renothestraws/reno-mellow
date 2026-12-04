@@ -16,6 +16,7 @@ IDXNAME = m_.group(1) if m_ else "ReNo Mellow"
 branch = sys.argv[3] if len(sys.argv) > 3 else "main"
 CATS = ["Dynamics", "EQ", "Color", "Utility", "Instruments", "Reverb", "Amp", "Modulation", "MIDI"]
 os.makedirs("packages", exist_ok=True)
+SPLIT_BYTES = 95 * 1000 * 1000   # au-delà : les .wav du dossier de données partent dans des paquets « Samples »
 for old in glob.glob("packages/*.ReaperPkg"): os.remove(old)
 rows = []
 def tag(s, k):
@@ -47,17 +48,33 @@ for cat in CATS:
             if os.path.isfile(f + ".rpl"):   # presets d'usine
                 z.write(f + ".rpl", "Effects/%s/%s/%s.jsfx.rpl" % (IDXNAME, cat, name))
             ddir = os.path.join(cat, name)
+            big = []   # gros fichiers de données (échantillons) : paquets séparés si le total dépasse la limite GitHub
             if os.path.isdir(ddir):
-                for root, _, files in os.walk(ddir):
-                    for fn in sorted(files):
-                        p = os.path.join(root, fn)
-                        z.write(p, "Data/%s/%s" % (name, os.path.relpath(p, ddir).replace(os.sep, "/")))
+                allf = [os.path.join(root, fn) for root, _, files in os.walk(ddir) for fn in sorted(files)]
+                heavy = sum(os.path.getsize(p) for p in allf) > SPLIT_BYTES
+                for p in sorted(allf):
+                    if heavy and p.lower().endswith(".wav"):
+                        big.append(p); continue
+                    z.write(p, "Data/%s/%s" % (name, os.path.relpath(p, ddir).replace(os.sep, "/")))
             if os.path.isdir(rdir):
                 for root_, _, files_ in os.walk(rdir):
                     for fn_ in sorted(files_):
                         p = os.path.join(root_, fn_)
                         z.write(p, os.path.relpath(p, rdir).replace(os.sep, "/"))
         rows.append((cat, name, ver, out))
+        # échantillons répartis dans « <nom> Samples N » (chaque paquet < 95 Mo, limite GitHub 100 Mo)
+        k = 0; zs = None
+        for p in big:
+            if zs is None or os.path.getsize(outs) + 0.6 * os.path.getsize(p) > SPLIT_BYTES:   # 0,6 = compression prudente d'un WAV
+                if zs: zs.close(); rows.append((cat, "%s Samples %d" % (name, k), ver, outs))
+                k += 1; outs = "packages/%s Samples %d.ReaperPkg" % (name, k)
+                zs = zipfile.ZipFile(outs, "w", zipfile.ZIP_DEFLATED)
+                sdoc = "Docs/ReNo Mellow/%s Samples %d.txt" % (name, k)
+                zs.writestr("reaper-package-info.txt", 'NAME "%s Samples %d - ReNo Mellow"\nAUTHOR "ReNo Mellow"\nVERSION "%s"\nURL "https://github.com/%s/%s"\nINFO "%s"\n' % (name, k, ver, user, repo, sdoc))
+                zs.writestr(sdoc, "%s - samples, part %d\nInstall every %s Samples package together with %s.ReaperPkg (files go to Data/%s/).\n" % (name, k, name, name, name))
+            zs.write(p, "Data/%s/%s" % (name, os.path.relpath(p, ddir).replace(os.sep, "/")))
+            zs.fp.flush()
+        if zs: zs.close(); rows.append((cat, "%s Samples %d" % (name, k), ver, outs))
 # paquets de scripts (dossier Scripts/<Nom>/) -> Scripts/<nom de l'index>/Scripts/<Nom>/ (même chemin que ReaPack) ; bibliothèques non enregistrées comme actions
 for sd in sorted(d for d in glob.glob("Scripts/*") if os.path.isdir(d)):
     dn = os.path.basename(sd)
