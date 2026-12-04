@@ -1,8 +1,8 @@
 desc:RMdeRes - ReNo Mellow De-Resonator (dynamic resonance suppressor)
 //tags: resonance suppressor dynamic eq spectral harshness de-resonator
 //@author ReNo Mellow
-//@version 1.0
-//@changelog First release: spectral (FFT) dynamic resonance suppressor - Depth, Detail (0-20), Soft / Hard, Attack, Release, Detection Focus bell (Freq, Gain, Q), Lo / Hi band with adjustable slopes (6-96 dB/oct), Link / Dual / M-S, external sidechain 3/4, Auto Gain, Delta, Mix, Output
+//@version 1.1
+//@changelog Factory presets: De-harsh my cymbals, Tight Bass, Make my Kick Tight Again, DrumRoomMagic, Guitar Defizz, 57 Reso Killer, Snare cleaner (presets do not change the color)
 //@about Suppresseur de résonances dynamique (inspiré du comportement de Soothe d'oeksound) : détection des pics qui dépassent l'enveloppe lissée du spectre et réduction bin par bin en temps réel (STFT). Latence = taille de la FFT, compensée par REAPER.
 //
 // ---------------------------------------------------------------------------
