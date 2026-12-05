@@ -30,6 +30,7 @@ Glisser le fichier dans la fenêtre de REAPER pour l'installer.
 | EQ | RM550b | 1.7 | [RM550b.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM550b.ReaperPkg) |
 | EQ | RM9000JEQ | 1.11 | [RM9000JEQ.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM9000JEQ.ReaperPkg) |
 | EQ | RMcleanEQ | 1.4 | [RMcleanEQ.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMcleanEQ.ReaperPkg) |
+| EQ | RMdeResLive | 1.0 | [RMdeResLive.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMdeResLive.ReaperPkg) |
 | EQ | RMdevilQ | 1.9 | [RMdevilQ.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMdevilQ.ReaperPkg) |
 | EQ | RMeq4 | 1.9 | [RMeq4.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMeq4.ReaperPkg) |
 | EQ | RMeqp1A | 1.11 | [RMeqp1A.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMeqp1A.ReaperPkg) |

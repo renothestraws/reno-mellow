@@ -43,6 +43,7 @@ Collection de compresseurs, processeurs de dynamique, égaliseurs, effets de cou
 | **RMtonalGE9** | Égaliseur graphique 9 bandes au format pédale dont les fréquences suivent l'accordage choisi (C à B, diapason 432-446 Hz), modèle analogique (inspiré des MXR 10-band / Boss GE-7) |
 | **RM1982Fletcher** | Égaliseur original à un bouton (courbes de Fletcher-Munson) |
 | **RMcleanEQ** | EQ précise et transparente inspirée du Pro-Q 3 : 10 bandes, cuts jusqu'à 96 dB/oct, Mid/Side, solo, analyseur |
+| **RMdeRes Live** | Version latence nulle de RMdeRes : analyse LEARN de 12 s qui repère jusqu'à 24 résonances, puis égaliseur fixe (aucune modulation) dosé par Depth ; Detail, deux cloches Detection Focus, bande Lo / Hi à pentes 6-96 dB/oct, L+R / Mid / Side, Learn depuis IN ou EXT 3/4, Nodes, Auto Gain, Delta, 12 presets d'usine |
 
 ## Couleur
 
