@@ -1,8 +1,8 @@
 desc:RMdeRes - ReNo Mellow De-Resonator (dynamic resonance suppressor)
 //tags: resonance suppressor dynamic eq spectral harshness de-resonator
 //@author ReNo Mellow
-//@version 1.1
-//@changelog Factory presets: De-harsh my cymbals, Tight Bass, Make my Kick Tight Again, DrumRoomMagic, Guitar Defizz, 57 Reso Killer, Snare cleaner (presets do not change the color)
+//@version 1.2
+//@changelog Latency compensation: every instance now re-declares its latency (FFT size) to REAPER on each update, fixing a second instance reporting 0 samples; removed a stray Auto Gain line from the FFT self-test
 //@about Suppresseur de résonances dynamique (inspiré du comportement de Soothe d'oeksound) : détection des pics qui dépassent l'enveloppe lissée du spectre et réduction bin par bin en temps réel (STFT). Latence = taille de la FFT, compensée par REAPER.
 //
 // ---------------------------------------------------------------------------
@@ -112,9 +112,6 @@ function setup_fft() local(i)
   fft_real(FL, fsz); fft_permute(FL, fh);
   cf = sqrt(sqr(FL[2]) + sqr(FL[3]));
   cf < 0.000001 ? cf = 1;
-  // auto make-up : rend l'énergie retirée (moyenne lente, 400 ms, max +12 dB)
-  ag_in += cag*(e_in - ag_in); ag_out += cag*(e_out - ag_out);
-  mk_t = (auto_g && !dlt && ag_out > 0.0000000000001) ? min(sqrt(ag_in/ag_out), 3.98) : 1;
   fft_ipermute(FL, fh); ifft_real(FL, fsz);
   rt = FL[0];
   abs(rt) < 0.000001 ? rt = fsz;
@@ -292,6 +289,9 @@ function frame() local(j, p, w, k, a0, a1, b0, b1, SA, SB, i, m, q)
 function update_params() local(key)
 (
   srate != cur_sr ? setup_fft();
+  // latence annoncée à REAPER à chaque appel (@init, @slider, @block) : chaque instance
+  // la redéclare, même si REAPER l'a remise à zéro ou l'a lue avant la fin de @init
+  pdc_delay = fsz; pdc_bot_ch = 0; pdc_top_ch = 2;
   kd    = pow(min(max(slider1, 0), 20)/20, 1.5);   // courbe progressive : plus fin en bas de course
   soft  = slider8 < 0.5;
   knee  = soft ? 2 : 2.5;
