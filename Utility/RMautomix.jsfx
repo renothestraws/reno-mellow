@@ -1,0 +1,723 @@
+desc:RMautomix - ReNo Mellow Automix (smart rider / headroom smart manager)
+//tags: dynamics automix rider gate ducking headroom priority multiband
+//@author ReNo Mellow
+//@version 1.0
+//@changelog First version: four mix planes shared between instances (LEAD, FEATURE, SUPPORT, BED); LEAD = silence gate (threshold, HOLD majority, sample-accurate wake-up, FLOOR, Live / Look-ahead); FEATURE, SUPPORT, BED = no gate, make room per octave for each higher plane (octave matrix, 10 Linkwitz-Riley 48 dB/oct bands, one visible fader per octave)
+//@about Gestionnaire de mix et de headroom : chaque piste reçoit un plan (LEAD, FEATURE, SUPPORT, BED). La piste LEAD a une porte de silence (le fader se coupe quand le signal reste la majorité du temps sous le seuil pendant HOLD et se rouvre instantanément). Les plans FEATURE, SUPPORT et BED n'ont pas de porte : ils font de la place, octave par octave, aux plans plus importants quand ceux-ci jouent (DEPTH dB par plan actif, plafond CEILING).
+//
+// ---------------------------------------------------------------------------
+// RMautomix - famille ReNo Mellow
+//
+// Plans (du plus important au moins important) : A LEAD, B FEATURE,
+// C SUPPORT, D BED (touches A..D). Toutes les instances partagent la mémoire
+// gmem "RMautomix".
+// Seuil (THRESHOLD ou ligne rouge sur le graphe) + HOLD (0,5..1,5 s) : décident si la piste
+// est active (vote majoritaire sur HOLD, hystérésis 3 dB, réveil à
+// l'échantillon près).
+// LEAD : porte de silence -> inactive = fader au FLOOR (durée SPEED),
+//   active = 0 dB. LIVE ou LOOK-AHEAD (latence HOLD/2). Jamais baissée.
+// FEATURE, SUPPORT, BED : pas de porte. Matrice "MAKES ROOM FOR" : pour chaque
+//   plan plus important, les octaves libérées quand il est actif. Réduction
+//   d'une octave = DEPTH x nombre de plans actifs qui la visent, plafonnée à
+//   CEILING, mouvement en S (SPEED). Un fader par octave montre la réduction.
+//   Aucune case cochée = pas de ducking (masques automatisables).
+// Octaves : 10 bandes Linkwitz-Riley 48 dB/oct, frontières 62,5 / 125 / 250
+//   / 500 / 1k / 2k / 4k / 8k / 16k Hz (somme des bandes = signal intact).
+// ---------------------------------------------------------------------------
+
+slider1:0<0,3,1{A - LEAD,B - FEATURE,C - SUPPORT,D - BED}>-Mix plane
+slider2:0<0,1,1{Live,Look-ahead}>-Mode
+slider3:1000<500,1500,1>-Hold window (ms)
+slider4:-48<-90,0,0.5>-Threshold (dBFS)
+slider5:3000<500,5000,1>-Speed (ms)
+slider6:-60<-80,0,0.1>-Floor (dB, -80 = mute)
+slider7:3<0,12,0.1>-Duck depth per rank (dB)
+slider8:9<0,18,0.1>-Duck ceiling (dB)
+slider9:0<-20,20,0.1>-Output (dB)
+slider10:0<0,1023,1>-Octaves freed for LEAD (bit mask)
+slider11:1<0,1,1{Orange,Green}>-Theme (double-click the plug-in name)
+slider12:0<0,1023,1>-Octaves freed for FEATURE (bit mask)
+slider13:0<0,1023,1>-Octaves freed for SUPPORT (bit mask)
+
+in_pin:Left In
+in_pin:Right In
+out_pin:Left Out
+out_pin:Right Out
+
+options:gmem=RMautomix
+
+@init
+ext_noinit = 1;
+HOP = srate > 60000 ? 512 : 256;
+HOPS = HOP/srate;
+DLL = 1048576; DLR = 1572864; LAN = 500000;
+ZW = 432000; ZWN = 2048; ZC = 430782;
+HIST = 421000; NH = 216;
+KT = 425000;
+XC = 440000;     // coefficients des 9 crossovers LR8 : LP a/b, HP a/b, AP a/b (6 x 5)
+XZ = 441000;     // états : 9 x 2 canaux x (LP 4 biquads, HP 4, AP 2) x 2 = 20 par filtre
+OG = 442000;     // gain linéaire par octave (10)
+RAC = 442100;    // instances actives par rang (4)
+RCN = 442110;    // instances liées par rang (4)
+MSK = 442120;    // masques d'octaves par groupe supérieur (3)
+ODS = 442200; ODD = 442220; ODT = 442240; ODP = 442260;   // mouvement par octave
+GBASE = 64; GSTR = 8; MAXI = 63;
+
+function db2lin(d) ( exp(d*0.11512925464970228); );
+function lin2db(x) ( 8.685889638065035*log(max(x, 0.0000000001)); );
+function clamp01(x) ( min(max(x, 0), 1); );
+
+// biquads RBJ (coefficients normalisés b0 b1 b2 a1 a2)
+function bq_set(c, typ, f, q) local(w, cs, al, a0)
+(
+  w = 2*$pi*min(f, 0.45*srate)/srate; cs = cos(w); al = sin(w)/(2*q);
+  a0 = 1 + al;
+  typ == 0 ? ( c[0] = (1 - cs)*0.5/a0; c[1] = (1 - cs)/a0; c[2] = c[0]; ) :
+  typ == 1 ? ( c[0] = (1 + cs)*0.5/a0; c[1] = -(1 + cs)/a0; c[2] = c[0]; ) :
+  ( c[0] = (1 - al)/a0; c[1] = -2*cs/a0; c[2] = 1; );
+  c[3] = -2*cs/a0; c[4] = (1 - al)/a0;
+);
+// un biquad (forme transposée II) : c = coefficients, z = 2 états
+function bq(x, c, z) local(y)
+(
+  y = c[0]*x + z[0];
+  z[0] = c[1]*x - c[3]*y + z[1];
+  z[1] = c[2]*x - c[4]*y;
+  y;
+);
+// Linkwitz-Riley 48 dB/oct = Butterworth d'ordre 4 (Q 0,5412 et 1,3066) au carré
+function setup_xover() local(k, f, c)
+(
+  k = 0;
+  loop(9,
+    f = 62.5*pow(2, k); c = XC + k*30;
+    bq_set(c, 0, f, 0.5411961001461970); bq_set(c + 5, 0, f, 1.3065629648763766);
+    bq_set(c + 10, 1, f, 0.5411961001461970); bq_set(c + 15, 1, f, 1.3065629648763766);
+    bq_set(c + 20, 2, f, 0.5411961001461970); bq_set(c + 25, 2, f, 1.3065629648763766);
+    k += 1;
+  );
+);
+// 10 octaves avec gains : cascade LR4 + allpass sur l'accumulateur (somme = allpass, plate)
+// ch = 0 (gauche) ou 1 (droite)
+function xover(x, ch) local(k, c, z, rest, b, acc)
+(
+  rest = x; acc = 0;
+  k = 0;
+  loop(9,
+    c = XC + k*30; z = XZ + (k*2 + ch)*20;
+    b = bq(bq(bq(bq(rest, c, z), c + 5, z + 2), c, z + 4), c + 5, z + 6);
+    rest = bq(bq(bq(bq(rest, c + 10, z + 8), c + 15, z + 10), c + 10, z + 12), c + 15, z + 14);
+    acc = k == 0 ? OG[0]*b : bq(bq(acc, c + 20, z + 16), c + 25, z + 18) + OG[k]*b;
+    k += 1;
+  );
+  acc + OG[9]*rest;
+);
+
+function kt_set(k, idx, mn, mx_, df, typ, st, x, y, zf)
+(
+  KT[k*10] = idx; KT[k*10 + 1] = mn; KT[k*10 + 2] = mx_; KT[k*10 + 3] = df; KT[k*10 + 4] = typ;
+  KT[k*10 + 5] = st; KT[k*10 + 6] = x; KT[k*10 + 7] = y; KT[k*10 + 8] = zf;
+);
+kt_set(0, 3, 500, 1500, 1000, 1, 1, 400, 120, 0);
+kt_set(1, 5, 500, 5000, 3000, 1, 1, 494, 120, 0);
+kt_set(2, 4, -90, 0, -48, 0, 0.5, 588, 120, 0);
+kt_set(3, 9, -20, 20, 0, 0, 0.1, 682, 120, 0.5);
+kt_set(4, 6, -80, 0, -60, 0, 0.1, 400, 234, 0);
+kt_set(5, 7, 0, 12, 3, 0, 0.1, 494, 234, 0);
+kt_set(6, 8, 0, 18, 9, 0, 0.1, 588, 234, 0);
+NKN = 7;
+
+setup_xover();
+memset(XZ, 0, 9*2*20);
+ii = 0; loop(10, OG[ii] = 1; ii += 1;);
+memset(ODS, 0, 80);
+inited == 0 ? ( g_cur = 1; inited = 1; hl = -110; fpos = 0; mv_dst = 0; );
+wake_smp = -1;
+kbx_ed = -1;
+my_tok == 0 ? ( my_tok = 1 + floor(rand(999999)) + 1000000*floor((time_precise()*1000003) % 997); );
+
+@slider
+// paramètres relus dans @block
+
+@block
+rank = min(max(floor(slider1 + 0.5), 0), 3);
+la_mode = slider2 >= 0.5;
+la_n = la_mode ? min(floor(slider3*0.0005*srate + 0.5), LAN - 2) : 0;
+pdc_delay = la_n; pdc_bot_ch = 0; pdc_top_ch = 2;
+win_fr = max(floor(slider3*0.001/HOPS + 0.5), 4);
+thr = slider4; thr_cl = thr - 3; thr_pow = 10^(thr/10);
+a_env = 1 - exp(-1/(0.001*srate)); ramp_n = max(floor(0.002*srate), 1);
+spd = slider5*0.001;
+floor_db = slider6 <= -79.95 ? -90 : slider6;
+depth = slider7; dceil = slider8; outdb = slider9;
+MSK[0] = rank >= 1 ? floor(slider10 + 0.5) : 0;
+MSK[1] = rank >= 2 ? floor(slider12 + 0.5) : 0;
+MSK[2] = rank >= 3 ? floor(slider13 + 0.5) : 0;
+omask = MSK[0] | MSK[1] | MSK[2];
+
+// enregistrement dans la mémoire partagée + battement de cœur
+now = time_precise();
+(my_id > 0 && gmem[GBASE + my_id*GSTR + 1] != my_tok) ? ( my_id = 0; );
+my_id == 0 ? (
+  ii = 1;
+  while (my_id == 0 && ii <= MAXI) (
+    bs = GBASE + ii*GSTR;
+    now - gmem[bs] > 2 ? ( my_id = ii; gmem[bs] = now; gmem[bs + 1] = my_tok; );
+    ii += 1;
+  );
+);
+my_id > 0 ? (
+  bs = GBASE + my_id*GSTR;
+  gmem[bs] = now; gmem[bs + 2] = rank; gmem[bs + 3] = is_open;
+);
+
+@sample
+// ---- réveil à l'échantillon près : enveloppe 1 ms, ouverture en 2 ms ----
+// (en LOOK-AHEAD, l'ouverture est calée pour finir quand l'attaque sort)
+env += ((spl0*spl0 + spl1*spl1)*0.5 - env)*a_env;
+(!is_open && wake_smp < 0 && env >= thr_pow) ? ( wake_smp = la_mode ? max(la_n - ramp_n, 0) : 0; );
+wake_smp >= 0 ? (
+  wake_smp == 0 ? (
+    is_open = 1; zw_n = 0; ZC[0] = 0; ZC[1] = 0;
+    fpos = 0; mv_src = 0; mv_dst = 0; mv_t = 1; mv_tt = 0.001;
+    g_tgt = db2lin(fpos + outdb); g_stp = (g_tgt - g_cur)/ramp_n; ramp_left = ramp_n;
+  );
+  wake_smp -= 1;
+);
+
+// ---- détection (avant retard) ----
+acc_ms += (spl0*spl0 + spl1*spl1)*0.5;
+hcnt += 1;
+hcnt >= HOP ? (
+  hcnt = 0;
+  lev = max(10*log10(max(acc_ms/HOP, 0.00000000001)), -110);
+  acc_ms = 0;
+
+  // trame : 0 = sous le seuil, 1 = signal (hystérésis : fermeture 3 dB sous le seuil)
+  zn = lev >= (is_open ? thr_cl : thr) ? 1 : 0;
+  ZW[zw_w] = zn; zw_w = (zw_w + 1) % ZWN; zw_n += 1; ZC[zn] += 1;
+  while (zw_n > win_fr) ( zi = (zw_w - zw_n + ZWN) % ZWN; ZC[ZW[zi]] -= 1; zw_n -= 1; );
+  // fermeture : majorité sous le seuil sur la fenêtre HOLD
+  (is_open && zw_n >= win_fr && ZC[0] > 0.5*zw_n) ? (
+    is_open = 0; zw_n = 0; ZC[0] = 0; ZC[1] = 0; wake_smp = -1;
+  );
+
+  // ---- priorités : rangs plus importants actifs ----
+  memset(RAC, 0, 4); memset(RCN, 0, 4); nlink = 0;
+  zi = 1;
+  loop(MAXI,
+    bs = GBASE + zi*GSTR;
+    now - gmem[bs] < 1.5 ? (
+      zr = min(max(floor(gmem[bs + 2] + 0.5), 0), 3);
+      RCN[zr] += 1; nlink += 1;
+      (zi != my_id && gmem[bs + 3] > 0.5) ? ( RAC[zr] = 1; );
+    );
+    zi += 1;
+  );
+  // ---- réduction par octave : DEPTH par groupe actif qui la vise, plafond CEILING ----
+  dk_max = 0; zk = 0;
+  loop(10,
+    dk_t = 0; zr = 0;
+    rank > 0 ? ( loop(rank, (RAC[zr] > 0.5 && (MSK[zr] & (2^zk))) ? ( dk_t += depth; ); zr += 1;); );
+    dk_t = floor(min(dk_t, dceil)*2 + 0.5)/2;
+    abs(dk_t - ODD[zk]) > 0.1 ? ( ODS[zk] = ODP[zk]; ODD[zk] = dk_t; ODT[zk] = 0; );
+    ODT[zk] += HOPS;
+    zx = min(ODT[zk]/max(spd, 0.01), 1);
+    ODP[zk] = ODS[zk] + (ODD[zk] - ODS[zk])*zx*zx*zx*(10 + zx*(6*zx - 15));
+    OG[zk] = db2lin(-ODP[zk]);
+    dk_max = max(dk_max, ODP[zk]);
+    zk += 1;
+  );
+
+  // ---- fader : courbe en S ----
+  des = rank == 0 ? (is_open ? 0 : floor_db) : 0;
+  abs(des - mv_dst) > 0.1 ? ( mv_src = fpos; mv_dst = des; mv_t = 0; mv_tt = spd; );
+  mv_t += HOPS;
+  zx = min(mv_t/max(mv_tt, 0.001), 1);
+  fpos = mv_src + (mv_dst - mv_src)*zx*zx*zx*(10 + zx*(6*zx - 15));
+  g_tgt = fpos <= -89.9 ? 0 : db2lin(fpos + outdb);
+  ramp_left <= 0 ? ( g_stp = (g_tgt - g_cur)/HOP; );
+
+  // ---- historique ----
+  hl = max(hl, lev); hn += 1;
+  hn >= 4 ? (
+    hp = (hp + 1) % NH;
+    HIST[hp] = hl; HIST[NH + hp] = zn; HIST[2*NH + hp] = dk_max;
+    hl = -110; hn = 0;
+  );
+);
+
+// ---- retard (LOOK-AHEAD) ----
+la_n > 0 ? (
+  dwp = (dwp + 1) % LAN;
+  DLL[dwp] = spl0; DLR[dwp] = spl1;
+  drp = (dwp - la_n + LAN) % LAN;
+  xl = DLL[drp]; xr = DLR[drp];
+) : ( xl = spl0; xr = spl1; );
+
+// ---- octaves ----
+(omask > 0 || dk_max > 0.01) ? ( xl = xover(xl, 0); xr = xover(xr, 1); );
+
+g_cur += g_stp;
+ramp_left > 0 ? ( ramp_left -= 1; ramp_left <= 0 ? ( g_cur = g_tgt; g_stp = 0; ); );
+spl0 = xl*g_cur;
+spl1 = xr*g_cur;
+
+@gfx 1060 412
+slider11 >= 0.5 ? (
+  thc0r = 0.424; thc0g = 0.851; thc0b = 0.78;
+  thc1r = 0.6; thc1g = 0.92; thc1b = 0.86;
+  thc5r = 0.02; thc5g = 0.1; thc5b = 0.09;
+) : (
+  thc0r = 1.0; thc0g = 0.58; thc0b = 0.12;
+  thc1r = 1.0; thc1g = 0.7; thc1b = 0.35;
+  thc5r = 0.1; thc5g = 0.06; thc5b = 0.02;
+);
+S = max(0.5, min(3, min(gfx_w/1060, gfx_h/412)));
+ox = max(0, floor((gfx_w - 1060*S)/2));
+oy = max(0, floor((gfx_h - 412*S)/2));
+mx = (mouse_x - ox)/S;
+my = (mouse_y - oy)/S;
+
+function PX(x) ( ox + x*S; );
+function PY(y) ( oy + y*S; );
+function col(r,g,b) ( gfx_r = r; gfx_g = g; gfx_b = b; gfx_a = 1; );
+function rct(x,y,w,h,f) ( gfx_rect(PX(x), PY(y), ceil(w*S), ceil(h*S), f); );
+function ln(x1,y1,x2,y2) ( gfx_line(PX(x1), PY(y1), PX(x2), PY(y2), 1); );
+function text_c(x,y,str) local(w,h) ( gfx_measurestr(str,w,h); gfx_x = PX(x) - w*0.5; gfx_y = PY(y) - h*0.5; gfx_drawstr(str); );
+function text_l(x,y,str) local(w,h) ( gfx_measurestr(str,w,h); gfx_x = PX(x); gfx_y = PY(y) - h*0.5; gfx_drawstr(str); );
+function text_r(x,y,str) local(w,h) ( gfx_measurestr(str,w,h); gfx_x = PX(x) - w; gfx_y = PY(y) - h*0.5; gfx_drawstr(str); );
+function knob_pt(cx,cy,rad,frac) local(an)
+(
+  an = (225 - 270*frac)*$pi/180;
+  kx = cx + rad*cos(an);
+  ky = cy - rad*sin(an);
+);
+function arc(cx,cy,r,f1,f2,th) local(i, a1, a2)
+(
+  a1 = (-135 + 270*min(f1,f2))*$pi/180;
+  a2 = (-135 + 270*max(f1,f2))*$pi/180;
+  i = 0;
+  loop(max(1, ceil(th*S)), gfx_arc(PX(cx), PY(cy), r*S + i, a1, a2, 1); i += 1;);
+);
+function draw_knob(cx,cy,r,frac,fz) local(i, x1, y1, t)
+(
+  col(0.07,0.07,0.08); arc(cx, cy, r + 7, 0, 1, 3);
+  col(thc0r,thc0g,thc0b); arc(cx, cy, r + 7, fz, frac, 3);
+  col(0.03,0.03,0.035); gfx_circle(PX(cx), PY(cy + 3), (r + 2)*S, 1, 1);
+  i = 0;
+  loop(10,
+    t = 0.30 + 0.05*i;
+    col(t, t, t + 0.01); gfx_circle(PX(cx), PY(cy), r*(1 - i*0.035)*S, 1, 1);
+    i += 1;
+  );
+  col(0.72,0.73,0.75); gfx_circle(PX(cx), PY(cy), r*0.62*S, 1, 1);
+  col(0.80,0.81,0.83); gfx_circle(PX(cx - r*0.1), PY(cy - r*0.12), r*0.45*S, 1, 1);
+  col(0.06,0.06,0.07);
+  knob_pt(cx, cy, r*0.66, frac); x1 = kx; y1 = ky;
+  knob_pt(cx, cy, r*0.95, frac);
+  t = 0; loop(max(2, ceil(2.5*S)), gfx_line(PX(x1)+t-1, PY(y1), PX(kx)+t-1, PY(ky), 1); t += 1;);
+);
+function draw_btn(x,y,w,h,on,str)
+(
+  on ? col(thc0r,thc0g,thc0b) : col(0.16,0.165,0.18);
+  rct(x,y,w,h,1);
+  col(0.03,0.03,0.035); rct(x,y,w,h,0);
+  on ? col(thc5r,thc5g,thc5b) : col(0.72,0.73,0.76);
+  text_c(x + w*0.5, y + h*0.5, str);
+);
+function in_rect(x,y,w,h) ( mx >= x && mx < x+w && my >= y && my < y+h; );
+function in_circ(cx,cy,r) ( sqr(mx - cx) + sqr(my - cy) <= r*r; );
+function set_sl(idx, v) ( v != slider(idx) ? ( slider(idx) = v; slider_automate(2^(idx-1)); ); );
+
+function k_pos(k) local(v, mn, mx_, t)
+(
+  v = slider(KT[k*10]); mn = KT[k*10 + 1]; mx_ = KT[k*10 + 2]; t = KT[k*10 + 4];
+  clamp01(t == 1 ? log(max(v, mn)/mn)/log(mx_/mn) : t == 2 ? sqrt(max(v - mn, 0)/(mx_ - mn)) : (v - mn)/(mx_ - mn));
+);
+function k_val(k, p) local(mn, mx_, t)
+(
+  p = clamp01(p); mn = KT[k*10 + 1]; mx_ = KT[k*10 + 2]; t = KT[k*10 + 4];
+  t == 1 ? mn*pow(mx_/mn, p) : t == 2 ? mn + (mx_ - mn)*p*p : mn + (mx_ - mn)*p;
+);
+function k_put(k, v) local(mn, mx_, st)
+(
+  mn = KT[k*10 + 1]; mx_ = KT[k*10 + 2]; st = KT[k*10 + 5];
+  v = min(max(v, mn), mx_);
+  st > 0 ? ( v = floor(v/st + 0.5)*st; );
+  set_sl(KT[k*10], min(max(v, mn), mx_));
+);
+function k_name(k)
+(
+  k == 0 ? strcpy(#kn, "HOLD") : k == 1 ? strcpy(#kn, "SPEED") : k == 2 ? strcpy(#kn, "THRESHOLD") :
+  k == 3 ? strcpy(#kn, "OUTPUT") : k == 4 ? strcpy(#kn, "FLOOR") : k == 5 ? strcpy(#kn, "DEPTH") :
+  strcpy(#kn, "CEILING");
+);
+function k_fmt(k) local(v)
+(
+  v = slider(KT[k*10]);
+  (k == 0 || k == 1) ? ( v >= 1000 ? sprintf(#kv, "%.2f s", v/1000) : sprintf(#kv, "%d ms", v); ) :
+  k == 2 ? sprintf(#kv, "%.1f dBFS", v) :
+  k == 3 ? sprintf(#kv, "%+.1f dB", v) :
+  k == 4 ? ( v <= -79.95 ? strcpy(#kv, "MUTE") : sprintf(#kv, "%.1f dB", v); ) :
+  sprintf(#kv, "%.1f dB", v);
+);
+// fader : dB -> y
+function fy(d)
+(
+  d >= -12 ? 84 + (12 - min(d, 12))/24*150 : d >= -60 ? 234 + (-12 - d)/48*96 : 340;
+);
+function lvy(d) ( sy + sh*min(max(-d, 0), 72)/72; );
+function lvd(y) ( -72*min(max(y - sy, 0), sh)/sh; );
+function gny(d) ( sy + sh*(12 - min(max(d, -60), 12))/72; );
+// saisie clavier
+function kbx_pnum() local(i, n_, c, v, frac, dv)
+(
+  n_ = strlen(#kbx_ed); i = 0; v = 0; frac = 0; dv = 1;
+  kbx_ok = 0; kbx_neg = 0; kbx_off = 0; kbx_sec = 0; kbx_pc = 0;
+  loop(n_,
+    c = str_getchar(#kbx_ed, i);
+    (c >= 'A' && c <= 'Z') ? ( c += 32; );
+    (c == 'i' || c == 'o' || c == 'u') ? ( kbx_off = 1; );
+    (c == 's' && kbx_pc != 'm') ? ( kbx_sec = 1; );
+    kbx_pc = c;
+    c == '-' ? ( kbx_neg = 1; );
+    (c == '.' || c == ',') ? ( frac = 1; );
+    (c >= '0' && c <= '9') ? (
+      kbx_ok = 1;
+      frac ? ( dv *= 10; v += (c - '0')/dv; ) : ( v = v*10 + (c - '0'); );
+    );
+    i += 1;
+  );
+  kbx_neg ? -v : v;
+);
+function kbx_apply(k) local(v)
+(
+  v = kbx_pnum();
+  (k == 4 && kbx_off) ? k_put(4, -80) :
+  ((k == 0 || k == 1) && kbx_ok) ? k_put(k, v*(kbx_sec ? 1000 : 1)) :
+  kbx_ok ? k_put(k, v);
+);
+
+gfx_setfont(1, "Arial", max(6, floor(12*S)), 'b');
+gfx_setfont(2, "Arial", max(10, floor(30*S)), 'b');
+gfx_setfont(3, "Arial", max(5, floor(10*S)), 'b');
+gfx_setfont(4, "Arial", max(6, floor(13*S)), 'b');
+gfx_setfont(5, "Arial", max(6, floor(11*S)));
+gfx_setfont(6, "Arial", max(5, floor(11*S)), 'b');
+gfx_setfont(7, "Arial", max(8, floor(22*S)), 'b');
+
+function plane_name(p)
+(
+  p == 0 ? strcpy(#pn, "LEAD") : p == 1 ? strcpy(#pn, "FEATURE") : p == 2 ? strcpy(#pn, "SUPPORT") : strcpy(#pn, "BED");
+);
+function oct_lbl(o)
+(
+  o == 0 ? strcpy(#s, "0-62") : o == 1 ? strcpy(#s, "62-125") : o == 2 ? strcpy(#s, "125-250") :
+  o == 3 ? strcpy(#s, "250-500") : o == 4 ? strcpy(#s, "500-1k") : o == 5 ? strcpy(#s, "1k-2k") :
+  o == 6 ? strcpy(#s, "2k-4k") : o == 7 ? strcpy(#s, "4k-8k") : o == 8 ? strcpy(#s, "8k-16k") : strcpy(#s, "16k+");
+);
+
+// disposition des potards : A = porte (2 rangées), B-D = une rangée + faders d'octaves
+function kpos(k, x, y, v) ( KT[k*10 + 6] = x; KT[k*10 + 7] = y; KT[k*10 + 9] = v; );
+rank == 0 ? (
+  kpos(0, 400, 120, 1); kpos(1, 494, 120, 1); kpos(2, 588, 120, 1); kpos(3, 682, 120, 1);
+  kpos(4, 400, 234, 1); kpos(5, 494, 234, 0); kpos(6, 588, 234, 0);
+) : (
+  kpos(0, 384, 110, 1); kpos(1, 458, 110, 1); kpos(2, 532, 110, 1); kpos(3, 606, 110, 1);
+  kpos(4, 0, 0, 0); kpos(5, 680, 110, 1); kpos(6, 754, 110, 1);
+);
+
+// ---- Façade --------------------------------------------------------------------
+col(0.07,0.07,0.075); gfx_rect(0,0,gfx_w,gfx_h);
+col(0.115,0.12,0.13); rct(6,6,1048,360,1);
+ui = 0; loop(36, col(0.125,0.13,0.14); rct(6, 10 + ui*10, 1048, 1, 1); ui += 1;);
+col(0.20,0.21,0.23); rct(6,6,1048,2,1);
+col(0.04,0.04,0.045); rct(6,364,1048,2,1);
+col(0.06,0.06,0.065);
+gfx_circle(PX(18), PY(20), 4*S, 1, 1);  gfx_circle(PX(18), PY(352), 4*S, 1, 1);
+gfx_circle(PX(1042), PY(20), 4*S, 1, 1); gfx_circle(PX(1042), PY(352), 4*S, 1, 1);
+
+gfx_setfont(2); col(thc0r,thc0g,thc0b); text_l(34, 34, "RMautomix"); th_x1 = gfx_x; th_y0 = gfx_y; gfx_measurestr("RMautomix", th_w, th_h); th_x0 = th_x1 - th_w; t_x = 34 + th_w/S + 14;
+gfx_setfont(3); col(0.62,0.63,0.66); text_l(t_x, 38, "SMART RIDER  /  HEADROOM SMART MANAGER");
+gfx_setfont(4); col(0.85,0.86,0.88); text_r(1026, 34, "ReNo Mellow");
+col(thc0r,thc0g,thc0b); rct(34, 56, 992, 2, 1);
+
+// ---- Priorité A..D -------------------------------------------------------------
+gfx_setfont(4); col(0.92,0.93,0.95); text_l(34, 80, "MIX PLANE");
+gfx_setfont(3); col(0.50,0.51,0.55); text_r(326, 80, "MOST IMPORTANT FIRST   -   KEYS A..D");
+ui = 0;
+loop(4,
+  bx = 34 + ui*74;
+  ui == rank ? col(thc0r,thc0g,thc0b) : col(0.16,0.165,0.18);
+  rct(bx, 94, 70, 40, 1);
+  col(0.03,0.03,0.035); rct(bx, 94, 70, 40, 0);
+  gfx_setfont(1);
+  ui == rank ? col(thc5r,thc5g,thc5b) : col(0.70,0.71,0.74);
+  plane_name(ui); text_c(bx + 35, 117, #pn);
+  gfx_setfont(3);
+  ui == rank ? col(thc5r,thc5g,thc5b) : col(0.45,0.46,0.50);
+  sprintf(#s, "%c", 'A' + ui); text_c(bx + 35, 102, #s);
+  nd = min(RCN[ui] - (ui == rank && my_id > 0 ? 1 : 0), 6);
+  di = 0;
+  nd > 0 ? (
+    loop(nd,
+      RAC[ui] > 0.5 ? col(0.25,0.95,0.40) : col(0.30,0.31,0.34);
+      gfx_circle(PX(bx + 35 - (nd - 1)*3.5 + di*7), PY(141), 2.2*S, 1, 1);
+      di += 1;
+    );
+  );
+  ui += 1;
+);
+
+// ---- Matrice : octaves libérées pour chaque plan plus important ----------------
+gfx_setfont(4); col(0.92,0.93,0.95); text_l(34, 158, "MAKES ROOM FOR");
+gfx_setfont(3);
+rank == 0 ? (
+  col(0.50,0.51,0.55); text_l(34, 180, "LEAD: SILENCE GATE, NEVER DUCKED.");
+  text_l(34, 196, "OCTAVES ARE SET ON FEATURE, SUPPORT AND BED.");
+) : (
+  col(0.50,0.51,0.55); text_r(326, 158, "NAME: ALL / NONE");
+  ui = 0;
+  loop(10, sprintf(#s, "%d", ui + 1); col(0.55,0.56,0.60); text_c(106.5 + ui*23, 172, #s); ui += 1;);
+  gi = 0;
+  loop(rank,
+    by = 180 + gi*28;
+    m = MSK[gi];
+    RAC[gi] > 0.5 ? col(0.25,0.95,0.40) : col(0.16,0.165,0.18);
+    rct(34, by, 58, 24, 1); col(0.03,0.03,0.035); rct(34, by, 58, 24, 0);
+    gfx_setfont(3); RAC[gi] > 0.5 ? col(0.05,0.15,0.07) : col(0.80,0.81,0.84);
+    plane_name(gi); text_c(63, by + 12, #pn);
+    ui = 0;
+    loop(10,
+      bx = 96 + ui*23;
+      on = m & (2^ui);
+      on ? col(thc0r,thc0g,thc0b) : col(0.16,0.165,0.18);
+      rct(bx, by, 21, 24, 1); col(0.03,0.03,0.035); rct(bx, by, 21, 24, 0);
+      ui += 1;
+    );
+    gi += 1;
+  );
+);
+
+// ---- Mode ----------------------------------------------------------------------
+rank == 0 ? (
+  gfx_setfont(4); col(0.92,0.93,0.95); text_l(34, 263, "MODE");
+  gfx_setfont(1);
+  draw_btn(96, 250, 100, 26, !la_mode, "LIVE");
+  draw_btn(200, 250, 126, 26, la_mode, "LOOK-AHEAD");
+);
+gfx_setfont(3); col(0.50,0.51,0.55);
+my_id > 0 ? sprintf(#s, "LINKED: %d   -   SLOT %d   -   LATENCY %d ms", nlink, my_id, la_n/srate*1000) : strcpy(#s, "LINK: WAITING FOR AUDIO");
+text_l(34, 300, #s);
+
+// ---- Potards -------------------------------------------------------------------------
+k = 0;
+loop(NKN,
+  kx0 = KT[k*10 + 6]; ky0 = KT[k*10 + 7];
+  KT[k*10 + 9] > 0.5 ? (
+  draw_knob(kx0, ky0, 20, k_pos(k), KT[k*10 + 8]);
+  k_name(k);
+  gfx_setfont(3); col(0.92,0.93,0.95); text_c(kx0, ky0 - 38, #kn);
+  k_fmt(k);
+  gfx_setfont(6); col(thc1r,thc1g,thc1b);
+  kbx_ed != k ? text_c(kx0, ky0 + 37, #kv);
+  );
+  k += 1;
+);
+
+rank == 0 ? (
+// ---- Fader motorisé ---------------------------------------------------------------------
+col(0.03,0.03,0.035); gfx_circle(PX(744), PY(70), 6*S, 1, 1);
+is_open ? col(0.25,0.95,0.40) : col(0.08,0.20,0.10); gfx_circle(PX(744), PY(70), 4.5*S, 1, 1);
+is_open ? strcpy(#s, "OPEN") : strcpy(#s, "CLOSED");
+gfx_setfont(3); col(0.62,0.63,0.66); text_l(754, 70, #s);
+col(0.03,0.03,0.035); rct(757, 84, 6, 256, 1);
+gfx_setfont(3); col(0.50,0.51,0.55);
+text_r(738, fy(12), "+12"); text_r(738, fy(6), "+6"); text_r(738, fy(0), "0"); text_r(738, fy(-6), "-6");
+text_r(738, fy(-12), "-12"); text_r(738, fy(-24), "-24"); text_r(738, fy(-40), "-40"); text_r(738, fy(-60), "-60");
+text_r(738, 340, "-inf");
+col(0.25,0.26,0.28);
+ln(742, fy(12), 750, fy(12)); ln(742, fy(0), 752, fy(0)); ln(742, fy(-12), 750, fy(-12));
+ln(742, fy(-24), 750, fy(-24)); ln(742, fy(-40), 750, fy(-40)); ln(742, fy(-60), 750, fy(-60));
+fyc = fy(fpos);
+col(0.03,0.03,0.035); rct(738, fyc - 11, 44, 24, 1);
+col(0.55,0.56,0.58); rct(740, fyc - 10, 40, 20, 1);
+col(0.70,0.71,0.73); rct(740, fyc - 10, 40, 8, 1);
+col(0.08,0.08,0.09); rct(740, fyc - 1, 40, 2, 1);
+gfx_setfont(6); col(thc1r,thc1g,thc1b);
+fpos <= -89.9 ? strcpy(#s, "MUTE") : sprintf(#s, "%+.1f dB", fpos);
+text_c(760, 354, #s);
+
+
+) : (
+  // ---- un fader par octave : course = réduction ----
+  gfx_setfont(4); col(0.92,0.93,0.95); text_l(352, 168, "OCTAVE DUCKING");
+  gfx_setfont(3); col(0.50,0.51,0.55); sprintf(#s, "0 TO -%d dB", max(dceil, 1)); text_r(790, 168, #s);
+  ui = 0;
+  loop(10,
+    bx = 356 + ui*43.4; cx = bx + 20;
+    on = omask & (2^ui);
+    col(0.09,0.095,0.105); rct(bx, 180, 40, 172, 1);
+    col(0.03,0.03,0.035); rct(cx - 2, 200, 4, 120, 1);
+    col(0.25,0.26,0.28); dd = 0; loop(4, ln(cx - 8, 200 + dd*40, cx - 4, 200 + dd*40); dd += 1;);
+    yv = 200 + 120*min(ODP[ui]/max(dceil, 1), 1);
+    ODP[ui] > 0.05 ? ( col(thc0r,thc0g,thc0b); rct(cx + 4, 200, 3, yv - 200, 1); );
+    col(0.03,0.03,0.035); rct(cx - 13, yv - 7, 26, 14, 1);
+    on ? col(0.70,0.71,0.73) : col(0.32,0.33,0.35); rct(cx - 12, yv - 6, 24, 12, 1);
+    col(0.08,0.08,0.09); rct(cx - 12, yv - 1, 24, 2, 1);
+    gfx_setfont(3); ODP[ui] > 0.05 ? col(thc1r,thc1g,thc1b) : col(0.45,0.46,0.50);
+    ODP[ui] > 0.05 ? sprintf(#s, "-%.1f", ODP[ui]) : strcpy(#s, "0");
+    text_c(cx, 190, #s);
+    on ? col(0.85,0.86,0.88) : col(0.40,0.41,0.44);
+    oct_lbl(ui); text_c(cx, 334, #s);
+    sprintf(#s, "%d", ui + 1); text_c(cx, 345, #s);
+    ui += 1;
+  );
+);
+
+// ---- Écran : niveau + seuil + vote de la fenêtre ----------------------------------------
+sx = 808; sy = 72; sw = 218; sh = 224;
+gth = slider4;
+col(0.03,0.03,0.035); rct(sx - 4, sy - 4, sw + 8, 276, 1);
+col(0.04,0.06,0.08); rct(sx, sy, sw, sh, 1);
+col(0.20,0.06,0.05); rct(sx, lvy(gth), sw, sy + sh - lvy(gth), 1);
+col(0.13,0.05,0.04); rct(sx, lvy(gth - 3), sw, max(lvy(gth - 3) - lvy(gth), 1), 1);
+col(0.09,0.13,0.17);
+dd = -12; loop(5, ln(sx, lvy(dd), sx + sw, lvy(dd)); dd -= 12;);
+hp_now = hp; ui = 0;
+loop(NH - 2,
+  hi = (hp_now + 2 + ui) % NH;
+  xa = sx + 1 + ui;
+  yl = lvy(HIST[hi]);
+  HIST[NH + hi] < 0.5 ? col(0.95,0.35,0.30) : col(thc0r,thc0g,thc0b);
+  ui > 0 ? ( ln(xa - 1, ylp, xa, yl); ln(xa - 1, ylp + 1, xa, yl + 1); );
+  ylp = yl;
+  ui += 1;
+);
+gfx_setfont(3);
+col(0.40,0.55,0.65); text_r(sx + sw - 3, lvy(-12) - 6, "-12"); text_r(sx + sw - 3, lvy(-36) - 6, "-36"); text_r(sx + sw - 3, lvy(-60) - 6, "-60");
+col(0.95,0.35,0.30); rct(sx, lvy(gth), sw, 1, 1);
+sprintf(#s, "THRESHOLD %.1f dBFS", gth); text_l(sx + 4, lvy(gth) - 7, #s);
+// vote de la fenêtre HOLD
+col(0.04,0.06,0.08); rct(sx, 302, sw, 38, 1);
+ui = 0;
+loop(2,
+  bx = sx + 4 + ui*108;
+  col(0.09,0.10,0.11); rct(bx, 316, 102, 10, 1);
+  ui == 0 ? col(0.95,0.35,0.30) : col(thc0r,thc0g,thc0b);
+  zw_n > 0 ? rct(bx, 316, 102*min(ZC[ui]/max(win_fr, 1), 1), 10, 1);
+  col(0.95,0.95,0.97); rct(bx + 51, 313, 1, 16, 1);
+  gfx_setfont(3); col(0.60,0.61,0.64);
+  ui == 0 ? strcpy(#s, "UNDER THRESHOLD") : strcpy(#s, "SIGNAL");
+  text_c(bx + 51, 307, #s);
+  ui += 1;
+);
+col(0.50,0.51,0.55); sprintf(#s, "WINDOW %d %%", 100*min(zw_n/max(win_fr, 1), 1)); text_c(sx + sw*0.5, 335, #s);
+
+// ---- Bandeau -------------------------------------------------------------------------
+gfx_setfont(5); col(0.45,0.46,0.50);
+text_l(34, 389, "Drag the threshold on the graph   -   Matrix: click a cell, click the plane name = all / none   -   Ctrl-click: default   -   Value: click = type   -   Keys A..D: plane");
+
+// ---- Souris et clavier -----------------------------------------------------------------
+mb1 = mouse_cap & 1;
+ctl = mouse_cap & 4;
+kbx_ed >= 0 ? (
+  kbx_c = gfx_getchar();
+  while (kbx_c > 0) (
+    kbx_c == 13 ? ( kbx_apply(kbx_ed); kbx_ed = -1; ) :
+    kbx_c == 27 ? ( kbx_ed = -1; ) :
+    kbx_c == 8 ? ( strlen(#kbx_ed) > 0 ? str_delsub(#kbx_ed, strlen(#kbx_ed) - 1, 1); ) :
+    (kbx_c >= 32 && kbx_c < 127) ? (
+      strlen(#kbx_ed) < 12 ? ( sprintf(#kbx_ch, "%c", kbx_c); strcat(#kbx_ed, #kbx_ch); );
+    );
+    kbx_c = kbx_ed >= 0 ? gfx_getchar() : 0;
+  );
+) : (
+  kbx_c = gfx_getchar();
+  while (kbx_c > 0) (
+    (kbx_c >= 'a' && kbx_c <= 'd') ? ( set_sl(1, kbx_c - 'a'); ) :
+    (kbx_c >= 'A' && kbx_c <= 'D') ? ( set_sl(1, kbx_c - 'A'); );
+    kbx_c = gfx_getchar();
+  );
+);
+
+(mb1 && !last_mb) ? (
+  last_my = my;
+  hk = -1; hv = -1; k = 0;
+  loop(NKN,
+    (KT[k*10 + 9] > 0.5 && in_circ(KT[k*10 + 6], KT[k*10 + 7], 26)) ? ( hk = k; );
+    (KT[k*10 + 9] > 0.5 && in_rect(KT[k*10 + 6] - 36, KT[k*10 + 7] + 27, 72, 20)) ? ( hv = k; );
+    k += 1;
+  );
+  was_ed = kbx_ed;
+  kbx_ed >= 0 ? ( kbx_apply(kbx_ed); kbx_ed = -1; );
+  (hv >= 0 && hv != was_ed) ? (
+    kbx_ed = hv; strcpy(#kbx_ed, "");
+  ) : hk >= 0 ? (
+    ctl ? ( k_put(hk, KT[hk*10 + 3]); ) :
+    (hk == last_hk && time_precise() - last_t < 0.3) ? ( kbx_ed = hk; strcpy(#kbx_ed, ""); drag = 0; ) :
+    ( drag = hk + 1; dpos = k_pos(hk); );
+    last_hk = hk; last_t = time_precise();
+  );
+  ui = 0; loop(4, in_rect(34 + ui*74, 94, 70, 40) ? ( set_sl(1, ui); ); ui += 1;);
+  rank > 0 ? (
+    gi = 0;
+    loop(rank,
+      by = 180 + gi*28;
+      msl = gi == 0 ? 10 : gi == 1 ? 12 : 13;
+      in_rect(34, by, 58, 24) ? ( set_sl(msl, MSK[gi] == 1023 ? 0 : 1023); );
+      ui = 0;
+      loop(10,
+        in_rect(96 + ui*23, by, 21, 24) ? ( set_sl(msl, floor(slider(msl) + 0.5) ~ (2^ui)); );
+        ui += 1;
+      );
+      gi += 1;
+    );
+  );
+  rank == 0 ? (
+    in_rect(96, 250, 100, 26) ? set_sl(2, 0);
+    in_rect(200, 250, 126, 26) ? set_sl(2, 1);
+  );
+  (in_rect(sx, sy - 4, sw, sh + 8) && abs(my - lvy(gth)) < 8) ? ( ctl ? set_sl(4, -48) : ( tdr = 1; ); );
+);
+(mb1 && drag > 0) ? (
+  fine = (mouse_cap & 8) ? 0.2 : 1;
+  dy = (last_my - my)*fine;
+  dy != 0 ? ( dpos = clamp01(dpos + dy*0.006); k_put(drag - 1, k_val(drag - 1, dpos)); );
+);
+(mb1 && tdr > 0) ? ( set_sl(4, min(max(floor(lvd(my)*2 + 0.5)/2, -90), 0)); );
+!mb1 ? ( drag = 0; tdr = 0; );
+mouse_wheel != 0 ? (
+  k = 0;
+  loop(NKN,
+    (KT[k*10 + 9] > 0.5 && in_circ(KT[k*10 + 6], KT[k*10 + 7], 26)) ? (
+      k_put(k, k_val(k, k_pos(k) + mouse_wheel/120*((mouse_cap & 8) ? 0.005 : 0.025)));
+    );
+    k += 1;
+  );
+  mouse_wheel = 0;
+);
+last_mb = mb1;
+last_my = my;
+
+// ---- Thème : double-clic sur le nom du plug-in = orange / vert ----------------------------
+th_mb = mouse_cap & 1;
+(th_mb && !th_lmb) ? (
+  (mouse_x >= th_x0 - 6 && mouse_x <= th_x1 + 6 && mouse_y >= th_y0 - 6 && mouse_y <= th_y0 + th_h + 6) ? (
+    (time_precise() - th_t < 0.4) ? ( slider11 = slider11 >= 0.5 ? 0 : 1; sliderchange(slider11); th_t = 0; ) : ( th_t = time_precise(); );
+  );
+);
+th_lmb = th_mb;
+
+// ---- Saisie clavier : cadre d'édition ----------------------------
+kbx_ed >= 0 ? (
+  kbx_cx = KT[kbx_ed*10 + 6]; kbx_cy = KT[kbx_ed*10 + 7] + 37;
+  gfx_setfont(6);
+  col(thc0r,thc0g,thc0b); rct(kbx_cx - 38, kbx_cy - 10, 76, 20, 1);
+  col(0.03,0.03,0.035); rct(kbx_cx - 38, kbx_cy - 10, 76, 20, 0);
+  strcpy(#kbx_sh, #kbx_ed);
+  (time_precise()*2) % 2 < 1 ? strcat(#kbx_sh, "_");
+  col(thc5r,thc5g,thc5b); text_c(kbx_cx, kbx_cy, #kbx_sh);
+);
+

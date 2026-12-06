@@ -56,6 +56,7 @@ Glisser le fichier dans la fenêtre de REAPER pour l'installer.
 | Utility | RM1982Trig | 1.8 | [RM1982Trig.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982Trig.ReaperPkg) |
 | Utility | RM1982gen | 1.7 | [RM1982gen.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982gen.ReaperPkg) |
 | Utility | RM1982width | 1.4 | [RM1982width.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982width.ReaperPkg) |
+| Utility | RMautomix | 1.0 | [RMautomix.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMautomix.ReaperPkg) |
 | Utility | RMstereoencode | 1.4 | [RMstereoencode.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMstereoencode.ReaperPkg) |
 | Utility | RMtimeadjust | 1.2 | [RMtimeadjust.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMtimeadjust.ReaperPkg) |
 | Instruments | RM5000 | 1.0 | [RM5000.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM5000.ReaperPkg) |
