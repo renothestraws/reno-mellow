@@ -154,9 +154,9 @@ Pour les sons par défaut du RMdrumachine, copier aussi le dossier `Instruments/
 
 Gratuit pour tout usage, y compris commercial.
 
-Samples RMsamaraDrums © 2026 Renaud Labarbe / ReNo Mellow. Tous droits réservés.
+Samples RMsamaraDrums © 2026 ReNo Mellow. Tous droits réservés.
 
-Samples RM90sRockDrums © 2026 Renaud Labarbe / ReNo Mellow. Tous droits réservés.
+Samples RM90sRockDrums © 2026 ReNo Mellow. Tous droits réservés.
 
 Les noms de marques cités (1176, LA-2A, LA-3A, Distressor, SSL, dbx, Fairchild, Neve, Pultec,
 Maag, Klark Teknik, API, Manley, Massive Passive, Chandler, Little Devil, Motown, MotorCity,

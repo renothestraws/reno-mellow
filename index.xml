@@ -6,7 +6,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Compresseur/limiteur FET inspir\u233? du 1176 : ratios 4/8/12/20 et all-buttons, attaque et release ultra-rapides, Punch, Analog, Calib.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.6" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.6" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RM1176.jsfx</source>
         <source file="RM1176.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RM1176.jsfx.rpl</source>
@@ -17,7 +17,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Compresseur/limiteur VCA \u224? RMS vrai inspir\u233? du dbx 160A : OverEasy, ratios jusqu'\u224? -1:1, vum\u232?tres LED.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.5" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.5" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RM160A.jsfx</source>
       </version>
@@ -27,7 +27,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 De-esser inspir\u233? du FabFilter Pro-DS : modes Vocal/Allround, Wide/Split, side-chain filtr\u233? ou externe, stereo link (st\u233?r\u233?o/mid/side), lookahead, \u233?coute du side-chain.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.7" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.7" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RM1982De-ess.jsfx</source>
       </version>
@@ -37,7 +37,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Gate/expandeur inspir\u233? du FabFilter Pro-G : ratio jusqu'\u224? l'infini, range, knee, attack/hold/release, hyst\u233?r\u233?sis (close), lookahead, side-chain filtr\u233? ou externe, audition, mix.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.10" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.10" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RM1982Gate.jsfx</source>
         <source file="RM1982Gate.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RM1982Gate.jsfx.rpl</source>
@@ -48,7 +48,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Transient designer : attaque, sustain et pump, speed (fen\u234?tre d'attaque), side-chain, Vintage, clip optionnel.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.9" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.9" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RM1982Transient.jsfx</source>
       </version>
@@ -58,7 +58,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Clipper : seuil, gain d'entr\u233?e, knee de dur \u224? doux, gain de sortie, affichage de la forme d'onde avant/apr\u232?s, HQ.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.7" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.7" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RM1982clip.jsfx</source>
       </version>
@@ -68,7 +68,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Compresseur polyvalent et transparent : feedforward/feedback, attaque 0,1-50 ms et release 25 ms-3 s avec 3 courbes chacune, auto-release, fen\u234?tre RMS 0-500 ms, knee, side-chain externe avec HPF, make-up, mix, m\u232?tre de r\u233?duction et courbe de transfert.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.10" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.10" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RM1982comp.jsfx</source>
         <source file="RM1982comp.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RM1982comp.jsfx.rpl</source>
@@ -79,7 +79,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 D\u233?bleeder : gate/expandeur appliqu\u233? au-dessus d'un crossover r\u233?glable (200 Hz-5 kHz), le grave reste intact ; ratio, range, knee, hold, close, lookahead, side-chain filtr\u233? ou externe.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.8" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.8" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RM1982debleed.jsfx</source>
         <source file="RM1982debleed.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RM1982debleed.jsfx.rpl</source>
@@ -90,7 +90,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Compresseur/expandeur original \u224? fen\u234?tre : signal intact autour du seuil, compression 2/4/20:1 au-dessus, expansion 1:2/1:4/1:8 en dessous, side-chain externe.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.6" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.6" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RM1982dynawindow.jsfx</source>
       </version>
@@ -100,7 +100,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Leveler optique inspir\u233? du LA-2A : cellule T4 mod\u233?lis\u233?e (release en deux temps avec m\u233?moire), modes Compress/Limit, Classic/Vintage.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.5" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.5" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RM2A.jsfx</source>
       </version>
@@ -110,7 +110,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Limiteur/compresseur st\u233?r\u233?o \u224? pont de diodes inspir\u233? du Neve 33609 : sections Limit et Compress, auto-recovery a1/a2, couleur transfos et classe A.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.6" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.6" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RM33609.jsfx</source>
         <source file="RM33609.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RM33609.jsfx.rpl</source>
@@ -121,7 +121,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Leveler optique transistoris\u233? inspir\u233? du LA-3A : cellule optique rapide, contour HF dans le side-chain, Vintage.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.5" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.5" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RM3A.jsfx</source>
       </version>
@@ -131,7 +131,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Limiteur st\u233?r\u233?o variable-mu \u224? lampes inspir\u233? du Fairchild 670 : 6 constantes de temps, modes Mid/Side, seuil AC/DC, Vintage.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.6" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.6" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RM670.jsfx</source>
         <source file="RM670.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RM670.jsfx.rpl</source>
@@ -142,7 +142,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Dynamiques de tranche inspir\u233?es de la SSL 9000J : compresseur RMS/peak, gate/expandeur avec hold, bypass s\u233?par\u233?s, vum\u232?tre d'entr\u233?e.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.6" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.6" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RM9000JDYN.jsfx</source>
       </version>
@@ -152,7 +152,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Compresseur de caract\u232?re inspir\u233? du Distressor : ratios de 1:1 \u224? Nuke, d\u233?tecteur HP/Band/Link, Dist2/Dist3, Mix, Smooth.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.6" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.6" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RMEL8.jsfx</source>
         <source file="RMEL8.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RMEL8.jsfx.rpl</source>
@@ -163,7 +163,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Compresseur de bus VCA inspir\u233? du compresseur de bus SSL s\u233?rie G : d\u233?tection feedback, Auto release, filtre side-chain, Mix, Modern.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.7" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.7" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RMGbuss.jsfx</source>
         <source file="RMGbuss.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RMGbuss.jsfx.rpl</source>
@@ -174,7 +174,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Compresseur / expandeur multibande propre et transparent inspir\u233? du FabFilter Pro-MB : 1 \u224? 6 bandes, crossovers 6 \u224? 48 dB/oct \u224? somme parfaite, compression et expansion vers le bas ou vers le haut, attaque 0-50 ms, release 50-3000 ms + auto, Stereo/Dual/L/R/Mid/Side par bande, side-chain par bande (entr\u233?e 3/4, 5/6 ou une autre bande), sortie de chaque bande vers 1/2 \u224? 11/12, analyseur, latence nulle.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.4" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.4" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Factory presets: SC Kick to bass, Vocal Fixxer, Master (presets do not change the color)]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RMMultidyn.jsfx</source>
         <source file="RMMultidyn.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RMMultidyn.jsfx.rpl</source>
@@ -185,20 +185,20 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Suppresseur de r\u233?sonances dynamique (inspir\u233? du comportement de Soothe d'oeksound) : d\u233?tection des pics qui d\u233?passent l'enveloppe liss\u233?e du spectre et r\u233?duction bin par bin en temps r\u233?el (STFT). Latence = taille de la FFT, compens\u233?e par REAPER.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.2" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.2" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Latency compensation: every instance now re-declares its latency (FFT size) to REAPER on each update, fixing a second instance reporting 0 samples; removed a stray Auto Gain line from the FFT self-test]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RMdeRes.jsfx</source>
         <source file="RMdeRes.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RMdeRes.jsfx.rpl</source>
       </version>
     </reapack>
     <reapack name="RMsidekicker.jsfx" type="effect" desc="RMsidekicker - ReNo Mellow sidechain shaper">
-      <version name="1.4" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.4" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RMsidekicker.jsfx</source>
       </version>
     </reapack>
     <reapack name="RMtrancegate.jsfx" type="effect" desc="RMtrancegate - ReNo Mellow programmable trance gate">
-      <version name="1.3" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.3" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Dynamics/RMtrancegate.jsfx</source>
       </version>
@@ -210,7 +210,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 \u201?galiseur de pr\u233?ampli classe A inspir\u233? du Neve 1073, avec trois m\u233?diums au lieu d'un : shelfs Baxandall, m\u233?diums \u224? inductance, harmoniques du LINE, phase, EQL.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.11" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.11" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/EQ/RM1373.jsfx</source>
         <source file="RM1373.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/EQ/RM1373.jsfx.rpl</source>
@@ -221,7 +221,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 \u201?galiseur original \u224? un seul bouton d'apr\u232?s les courbes d'isosonie de Fletcher-Munson : compensation physiologique ou courbe inverse, \u233?cart limit\u233? \u224? 18 dB, Auto Level, HPF/LPF.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.8" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.8" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/EQ/RM1982Fletcher.jsfx</source>
       </version>
@@ -231,7 +231,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 \u201?galiseur graphique st\u233?r\u233?o 2 x 30 bandes au tiers d'octave inspir\u233? du Klark Teknik DN360 : Q proportionnel, \u233?chelles 6/12 dB, coupe-bas, Link.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.8" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.8" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/EQ/RM360.jsfx</source>
         <source file="RM360.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/EQ/RM360.jsfx.rpl</source>
@@ -242,7 +242,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 \u201?galiseur 4 bandes inspir\u233? de l'API 550b : Q proportionnel r\u233?ciproque cal\u233? sur les courbes d'usine, crans de gain, shelf/cloche en HF et LF, couleur ampli discret + transfo.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.7" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.7" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/EQ/RM550b.jsfx</source>
         <source file="RM550b.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/EQ/RM550b.jsfx.rpl</source>
@@ -253,7 +253,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Section EQ et filtres d'une tranche inspir\u233?e de la SSL 9000J : 4 bandes (shelf/cloche), HPF 18 dB/oct, LPF 12 dB/oct, mode Vintage, vum\u232?tres LED.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.11" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.11" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/EQ/RM9000JEQ.jsfx</source>
         <source file="RM9000JEQ.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/EQ/RM9000JEQ.jsfx.rpl</source>
@@ -264,7 +264,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 EQ pr\u233?cise et transparente inspir\u233?e du FabFilter Pro-Q 3 : 10 bandes (Bell, Low/High Shelf, Low/High Cut 6 \u224? 96 dB/oct, Tilt), Bell et cuts \u171? matched \u187? sans resserrement dans l'aigu, placement Stereo/L/R/Mid/Side par bande, solo de bande (bouton ou Ctrl maintenu), s\u233?lection multiple, Auto Gain, analyseur +3 dB/oct (Peak / RMS 500 ms, pr\u233?-EQ), latence nulle, interface redimensionnable.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.4" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.4" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Couleur verte par défaut (double-clic sur le nom = orange) ; nouvelle taille 200 %]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/EQ/RMcleanEQ.jsfx</source>
       </version>
@@ -274,7 +274,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Version Live de RMdeRes : une analyse LEARN de 12 s rep\u232?re jusqu'\u224? 24 r\u233?sonances (fr\u233?quence, largeur, importance) ; elles deviennent un \u233?galiseur fixe \u224? latence nulle, dont DEPTH dose les coupes.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.0" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.0" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[First release: zero-latency learned resonance EQ (LEARN 12 s, up to 24 nodes), Depth, Detail, two Detection Focus bells, Lo / Hi band with 6-96 dB/oct slopes, L+R / Mid / Side, Learn from IN or EXT 3/4, Nodes, Auto Gain, Delta; 12 factory presets]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/EQ/RMdeResLive.jsfx</source>
         <source file="RMdeResLive.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/EQ/RMdeResLive.jsfx.rpl</source>
@@ -285,7 +285,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 \u201?galiseur 4 bandes \u224? l'anglaise inspir\u233? du Chandler Little Devil : shelfs \u224? condensateur, m\u233?diums \u224? inductance avec Q hi/lo, low cut, et une couleur riche et \u233?paisse r\u233?glable (HEAT).}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.9" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.9" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/EQ/RMdevilQ.jsfx</source>
         <source file="RMdevilQ.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/EQ/RMdevilQ.jsfx.rpl</source>
@@ -296,7 +296,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 \u201?galiseur 6 bandes inspir\u233? du Maag EQ4 : cloches larges cal\u233?es sur les relev\u233?s, shelf 2,5 kHz et Air Band (2,5 \u224? 40 kHz) aux aigus soyeux.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.9" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.9" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/EQ/RMeq4.jsfx</source>
       </version>
@@ -306,7 +306,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 \u201?galiseur passif \u224? lampes inspir\u233? du Pultec EQP-1A : courbes calcul\u233?es par analyse nodale, boost et cut simultan\u233?s (truc Pultec), \u233?tage \u224? lampes bypassable, HPF/LPF, vum\u232?tres LED.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.11" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.11" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/EQ/RMeqp1A.jsfx</source>
         <source file="RMeqp1A.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/EQ/RMeqp1A.jsfx.rpl</source>
@@ -317,7 +317,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 \u201?galiseur graphique 9 bandes au format p\u233?dale, dont les fr\u233?quences suivent la note choisie (TUNING, de C \u224? B) : les bandes 1 \u224? 8 tombent sur les octaves de cette note dans la gamme temp\u233?r\u233?e (bande 1 entre 55 et 104 Hz : les notes sous A sont d\u233?cal\u233?es d'une octave vers le haut), la bande 9 (AIR) est un shelf aigu qui suit la note, plafonn\u233? \u224? 16 kHz. Diapason r\u233?glable (REF 432-446 Hz, 440 par d\u233?faut). Mod\u232?le analogique inspir\u233? des p\u233?dales EQ graphiques \u224? gyrateurs (MXR 10-band, Boss GE-7 ; marques cit\u233?es uniquement comme r\u233?f\u233?rence) : Q proportionnel, interaction entre bandes, marge de l'ampli op (p\u233?dale 9 V). Faders -12/+12 dB, LEVEL -12/+12 dB, bypass transparent, latence nulle.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.0" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.0" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[First release: 9-band graphic EQ pedal whose bands follow the chosen tuning note (C to B, octaves of the equal-tempered scale), A4 reference 432-446 Hz, analog gyrator-style circuit model (proportional Q, band interaction, op-amp headroom), transparent bypass]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/EQ/RMtonalGE9.jsfx</source>
       </version>
@@ -327,7 +327,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 \u201?galiseur graphique passif 7 bandes inspir\u233? de l'EQ Motown (MotorCity) : commutateurs rotatifs \u177?8 dB par crans de 1 dB, Q proportionnel, gain g\u233?n\u233?ral, transfos.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.6" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.6" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/EQ/RMtownQ.jsfx</source>
       </version>
@@ -337,7 +337,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 \u201?galiseur passif st\u233?r\u233?o \u224? lampes inspir\u233? du Manley Massive Passive (version Mastering) : 2 x 4 bandes \u224? crans, BANDWIDTH qui sculpte les shelfs (courbes Pultec), combinaison parall\u232?le, LP/HP, Link.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.5" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.5" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/EQ/RMvioletQ.jsfx</source>
       </version>
@@ -345,7 +345,7 @@
   </category>
   <category name="Color">
     <reapack name="RM1982Bass.jsfx" type="effect" desc="RM1982Bass - ReNo Mellow 1982Bass (parallel harmonic bass enhancer)">
-      <version name="2.2" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="2.2" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Color/RM1982Bass.jsfx</source>
         <source file="RM1982Bass.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Color/RM1982Bass.jsfx.rpl</source>
@@ -356,7 +356,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Inflator (comportement du Sonnox Oxford Inflator, mode Band Split compris), d'apr\u232?s RCInflator 2 (Oxford Edition) de lewloiwc, bas\u233? sur RCInflator de RCJacH (ajouts sai'ke et chmaha) : input, effect, curve, clip 0 dB, band split, effect in, output ; courbe de transfert affich\u233?e ; saisie des valeurs au clavier.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.4" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.4" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Color/RM1982Inflat.jsfx</source>
       </version>
@@ -366,7 +366,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 \u201?tage de gain de pr\u233?ampli color\u233? : DRIVE (couleur \u224? volume constant) et GAIN propre, 5 couleurs (1073, 512, 610, 4000, 32), VU-m\u232?tres calibrables, cr\u234?te-m\u232?tre, clipper interne, HQ.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.8" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.8" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Color/RM1982Pre.jsfx</source>
         <source file="RM1982Pre.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Color/RM1982Pre.jsfx.rpl</source>
@@ -377,13 +377,13 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Simulateur de supports d'enregistrement : cire, disque laqu\u233?, bande 1/4", bande 2" multipiste, num\u233?rique 16 bits et virgule flottante ; drive compens\u233? en sortie, bruit du support, usure des disques, HQ.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.6" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.6" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Color/RM1982REC.jsfx</source>
       </version>
     </reapack>
     <reapack name="RM1982Sat.jsfx" type="effect" desc="RM1982Sat - ReNo Mellow analog saturation (5 styles, drive, fury, tone, filters, mix)">
-      <version name="1.5" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.5" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Color/RM1982Sat.jsfx</source>
         <source file="RM1982Sat.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Color/RM1982Sat.jsfx.rpl</source>
@@ -394,7 +394,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Couleur de bus de sommation analogique pour master ou sous-groupe : DRIVE (couleur \u224? volume constant) et GAIN propre, 5 couleurs (80, 4000, 2448, 2B, 32) avec diaphonie, glue et saturation, VU-m\u232?tres, clipper interne, HQ.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.6" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.6" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Color/RM1982Sum.jsfx</source>
       </version>
@@ -404,7 +404,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Sonic maximizer fa\u231?on BBE, d'apr\u232?s Sonic Enhancer de lubomir i. ivanov (GPL v2+) : passe-tout \u224? 700 Hz + LOW CONTOUR (grave) + PROCESS (aigu pilot\u233? par un CV dynamique) ; input / output, noise floor ; cr\u234?te-m\u232?tres et activit\u233? du process ; saisie des valeurs au clavier.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.5" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.5" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Color/RM1982maximizer.jsfx</source>
         <source file="RM1982maximizer.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Color/RM1982maximizer.jsfx.rpl</source>
@@ -415,13 +415,13 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Overdrive \u224? bosse de m\u233?diums inspir\u233?e de l'Ibanez TS808 Tube Screamer (marque cit\u233?e uniquement comme r\u233?f\u233?rence). Mod\u232?le du circuit calibr\u233? sur une vraie p\u233?dale : \u233?tage de gain 720 Hz avec diodes et 51 pF dans la contre-r\u233?action (r\u233?solu \u233?chantillon par \u233?chantillon), tonalit\u233? active, LEVEL, buffers d'entr\u233?e et de sortie. Latence nulle (HQ optionnel).}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.2" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.2" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Color/RM808screamer.jsfx</source>
       </version>
     </reapack>
     <reapack name="RMHardsim.jsfx" type="effect" desc="RMHardsim - ReNo Mellow NAM hardware player (A2 models of outboard gear, stereo, mix, zero latency)">
-      <version name="1.0" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.0" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[First release: NAM A2 player for outboard gear (preamps, consoles, compressors at fixed settings, pedals): LITE / FULL, INPUT, IN CAL, MIX, OUTPUT, STEREO (one model per channel).]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Color/RMHardsim.jsfx</source>
         <source type="data" file="RM Hardware/ReNo Mellow/British Console Color.nam">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Color/RMHardsim.res/Data/RM%20Hardware/ReNo%20Mellow/British%20Console%20Color.nam</source>
@@ -434,7 +434,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Distorsion \u224? tr\u232?s haut gain inspir\u233?e de la Boss MT-2 Metal Zone (marque cit\u233?e uniquement comme r\u233?f\u233?rence). Mod\u232?le d'apr\u232?s le sch\u233?ma : \u233?tage d'entr\u233?e \u224? gyrateur (bosse vers 1 kHz), \u233?tage de gain DIST (x2 \u224? x252), \u233?cr\u234?tage dur par diodes, filtres post-distorsion (deux gyrateurs), \u233?galiseur LOW / HIGH et MIDDLE semi-param\u233?trique (MID FREQ 200 Hz - 5 kHz), LEVEL. Latence nulle (HQ optionnel).}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.2" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.2" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Color/RMdeathzone.jsfx</source>
       </version>
@@ -444,7 +444,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Saturation pour la batterie : le grave est att\u233?nu\u233? de 12 dB (low shelf 1 kHz) avant la saturation "4000", puis restitu\u233? \u224? l'identique apr\u232?s, pour ne pas surcharger la saturation avec les basses. DRIVE (couleur \u224? volume constant), GAIN propre, VU-m\u232?tres calibrables, cr\u234?te-m\u232?tre, clipper interne, HQ optionnel.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.3" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.3" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Color/RMdrumsat.jsfx</source>
       </version>
@@ -454,7 +454,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Fuzz \u224? fort sustain inspir\u233?e de l'Electro-Harmonix Big Muff Pi (marque cit\u233?e uniquement comme r\u233?f\u233?rence). Mod\u232?le d'apr\u232?s le sch\u233?ma : \u233?tage d'entr\u233?e \u224? transistor, deux \u233?tages d'\u233?cr\u234?tage \u224? diodes dans la contre-r\u233?action, filtre TONE passif (passe-bas / passe-haut m\u233?lang\u233?s, creux de m\u233?diums), \u233?tage de r\u233?cup\u233?ration, VOLUME. Quatre versions : US (NYC), RAM (Ram's Head), USSR (Green Russian), TRI (Triangle). Sur\u233?chantillonnage x4 sans latence (HQ x8).}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.2" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.2" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Color/RMmuffin.jsfx</source>
       </version>
@@ -464,7 +464,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Pr\u233?ampli / DI pour basse inspir\u233? du Tech 21 SansAmp Bass Driver DI (marque cit\u233?e uniquement comme r\u233?f\u233?rence). Mod\u232?le calibr\u233? sur le plug-in TSE BOD : voicing avant saturation (creux vers 720 Hz, combl\u233? par MID et d\u233?plac\u233? par SHIFT entre 160 Hz et 1,6 kHz, PRESENCE), \u233?tage DRIVE \u224? \u233?cr\u234?tage doux asym\u233?trique, voicing ampli / baffle, voie directe m\u233?lang\u233?e par BLEND, LOW / HIGH apr\u232?s le m\u233?lange, LEVEL. Sur\u233?chantillonnage x4 sans latence (HQ x8).}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.4" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.4" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Color/RMnyc21.jsfx</source>
         <source file="RMnyc21.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Color/RMnyc21.jsfx.rpl</source>
@@ -475,7 +475,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Distorsion \u224? ampli op inspir\u233?e de la ProCo RAT (marque cit\u233?e uniquement comme r\u233?f\u233?rence). Mod\u232?le du circuit calibr\u233? sur le plug-in TSE R47 : ampli op \u224? bande passante limit\u233?e et gain jusqu'\u224? ~67 dB (DISTORTION), \u233?cr\u234?tage dur par diodes \u224? la masse, filtre passe-bas FILTER, VOLUME. Latence nulle (HQ optionnel).}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.2" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.2" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Color/RMrodent.jsfx</source>
       </version>
@@ -487,7 +487,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 \u201?tage de gain transparent avec VU-m\u232?tre RMS calibrable (balistique VU) et cr\u234?te-m\u232?tre st\u233?r\u233?o, mesure avant ou apr\u232?s le gain, option AES17 +3 dB.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.10" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.10" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Utility/RM1982Gain.jsfx</source>
       </version>
@@ -497,7 +497,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 M\u232?tre cr\u234?te / RMS / plage dynamique dans l'esprit du TT Dynamic Range Meter : barres horizontales, DR sur 3 s, corr\u233?lation, seuils de couleur r\u233?glables (peak, RMS, DR), Mono, Link, AES17.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.8" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.8" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Utility/RM1982Meter.jsfx</source>
       </version>
@@ -507,7 +507,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Trigger to MIDI : transforme les transitoires audio en notes MIDI (seuil, sensibilit\u233?, masque, v\u233?locit\u233? cr\u234?te/RMS avec 5 courbes, note, canal, dur\u233?e), 6 entr\u233?es de rejet, volume audio.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.8" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.8" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Utility/RM1982Trig.jsfx</source>
       </version>
@@ -517,13 +517,13 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 G\u233?n\u233?rateur d\u233?clench\u233? par l'entr\u233?e (tone gate, d'apr\u232?s Tone Gate de remaincalm.org, GPL) : sinus, carr\u233?, dent de scie (anti-repliement), bruit rose, bruit blanc ; seuil, hold, fade in/out, passe-bas (50 Hz - 15 kHz) et passe-haut (off - 500 Hz) ; Dynamic pitch (\u224? l'ouverture, glissement de Freq vers Freq /4 \u224? x4 en un temps \u233?gal au Fade out) ; saisie des valeurs au clavier (double-clic) ; phase remise \u224? z\u233?ro \u224? chaque d\u233?clenchement ; id\u233?al pour un sub sous un kick ou une tonalit\u233? sous une snare.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.7" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.7" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Utility/RM1982gen.jsfx</source>
       </version>
     </reapack>
     <reapack name="RM1982width.jsfx" type="effect" desc="RM1982width - ReNo Mellow stereo width (mid / side levels)">
-      <version name="1.4" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.4" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[New SWAP L/R button: swaps left and right (click-free 10 ms crossfade)]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Utility/RM1982width.jsfx</source>
       </version>
@@ -533,19 +533,19 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Gestionnaire de mix et de headroom : chaque piste re\u231?oit un plan (LEAD, FEATURE, SUPPORT, BED). La piste LEAD a une porte de silence (le fader se coupe quand le signal reste la majorit\u233? du temps sous le seuil pendant HOLD et se rouvre instantan\u233?ment). Les plans FEATURE, SUPPORT et BED n'ont pas de porte : ils font de la place, octave par octave, aux plans plus importants quand ceux-ci jouent (DEPTH dB par plan actif, plafond CEILING).}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.0" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.0" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[First version: four mix planes shared between instances (LEAD, FEATURE, SUPPORT, BED); LEAD = silence gate (threshold, HOLD majority, sample-accurate wake-up, FLOOR, Live / Look-ahead); FEATURE, SUPPORT, BED = no gate, make room per octave for each higher plane (octave matrix, 10 Linkwitz-Riley 48 dB/oct bands, one visible fader per octave)]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Utility/RMautomix.jsfx</source>
       </version>
     </reapack>
     <reapack name="RMstereoencode.jsfx" type="effect" desc="RMstereoencode - ReNo Mellow M/S encoder / decoder">
-      <version name="1.4" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.4" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[New R/L input and output format: stereo with left and right swapped]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Utility/RMstereoencode.jsfx</source>
       </version>
     </reapack>
     <reapack name="RMtimeadjust.jsfx" type="effect" desc="RMtimeadjust - ReNo Mellow time adjustment (positive or negative delay)">
-      <version name="1.2" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.2" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Utility/RMtimeadjust.jsfx</source>
       </version>
@@ -557,17 +557,17 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Sampler simple dans l'esprit du ReaSamplOmatic5000 : jusqu'\u224? 8 samples par instance (glisser-d\u233?poser WAV / OGG, mono, st\u233?r\u233?o ou multicanal repli\u233? en st\u233?r\u233?o), choix du sample par v\u233?locit\u233? (plages manuelles), round-robin ou al\u233?atoire ; modes Shot (hauteur fixe), Note (la hauteur suit la touche depuis la note racine, d\u233?tect\u233?e automatiquement) et Free (la note basse de la plage joue au r\u233?glage Pitch) ; marqueurs Start / End / Loop start / Loop end, boucle avec fondu encha\u238?n\u233? tant que la touche est tenue (elle continue pendant le Release), reverse ; ADSR, Note-off ; filtre de notes et de v\u233?locit\u233?s, probabilit\u233?, 7 courbes de v\u233?locit\u233? dont Bezier ; MIDI Thru / Eat / Eat played ; groupes de choke entre instances ; pitch bend ; portamento (Glide, option Legato) ; filtre Tone ; al\u233?atoire de volume, pitch, timbre et transitoire. Sortie st\u233?r\u233?o, latence nulle.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.0" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.0" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[First release: 8 sample slots (drag and drop), Shot / Note / Free modes, velocity layers with manual ranges, round-robin and random, Start / End / Loop start / Loop end markers with crossfade, reverse, ADSR, note-off, root note detection, note and velocity filters, probability, 7 velocity curves (incl. Bezier), MIDI thru / eat / eat played, choke groups between instances, pitch bend, glide (portamento) with legato option, tone filter and 4 micro-random controls (volume, pitch, tone, transient)]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Instruments/RM5000.jsfx</source>
       </version>
     </reapack>
     <reapack name="RM90sRockDrums.jsfx" type="effect" desc="RM90sRockDrums - ReNo Mellow 90s rock drum kit">
       <metadata>
-        <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 90s rock virtual drum kit on the RMsamaraDrums engine. 10-channel samples (Dry, Overhead, Room, Chamber, SPX90) loaded from Data/RM90sRockDrums: 36 articulations, 528 layers with round robins, rim-only toms, 7 hi-hat zones on CC4, General MIDI map by default, cymbal choke by polyphonic aftertouch. Internal mixer without effects, every strip can feed its own output. Factory presets. Samples RM90sRockDrums (c) 2026 Renaud Labarbe / ReNo Mellow. All rights reserved.}]]></description>
+        <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 90s rock virtual drum kit on the RMsamaraDrums engine. 10-channel samples (Dry, Overhead, Room, Chamber, SPX90) loaded from Data/RM90sRockDrums: 36 articulations, 528 layers with round robins, rim-only toms, 7 hi-hat zones on CC4, General MIDI map by default, cymbal choke by polyphonic aftertouch. Internal mixer without effects, every strip can feed its own output. Factory presets. Samples RM90sRockDrums (c) 2026 ReNo Mellow. All rights reserved.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.0" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.0" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[1.0: first public release (90s rock kit, 528 layers, General MIDI map, presets).]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Instruments/RM90sRockDrums.jsfx</source>
         <source file="RM90sRockDrums.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Instruments/RM90sRockDrums.jsfx.rpl</source>
@@ -620,7 +620,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Bo\u238?te \u224? rythmes / lecteur d'\u233?chantillons 16 pads (esprit 808, 909, Linn, Akai) : 4 kits fournis (Doves, IWDwS, Vogue, Monday), Load/Save kit, glisser-d\u233?poser de WAV/OGG, notes MIDI r\u233?glables, d\u233?clenchement MIDI, CV (entr\u233?es audio 1-6) et step s\u233?quenceur 16 pas par pad avec 8 motifs (A-H, notes 101-108), accent, ghost, d\u233?coupe des pas, swing, play style push/laid back, half/double time ; choke des hi-hats, anti machine gun, couches, 8 sorties, sortie MIDI.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.12" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.12" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Instruments/RMdrumachine.jsfx</source>
         <source type="data" file="RMdrumachine/Doves/01_kick.ogg">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Instruments/RMdrumachine/Doves/01_kick.ogg</source>
@@ -696,17 +696,17 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Lecteur d'\u233?chantillon one-shot intelligent (snare et kick) : un seul sample = la frappe de r\u233?f\u233?rence \u224? v\u233?locit\u233? 100 ; niveau, timbre (f\u251?t / clic de batte), r\u233?sonance, attaque et pitch recalcul\u233?s selon la v\u233?locit\u233? d'apr\u232?s un mod\u232?le cal\u233? sur des s\u233?ries r\u233?elles de 12 v\u233?locit\u233?s ; variations al\u233?atoires (pas d'effet mitraillette), roulements rapides et alternance des mains, \u233?touffement du coup pr\u233?c\u233?dent ; volume, pitch, ADSR, dynamic range ; glisser-d\u233?poser WAV/OGG (mono, st\u233?r\u233?o ou multicanal).}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.12" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.12" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Instruments/RMoneshot.jsfx</source>
       </version>
     </reapack>
     <reapack name="RMsamaraDrums.jsfx" type="effect" desc="RMsamaraDrums - ReNo Mellow realistic drum kit">
       <metadata>
-        <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Realistic single-kit virtual drums. 10-channel samples (Dry, OH, Room Shell, Room Cymbals, Chamber) loaded from Data/RMsamaraDrums. Internal mixer without effects, every strip can feed its own output. Samples RMsamaraDrums (c) 2026 Renaud Labarbe / ReNo Mellow. All rights reserved.}]]></description>
+        <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Realistic single-kit virtual drums. 10-channel samples (Dry, OH, Room Shell, Room Cymbals, Chamber) loaded from Data/RMsamaraDrums. Internal mixer without effects, every strip can feed its own output. Samples RMsamaraDrums (c) 2026 ReNo Mellow. All rights reserved.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.2" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.2" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[1.2: listed under Instruments in the REAPER FX browser (tags line). 1.1: first public release.]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Instruments/RMsamaraDrums.jsfx</source>
         <source type="data" file="RMsamaraDrums/China.wav">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Instruments/RMsamaraDrums/China.wav</source>
@@ -754,7 +754,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Synth\u233?tiseur hybride (tables d'onde + multisample) dans l'esprit de Serum (Xfer Records) et d'ANA 2 (Slate Digital), fa\u231?ade ReNo Mellow. Oscillateurs A/B \u224? tables d'onde g\u233?n\u233?r\u233?es (BASIC, PWM, SYNC, HARMO, VOWEL, ORGAN, FM, FOLD, GLASS, SPECTRAL) sans aliasing (mip-maps), 14 modes de warp, unisson jusqu'\u224? 8 voix, sub, bruit color\u233?. Couche SAMPLE : multisample jusqu'\u224? 64 zones (glisser-d\u233?poser de fichiers WAV, note racine lue dans le nom ou d\u233?tect\u233?e, plages de notes et de v\u233?locit\u233?, boucle avec fondu). Filtre (LP/HP/BP 12-24, ladder, notch, peak, formant, comb +/-, scream), 3 enveloppes AHDSR + enveloppe dessinable G-ENV, 2 LFO, matrice de modulation 8 slots, arp\u233?giateur, m\u233?moire d'accords (strum), mono/legato/glide, effets (distorsion, chorus, delay, reverb, compresseur, EQ). Presets rang\u233?s par type : BASS, LEAD, PAD, ANALOG, PLUCK, KEYS, BELL, FX (20 \u224? 26 presets d'usine + 8 emplacements utilisateur par cat\u233?gorie).}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="2.0" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="2.0" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Version 2 "hybrid" (inspired by Slate Digital ANA 2): SAMPLE layer (multisample, up to 64 zones, drag and drop WAV files, root key from the file name or detected, key and velocity ranges, loop with crossfade), drawable G-ENV envelope (8 points, loop, tempo sync; LOOP + SYNC follows the song position, for trance gates and ducking) as a modulation source, ARP page (arpeggiator: 7 modes, 1-4 octaves, gate, swing, latch, 16-step pattern with a level fader per step, 0 = rest) and CHORD memory (chord types or custom intervals, strum), 4 new filters (FORMANT, COMB +, COMB -, SCREAM: saturated self-oscillating filter for dubstep), 4 new modulation destinations (sample pitch, level, pan, start), RANDOM button (random patch generator), keyboard entry of every value (click the value or double-click a knob), 42 new factory presets (BASS 26 incl. two 808, two trance and two dubstep basses, LEAD 22 and PAD 22 incl. trance arps and dreamy pads, other categories 20). Factory presets keep your SAMPLE layer settings; user presets save them (the WAV files themselves are saved with the project and in REAPER presets).]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Instruments/RMsynth.jsfx</source>
       </version>
@@ -762,14 +762,14 @@
   </category>
   <category name="Reverb">
     <reapack name="RM1982Delay.jsfx" type="effect" desc="RM1982Delay - ReNo Mellow multi-model multi-tap delay">
-      <version name="1.3" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.3" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Reverb/RM1982Delay.jsfx</source>
         <source file="RM1982Delay.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Reverb/RM1982Delay.jsfx.rpl</source>
       </version>
     </reapack>
     <reapack name="RM1982Verb.jsfx" type="effect" desc="RM1982Verb - ReNo Mellow convolution reverb (IR loader, zero latency, attack, predelay, decay, mod, width, output EQ)">
-      <version name="1.7" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.7" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Reverb/RM1982Verb.jsfx</source>
         <source type="data" file="RM IR/Ambience/Classic - Strong Ambience.wav">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Reverb/RM1982Verb.res/Data/RM%20IR/Ambience/Classic%20-%20Strong%20Ambience.wav</source>
@@ -903,7 +903,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Multi-effet num\u233?rique inspir\u233? de la Yamaha SPX90II : les 30 programmes d'usine (4 r\u233?verbes, early reflections, gate reverb, reverse gate, delay, echo, flanger, chorus, phasing, tremolo, symphonic, ADR noise gate, compressor, reverb & gate, 4 pitch change, 2 freeze, pan, triggered pan, delay vibrato, EQ param\u233?trique), m\u233?moires utilisateur 31 \u224? 90 avec titres, face avant op\u233?rationnelle (LCD 2 x 16, PARAMETER, BALANCE, STORE, RECALL, UTILITY, BYPASS), MIDI (notes et program change). Traitement interne \u224? 31,25 kHz / 16 bits comme l'original, sans latence ; r\u233?verbes cal\u233?es sur des r\u233?ponses impulsionnelles de l'appareil.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.7" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.7" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Fix: edited values are now recalled with the project (they were reset to the program defaults when the project was reopened)]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Reverb/RM90X.jsfx</source>
       </version>
@@ -911,7 +911,7 @@
   </category>
   <category name="Amp">
     <reapack name="RMampsim.jsfx" type="effect" desc="RMampsim - ReNo Mellow NAM amp player (A2 models, cab IR loader, zero latency)">
-      <version name="1.3" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.3" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Amp/RMampsim.jsfx</source>
         <source type="data" file="RM Amp/Capture signal/T3K-sweep-v3.wav">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Amp/RMampsim.res/Data/RM%20Amp/Capture%20signal/T3K-sweep-v3.wav</source>
@@ -947,28 +947,28 @@
   </category>
   <category name="Modulation">
     <reapack name="RM1982chorus.jsfx" type="effect" desc="RM1982chorus - ReNo Mellow chorus">
-      <version name="1.4" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.4" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Modulation/RM1982chorus.jsfx</source>
         <source file="RM1982chorus.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Modulation/RM1982chorus.jsfx.rpl</source>
       </version>
     </reapack>
     <reapack name="RM1982flanger.jsfx" type="effect" desc="RM1982flanger - ReNo Mellow flanger">
-      <version name="1.4" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.4" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Modulation/RM1982flanger.jsfx</source>
         <source file="RM1982flanger.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Modulation/RM1982flanger.jsfx.rpl</source>
       </version>
     </reapack>
     <reapack name="RM1982phaser.jsfx" type="effect" desc="RM1982phaser - ReNo Mellow phaser">
-      <version name="1.4" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.4" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Modulation/RM1982phaser.jsfx</source>
         <source file="RM1982phaser.jsfx.rpl">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Modulation/RM1982phaser.jsfx.rpl</source>
       </version>
     </reapack>
     <reapack name="RMfreqshifter.jsfx" type="effect" desc="RMfreqshifter - ReNo Mellow frequency shifter">
-      <version name="1.3" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.3" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Modulation/RMfreqshifter.jsfx</source>
       </version>
@@ -980,7 +980,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Filtre MIDI ultra simple : seules les 4 notes choisies passent (note on, note off, aftertouch polyphonique), toutes les autres sont bloqu\u233?es, sur tous les canaux. CC, pitch bend, program change, channel pressure et SysEx passent sans changement. Potard par slot (glisser, molette, Shift+molette = octave, Ctrl-clic = d\u233?faut 36/38/42/46), saisie au clavier (C1, F#2, Db3, 36 ou off), bouton ON/OFF et LEARN (la prochaine note jou\u233?e remplit le slot). Une note tenue re\u231?oit toujours son note-off, m\u234?me si un slot change entre-temps. Noms de notes comme REAPER par d\u233?faut (60 = C4). Latence nulle.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.0" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.0" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Initial release: only the notes set in the 4 slots pass, every other note is blocked; LEARN; keyboard entry (C1, F#2, 36, off); held notes always get their note-off]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/MIDI/RMNotefilter.jsfx</source>
       </version>
@@ -990,7 +990,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Arp\u233?giateur MIDI synchronis\u233? au tempo de REAPER (ou en roue libre transport arr\u234?t\u233?). Modes Up, Down, Up/Down, Down/Up, Up & Down, Converge, Diverge, Random, Walk, As Played, Chord ; cadences 1/1 \u224? 1/32 (point\u233?es et triolets) ; 1 \u224? 4 octaves vers le haut, le bas ou les deux ; gate 5-200 % ; swing ; repeat ; humanize ; latch ; key sync ; thru ; canal de sortie. S\u233?quenceur de 1 \u224? 16 pas : on/off et v\u233?locit\u233?, liaisons (TIE), transposition d'octave par pas. 14 presets d'usine et 8 m\u233?moires utilisateur nommables (enregistr\u233?es avec le projet et dans les presets REAPER). Latence nulle.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.3" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.3" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/MIDI/RMarpeggio.jsfx</source>
       </version>
@@ -1000,7 +1000,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Humaniseur MIDI de batterie en trois groupes : TIGHT (jusqu'\u224? 12 notes, 0-20 % du fader), POCKET (jusqu'\u224? 12 notes, 20-40 %), LOOSE (toutes les autres notes, 40-100 %). V\u233?locit\u233? et timing ; Laid Back (notes en retard, latence nulle) ou Rush (notes en avance, anticipation compens\u233?e par REAPER).}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.6" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.6" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed]]></changelog>
         <source>https://raw.githubusercontent.com/renothestraws/reno-mellow/main/MIDI/RMdrumhumanizer.jsfx</source>
       </version>
@@ -1012,7 +1012,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}\f0\fs20 Companion scripts of RM1982Verb, RMampsim and RMHardsim (install once for all). Capture la r\u233?ponse impulsionnelle (IR) des plug-ins de la piste s\u233?lectionn\u233?e (REAPER/Data/RM IR), indexe les IR et les mod\u232?les NAM A2 (REAPER/Data/RM Amp), et pr\u233?pare la capture NAM d'un plug-in d'ampli pour l'entra\u238?nement sur TONE3000.}]]></description>
         <link rel="website" href="https://github.com/renothestraws/reno-mellow">GitHub</link>
       </metadata>
-      <version name="1.4" author="ReNo Mellow" time="2026-12-06T14:03:06Z">
+      <version name="1.4" author="ReNo Mellow" time="2026-12-06T14:15:01Z">
         <changelog><![CDATA[Rescan also indexes REAPER/Data/RM Hardware (NAM models of outboard gear for the new RMHardsim). New action: Open RM Hardware folder.]]></changelog>
         <source type="script" file="IRBuddy/IRBuddy_index.lua">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Scripts/IRBuddy/IRBuddy_index.lua</source>
         <source type="script" file="IRBuddy/IRBuddy_nam.lua">https://raw.githubusercontent.com/renothestraws/reno-mellow/main/Scripts/IRBuddy/IRBuddy_nam.lua</source>

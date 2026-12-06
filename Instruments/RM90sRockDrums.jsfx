@@ -3,7 +3,7 @@ tags: instrument drums sampler
 //@author ReNo Mellow
 //@version 1.0
 //@changelog 1.0: first public release (90s rock kit, 528 layers, General MIDI map, presets).
-//@about 90s rock virtual drum kit on the RMsamaraDrums engine. 10-channel samples (Dry, Overhead, Room, Chamber, SPX90) loaded from Data/RM90sRockDrums: 36 articulations, 528 layers with round robins, rim-only toms, 7 hi-hat zones on CC4, General MIDI map by default, cymbal choke by polyphonic aftertouch. Internal mixer without effects, every strip can feed its own output. Factory presets. Samples RM90sRockDrums (c) 2026 Renaud Labarbe / ReNo Mellow. All rights reserved.
+//@about 90s rock virtual drum kit on the RMsamaraDrums engine. 10-channel samples (Dry, Overhead, Room, Chamber, SPX90) loaded from Data/RM90sRockDrums: 36 articulations, 528 layers with round robins, rim-only toms, 7 hi-hat zones on CC4, General MIDI map by default, cymbal choke by polyphonic aftertouch. Internal mixer without effects, every strip can feed its own output. Factory presets. Samples RM90sRockDrums (c) 2026 ReNo Mellow. All rights reserved.
 
 in_pin:none
 out_pin:Main L

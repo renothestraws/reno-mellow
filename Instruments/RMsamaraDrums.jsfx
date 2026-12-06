@@ -3,7 +3,7 @@ tags: instrument drums sampler
 //@author ReNo Mellow
 //@version 1.2
 //@changelog 1.2: listed under Instruments in the REAPER FX browser (tags line). 1.1: first public release.
-//@about Realistic single-kit virtual drums. 10-channel samples (Dry, OH, Room Shell, Room Cymbals, Chamber) loaded from Data/RMsamaraDrums. Internal mixer without effects, every strip can feed its own output. Samples RMsamaraDrums (c) 2026 Renaud Labarbe / ReNo Mellow. All rights reserved.
+//@about Realistic single-kit virtual drums. 10-channel samples (Dry, OH, Room Shell, Room Cymbals, Chamber) loaded from Data/RMsamaraDrums. Internal mixer without effects, every strip can feed its own output. Samples RMsamaraDrums (c) 2026 ReNo Mellow. All rights reserved.
 
 in_pin:none
 out_pin:Main L
