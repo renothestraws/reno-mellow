@@ -69,7 +69,7 @@ Glisser le fichier dans la fenêtre de REAPER pour l'installer.
 | Instruments | RMsynth | 2.0 | [RMsynth.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMsynth.ReaperPkg) |
 | Reverb | RM1982Delay | 1.3 | [RM1982Delay.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982Delay.ReaperPkg) |
 | Reverb | RM1982Verb | 1.7 | [RM1982Verb.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982Verb.ReaperPkg) |
-| Reverb | RM90X | 1.6 | [RM90X.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM90X.ReaperPkg) |
+| Reverb | RM90X | 1.7 | [RM90X.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM90X.ReaperPkg) |
 | Amp | RMampsim | 1.3 | [RMampsim.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMampsim.ReaperPkg) |
 | Modulation | RM1982chorus | 1.4 | [RM1982chorus.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982chorus.ReaperPkg) |
 | Modulation | RM1982flanger | 1.4 | [RM1982flanger.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982flanger.ReaperPkg) |

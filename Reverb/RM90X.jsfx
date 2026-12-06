@@ -1,8 +1,8 @@
 desc:RM90X - ReNo Mellow 90X (Digital Multi-Effect Processor)
 //tags: multi-effect reverb early-reflections delay echo flanger chorus phaser tremolo symphonic pitch freeze gate compressor pan eq SPX90 vintage digital
 //@author ReNo Mellow
-//@version 1.6
-//@changelog Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed
+//@version 1.7
+//@changelog Fix: edited values are now recalled with the project (they were reset to the program defaults when the project was reopened)
 //@about Multi-effet numérique inspiré de la Yamaha SPX90II : les 30 programmes d'usine (4 réverbes, early reflections, gate reverb, reverse gate, delay, echo, flanger, chorus, phasing, tremolo, symphonic, ADR noise gate, compressor, reverb & gate, 4 pitch change, 2 freeze, pan, triggered pan, delay vibrato, EQ paramétrique), mémoires utilisateur 31 à 90 avec titres, face avant opérationnelle (LCD 2 x 16, PARAMETER, BALANCE, STORE, RECALL, UTILITY, BYPASS), MIDI (notes et program change). Traitement interne à 31,25 kHz / 16 bits comme l'original, sans latence ; réverbes calées sur des réponses impulsionnelles de l'appareil.
 //
 // ---------------------------------------------------------------------------
@@ -905,6 +905,7 @@ function tick(xin)
   mem_cur = 1; mem_sel = 1; browsing = 0; edited = 0; disp_mode = 0; cur_param = 1; bal_sel = 0;
   util_sel = 0; midich = 0; pc_en = 1; title_pos = 0; fz_len = 0; fz_ok = 0; fz_od = 0;
   t_armed = 1; c_g = 1; seed = 1;
+  first_sl = 1; need_def = 1;   // 1er @slider : adopter le programme sans écraser les valeurs rappelées
   memset(FZB, 0, 65536);
   str_to_chars(CURT, PNM[1]);
 );
@@ -913,23 +914,31 @@ c_lvl = exp(-1/(0.05*FS));
 conv_setup();
 
 @serialize
-ser_ver = 1;
+ser_rd = file_avail(0) >= 0;
+ser_ver = ser_rd ? 0 : 1;
 file_var(0, ser_ver);
-file_var(0, pt);
-file_var(0, mem_cur);
-file_var(0, edited);
-file_var(0, midich);
-file_var(0, pc_en);
-file_var(0, ub_init);
-file_mem(0, CURT, 16);
-file_mem(0, UB, 1920);
-file_var(0, fz_len);
-fz_len > 0 ? file_mem(0, FZB, fz_len);
+ser_ver >= 1 ? (
+  ser_rd ? (need_def = 0);   // état sauvegardé présent : on garde les valeurs du projet
+  file_var(0, pt);
+  file_var(0, mem_cur);
+  file_var(0, edited);
+  file_var(0, midich);
+  file_var(0, pc_en);
+  file_var(0, ub_init);
+  file_mem(0, CURT, 16);
+  file_mem(0, UB, 1920);
+  file_var(0, fz_len);
+  fz_len > 0 ? file_mem(0, FZB, fz_len);
+);
 mem_sel = mem_cur; browsing = 0;
 
 @slider
 tn_ = floor(slider1 + 0.5);
-tn_ != pt ? (
+first_sl ? (
+  // Premier @slider après chargement : les sliders viennent d'être rappelés par REAPER,
+  // on adopte le programme sans recharger ses valeurs par défaut.
+  first_sl = 0; pt = tn_; mem_sel = mem_cur;
+) : tn_ != pt ? (
   pt = tn_;
   load_defaults(pt);
   mem_cur = pt; mem_sel = pt; browsing = 0; edited = 0; cur_param = 1; disp_mode = 0;
@@ -938,6 +947,15 @@ tn_ != pt ? (
 
 @block
 srate != sr_last ? conv_setup();
+
+// Nouvelle instance (aucun état sauvegardé) : valeurs d'usine du programme
+need_def ? (
+  need_def = 0; first_sl = 0;
+  pt < 1 ? (pt = max(1, floor(slider1 + 0.5)));
+  pt <= 30 ? (load_defaults(pt));
+  mem_cur = mem_sel = pt;
+  sliderchange(4095);
+);
 
 // ---- MIDI : notes (déclenchements, pitch), program change -----------------------------
 while (midirecv(mofs, m1, m2, m3)) (
