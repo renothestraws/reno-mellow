@@ -1,0 +1,37 @@
+# RM90sRockDrums default map (General MIDI + extras)
+# MIDI note/CC name map
+59 Ride Crash
+57 Crash 2
+55 Splash
+53 Ride Bell
+52 China
+51 Ride Tip
+50 Tom 1
+49 Crash 1
+48 Tom 1
+47 Tom 2
+46 HH Open 4
+45 Tom 2
+44 HH Pedal
+43 Tom 3
+42 HH Close
+41 Tom 4
+40 Snare
+38 Snare
+37 Snare Side Stick
+36 Kick
+35 Kick
+34 Splash Choke
+33 China Choke
+32 Crash 2 Choke
+31 Crash 1 Choke
+30 HH Ching
+29 HH Open 5
+28 HH Open 3
+27 HH Open 2
+26 HH Open 1
+25 HH Tight
+24 Tom 4 Rim Only
+23 Tom 3 Rim Only
+22 Tom 2 Rim Only
+21 Tom 1 Rim Only
