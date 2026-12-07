@@ -42,11 +42,24 @@ if f then
 end
 
 local lines, count = { "# " .. name, "# MIDI note/CC name map" }, 0
-for n = 127, 0, -1 do
-  local a = math.floor(reaper.gmem_read(1 + n) + 0.5)
-  if a >= 0 and a < #NAMES then
-    lines[#lines + 1] = n .. " " .. NAMES[a + 1]
-    count = count + 1
+if reaper.gmem_read(199) == 2 then
+  -- 2 notes par articulation : NOTE 1 puis NOTE 2 (l'ordre est relu tel quel par LOAD)
+  for a = 0, #NAMES - 1 do
+    for _, base in ipairs({ 200, 300 }) do
+      local n = math.floor(reaper.gmem_read(base + a) + 0.5)
+      if n >= 0 and n < 128 then
+        lines[#lines + 1] = n .. " " .. NAMES[a + 1]
+        count = count + 1
+      end
+    end
+  end
+else
+  for n = 127, 0, -1 do
+    local a = math.floor(reaper.gmem_read(1 + n) + 0.5)
+    if a >= 0 and a < #NAMES then
+      lines[#lines + 1] = n .. " " .. NAMES[a + 1]
+      count = count + 1
+    end
   end
 end
 

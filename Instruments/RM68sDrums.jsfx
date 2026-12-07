@@ -1,8 +1,8 @@
 desc:RM68sDrums - ReNo Mellow vintage '68 drum kit
 tags: instrument drums sampler
 //@author ReNo Mellow
-//@version 1.1
-//@changelog 1.1: fix snare level (the snare and side stick close mic was polarity-inverted, which cancelled part of the sound against the overheads and made the center hits about 7 dB too soft next to the rimshots); mic polarity is now chosen from how the mics sum together (room mic inverted on the kick and both toms).
+//@version 1.2
+//@changelog 1.2: two MIDI notes per articulation (NOTE 1 / NOTE 2): LEARN puts the new note in NOTE 1 and moves the previous one to NOTE 2; type "-" in a note box to clear it. Click a piece name (KIT) or an articulation name (MAPPING) to hear it. Default map: Tom 1 = 48/50, Tom 2 = 43/41.
 //@about Vintage '68 virtual drum kit on the RMsamaraDrums / RM90sRockDrums engine. 10-channel samples (Dry, Overhead, Room, FOK = front of kit, Hall) loaded from Data/RM68sDrums: 32 articulations with round robins (kick, snare, 2 toms, 9 hi-hat articulations, ride, 3 crashes, clap, stick, tambourine). Mic polarity is corrected layer by layer from the sample analysis. 7 hi-hat zones on CC4, General MIDI map by default, cymbal choke by polyphonic aftertouch. Internal mixer without effects (kick, snare, toms, hi-hat, OH, Room, FOK, Hall), every strip can feed its own output; cymbals and percussion have no close mic and are set per mic on the KIT page. Factory presets. Samples RM68sDrums (c) 2026 ReNo Mellow. All rights reserved.
 
 in_pin:none
@@ -283,6 +283,8 @@ m_bus = 13000;     // 16 tranches x 2
 m_met = 13100;     // crêtes par tranche (L,R)
 m_led = 13200;     // voyants de frappe par tranche
 m_map = 14000;     // note -> articulation
+m_s1 = 14200;      // slot 1 (note) par articulation
+m_s2 = 14300;      // slot 2 (note) par articulation
 m_que = 15000;     // file MIDI : 256 x 4
 m_g = 17000;       // gains calculés par tranche : gL, gR, gDir, route
 m_pf = 17300;      // pièces : micros présents (OH, Room, FOK, Hall)
@@ -331,39 +333,84 @@ function vrd(o, k) local(x, st) (
 
 // ---------- carte MIDI ----------
 function rim_art(a) ( a == 2 || a == 5 || a == 8; );
-function note_of(a) local(n, r) (
-  r = -1; n = 0;
-  while (r < 0 && n < 128) ( m_map[n] == a ? r = n; n += 1; );
-  r;
+// mapping : 2 notes par articulation (slot 1 = note la plus récente, slot 2 = la précédente)
+function note_of(a) ( m_s1[a] >= 0 ? m_s1[a] : m_s2[a]; );
+function rebuild_map() local(i) (
+  i = 0; loop(128, m_map[i] = -1; i += 1;);
+  i = 0; loop(NART, m_s2[i] >= 0 ? m_map[m_s2[i]] = i; m_s1[i] >= 0 ? m_map[m_s1[i]] = i; i += 1;);
 );
-function assign_note(a, n) local(i) (
+// une note ne joue qu'une articulation : on la retire des autres slots
+function free_note(n) local(i) (
+  i = 0;
+  loop(NART,
+    m_s2[i] == n ? m_s2[i] = -1;
+    m_s1[i] == n ? ( m_s1[i] = m_s2[i]; m_s2[i] = -1; );
+    i += 1;
+  );
+);
+// slots déduits de la carte note -> articulation (cartes par défaut, anciennes sauvegardes)
+function derive_slots() local(i, a) (
+  i = 0; loop(NART, m_s1[i] = -1; m_s2[i] = -1; i += 1;);
+  i = 0;
+  loop(128,
+    a = m_map[i];
+    a >= 0 && a < NART ? ( m_s1[a] < 0 ? m_s1[a] = i : m_s2[a] < 0 ? m_s2[a] = i; );
+    i += 1;
+  );
+  rebuild_map();
+);
+// LEARN : la nouvelle note prend le slot 1, l'ancienne passe au slot 2
+function assign_note(a, n) (
   n >= 0 && n < 128 ? (
     rim_art(a) && m_map[n] == a - 1 ? (
       // même note que le centre : rimshot par la vélocité
-      i = 0; loop(128, m_map[i] == a ? m_map[i] = -1; i += 1;);
-    ) : (
-      i = 0; loop(128, m_map[i] == a ? m_map[i] = -1; i += 1;);
-      m_map[n] = a;
+      m_s1[a] = -1; m_s2[a] = -1;
+    ) : m_s1[a] != n ? (
+      free_note(n);
+      m_s2[a] = m_s1[a]; m_s1[a] = n;
     );
+    rebuild_map();
   );
 );
-function map_clear() local(i) ( i = 0; loop(128, m_map[i] = -1; i += 1;); );
+// saisie au clavier dans un slot (k = 1 ou 2) ; n < 0 vide le slot
+function set_slot(a, k, n) (
+  n < 0 ? (
+    k == 1 ? ( m_s1[a] = m_s2[a]; m_s2[a] = -1; ) : m_s2[a] = -1;
+  ) : n < 128 ? (
+    rim_art(a) && m_map[n] == a - 1 ? ( m_s1[a] = -1; m_s2[a] = -1; ) : (
+      free_note(n);
+      k == 1 || m_s1[a] < 0 ? m_s1[a] = n : m_s2[a] = n;
+    );
+  );
+  rebuild_map();
+);
+function map_clear() local(i) ( i = 0; loop(NART, m_s1[i] = -1; m_s2[i] = -1; i += 1;); rebuild_map(); );
+// pré-écoute : articulation jouée par un clic sur le nom d'une pièce (la première ; HH : Close)
+function piece_art(p) local(a, r) (
+  r = -1; a = 0;
+  while (r < 0 && a < NART) ( art_strip(a) == p && !is_choke(a) ? r = a; a += 1; );
+  r >= 0 && is_hh_closing(r) && r + 1 < NART && is_hh_closing(r + 1) ? r += 1;
+  r;
+);
+aud_req = 0; aud_a = -1;
 // carte par défaut : General MIDI + articulations hors GM sur les notes 21 à 34
 function map_gm() (
   map_clear();
   m_map[35] = 0; m_map[36] = 0;
   m_map[38] = 1; m_map[40] = 1; m_map[37] = 3;
-  m_map[50] = 4; m_map[48] = 4; m_map[47] = 4; m_map[45] = 7; m_map[43] = 7; m_map[41] = 7;
+  m_map[48] = 4; m_map[50] = 4; m_map[43] = 7; m_map[41] = 7;
   m_map[42] = 11; m_map[44] = 17; m_map[46] = 15;
   m_map[51] = 19; m_map[53] = 20; m_map[59] = 21;
   m_map[49] = 22; m_map[57] = 24; m_map[52] = 26;
   m_map[39] = 28; m_map[54] = 30;
+  derive_slots();
 );
 function map_default() (
   map_gm();
   m_map[21] = 6; m_map[22] = 9; m_map[23] = 31;
   m_map[25] = 10; m_map[26] = 12; m_map[27] = 13; m_map[28] = 14; m_map[29] = 16; m_map[30] = 18;
   m_map[31] = 29; m_map[32] = 23; m_map[33] = 25; m_map[34] = 27;
+  derive_slots();
 );
 map_ok != 1 ? ( map_default(); map_ok = 1; );
 learn_a = -1; learn_all = 0;
@@ -434,7 +481,11 @@ function import_line() local(n, i, l, c, a)
       i += 1;
     );
     a = find_alias();
-    a >= 0 ? ( m_map[n] = a; imp_n += 1; );
+    a >= 0 ? (
+      free_note(n);
+      m_s1[a] < 0 ? ( m_s1[a] = n; imp_n += 1; ) : m_s2[a] < 0 ? ( m_s2[a] = n; imp_n += 1; );
+      rebuild_map();
+    );
   );
 );
 imp_req = 0; imp_n = -1; slot_req = 1;
@@ -899,8 +950,10 @@ function parse_ed(idx) local(v, c, ok, sg)
     // virgule -> point
     sg = 0; loop(strlen(#ed), str_getchar(#ed, sg) == ',' ? str_setchar(#ed, sg, '.'); sg += 1;);
     c = str_getchar(#ed, 0);
-    idx >= 4000 && idx < 4000 + NART ? (
-      match("%f", #ed, v) ? assign_note(idx - 4000, floor(v + 0.5));
+    (idx >= 4000 && idx < 4000 + NART) || (idx >= 4100 && idx < 4100 + NART) ? (
+      ed_k = idx >= 4100 ? 2 : 1; ed_a = idx - (ed_k == 2 ? 4100 : 4000);
+      c == '-' || c == 'o' || c == 'O' ? set_slot(ed_a, ed_k, -1) :
+      match("%f", #ed, v) ? set_slot(ed_a, ed_k, floor(v + 0.5));
     ) : (idx >= 17 && idx <= 32) ? (
       (c == 'C' || c == 'c') ? ( v = 0; ok = 1; ) :
       (c == 'L' || c == 'l') ? ( strcpy_substr(#t, #ed, 1); match("%f", #t, v) ? ( v = -v; ok = 1; ); ) :
@@ -1025,6 +1078,7 @@ function hit_ctl() local(i, x0, r, c, p)
       while (r < 0 && p < 12) (
         c = 0;
         loop(10, r < 0 && kit_col_ok(c, p) && in_rect(kit_col_x(c), 150 + p * 28, 60, 20) ? r = kit_col_idx(c, p); c += 1;);
+        r < 0 && in_rect(36, 147 + p * 28, 128, 26) ? r = 7100 + p;
         p += 1;
       );
     ) : pg == 2 ? (
@@ -1034,7 +1088,7 @@ function hit_ctl() local(i, x0, r, c, p)
         i = 0;
         while (r < 0 && i < NART) (
           x0 = i < 16 ? 40 : 640; p = 182 + (i - (i >= 16) * 16) * 20;
-          in_rect(x0 + 260, p, 60, 17) ? r = 4000 + i : in_rect(x0 + 400, p, 70, 17) ? r = 5000 + i;
+          in_rect(x0 + 196, p, 46, 17) ? r = 4000 + i : in_rect(x0 + 306, p, 46, 17) ? r = 4100 + i : in_rect(x0 + 478, p, 70, 17) ? r = 5000 + i : in_rect(x0, p, 190, 17) ? r = 7200 + i;
           i += 1;
         );
       );
@@ -1059,6 +1113,8 @@ function hit_ctl() local(i, x0, r, c, p)
 @block
 // chargement réparti sur plusieurs blocs
 ld_state < 3 ? load_step(600000);
+// pré-écoute demandée par l'interface (clic sur un nom)
+aud_req ? ( aud_req = 0; ld_done && aud_a >= 0 && aud_a < NART ? hit(aud_a, 100); );
 // kit absent ou incomplet (paquet de samples installé après coup) : nouvel essai toutes les 3 s
 ld_state == 9 ? (
   ld_retry += samplesblock;
@@ -1196,8 +1252,12 @@ ax = max(abs(oL), abs(oR)); ax > m_met[32] ? m_met[32] = ax;
 
 @serialize
 // carte MIDI enregistrée avec le projet / les presets
-ser_v = 1; file_var(0, ser_v);
+ser_v = 2; file_var(0, ser_v);
 ii = 0; loop(128, tmp = m_map[ii]; file_var(0, tmp); m_map[ii] = tmp; ii += 1;);
+ser_v >= 2 ? (
+  ii = 0; loop(NART, tmp = m_s1[ii]; file_var(0, tmp); m_s1[ii] = tmp; tmp = m_s2[ii]; file_var(0, tmp); m_s2[ii] = tmp; ii += 1;);
+  file_avail(0) >= 0 ? rebuild_map();
+) : derive_slots();
 
 @gfx 1240 560
 thm = slider104;
@@ -1215,6 +1275,7 @@ gfx_setfont(4, "Arial", 10 * zz);
 
 // carte publiée en mémoire partagée pour l'action « RM68sDrums - Save map »
 gmem[0] = 1; gi = 0; loop(128, gmem[1 + gi] = m_map[gi]; gi += 1;);
+gmem[199] = 2; gi = 0; loop(NART, gmem[200 + gi] = m_s1[gi]; gmem[300 + gi] = m_s2[gi]; gi += 1;);
 // glisser-déposer d'un fichier de noms de notes (.txt) : import de la carte
 gfx_getdropfile(0, #dropf) ? ( strcpy(#imp, #dropf); imp_req = 1; gfx_getdropfile(-1); slider232 = 2; pg = 2; );
 
@@ -1383,7 +1444,7 @@ pg == 0 ? (
   text_l(954, 340, "Choke: polyphonic aftertouch on a cymbal");
   text_l(954, 354, "or ride note (e-kits), or the choke notes.");
   col(0.60, 0.54, 0.43);
-  text_l(40, 532, "Value: drag | Shift = fine | Ctrl-click = default | Double-click = type | Wheel");
+  text_l(40, 532, "Piece name: click = play | Value: drag | Shift = fine | Ctrl-click = default | Double-click = type | Wheel");
 ) : pg == 2 ? (
   // ================= MAPPING =================
   gfx_setfont(3);
@@ -1409,23 +1470,31 @@ pg == 0 ? (
     gs += 1;
   );
   time_precise() - slot_t > 2 ? ( slot_req = 1; slot_t = time_precise(); );
+  gfx_setfont(4); col(0.50, 0.50, 0.52);
+  text_l(40 + 196, 174, "NOTE 1"); text_l(40 + 306, 174, "NOTE 2");
+  text_l(640 + 196, 174, "NOTE 1"); text_l(640 + 306, 174, "NOTE 2");
+  gfx_setfont(1);
   ga = 0;
   loop(NART,
     x0 = ga < 16 ? 40 : 640; yy = 182 + (ga - (ga >= 16) * 16) * 20;
     learn_a == ga ? ( acc(0.35); rct(x0 - 4, yy - 1, 560, 19); ) : ( col(0.125, 0.105, 0.085); rct(x0 - 4, yy - 1, 560, 18); );
     lv = m_led[art_strip(ga)]; acc(0.2 + 0.8 * lv); rct(x0 + 2, yy + 6, 8, 5);
     art_label(ga); col(0.92, 0.87, 0.74); text_l(x0 + 18, yy + 8.5, #al2);
-    nt = note_of(ga);
+    nt = m_s1[ga];
     nt >= 0 ? ( sprintf(#vs, "%d", nt); note_name(nt); ) :
-    rim_art(ga) && note_of(ga - 1) >= 0 ? ( strcpy(#vs, "VEL"); sprintf(#nn2, "from vel. %d", slider100); ) :
+    rim_art(ga) && note_of(ga - 1) >= 0 ? ( strcpy(#vs, "VEL"); sprintf(#nn2, "vel %d", slider100); ) :
     ( strcpy(#vs, "--"); strcpy(#nn2, ""); );
-    vbox(x0 + 260, yy, 60, 17, 4000 + ga);
-    col(0.70, 0.63, 0.50); text_l(x0 + 330, yy + 8.5, #nn2);
-    btn(x0 + 400, yy, 70, 17, learn_a == ga, "LEARN");
+    vbox(x0 + 196, yy, 46, 17, 4000 + ga);
+    col(0.70, 0.63, 0.50); text_l(x0 + 248, yy + 8.5, #nn2);
+    nt = m_s2[ga];
+    nt >= 0 ? ( sprintf(#vs, "%d", nt); note_name(nt); ) : ( strcpy(#vs, "--"); strcpy(#nn2, ""); );
+    vbox(x0 + 306, yy, 46, 17, 4100 + ga);
+    col(0.70, 0.63, 0.50); text_l(x0 + 358, yy + 8.5, #nn2);
+    btn(x0 + 478, yy, 70, 17, learn_a == ga, "LEARN");
     ga += 1;
   );
   col(0.60, 0.54, 0.43);
-  text_l(40, 532, "LEARN: click, then hit the pad | Note: click = type | VEL = velocity split | SAVE: run the action 'RM68sDrums - Save map' (window open), then LOAD");
+  text_l(40, 532, "Name: click = play | LEARN: new note -> NOTE 1, previous -> NOTE 2 | Note: click = type (- = clear) | VEL = velocity split | SAVE: action \'RM68sDrums - Save map\'");
 ) : (
   // ================= ENGINE =================
   gfx_setfont(3); acc(1);
@@ -1482,6 +1551,8 @@ g_ed >= 0 ? (
   in_rect(th_x0, 20, th_x1 - th_x0, 36) ? (
     time_precise() - th_t < 0.4 ? ( slider104 = !slider104; sliderchange(slider104); th_t = 0; ) : th_t = time_precise();
   );
+  c >= 7100 && c < 7112 ? ( aud_a = piece_art(c - 7100); aud_req = 1; ) :
+  c >= 7200 && c < 7200 + NART ? ( aud_a = c - 7200; aud_req = 1; ) :
   c >= 7000 && c <= 7003 ? ( slider232 = c - 7000; ) :
   c >= 8000 && c <= 8003 ? ( slider231 = c - 8000; ) :
   c >= 8100 && c <= 8111 ? ( slider(133 + c - 8000) = !slider(133 + c - 8000); ) :
@@ -1492,6 +1563,7 @@ g_ed >= 0 ? (
   c == 6004 ? ( map_clear(); learn_a = -1; learn_all = 0; imp_n = -1; ) :
   c >= 5000 && c < 5000 + NART ? ( learn_a = learn_a == c - 5000 ? -1 : c - 5000; learn_all = 0; imp_n = -1; ) :
   c >= 4000 && c < 4000 + NART ? ( g_ed = c; strcpy(#ed, ""); ) :
+  c >= 4100 && c < 4100 + NART ? ( g_ed = c; strcpy(#ed, ""); ) :
   c == 1110 ? (
     cal_st == 0 ? cal_st = 1 :
     cal_st == 1 ? ( cc4_raw >= 0 ? ( slider107 = cc4_raw; cal_st = 2; ); ) :

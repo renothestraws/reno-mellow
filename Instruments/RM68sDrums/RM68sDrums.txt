@@ -9,9 +9,7 @@
 50 Tom 1
 49 Crash 1
 48 Tom 1
-47 Tom 1
 46 HH Open 4
-45 Tom 2
 44 HH Pedal
 43 Tom 2
 42 HH Close

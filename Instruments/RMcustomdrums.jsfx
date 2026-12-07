@@ -1,8 +1,8 @@
 desc:RMcustomdrums - ReNo Mellow custom drum kit
 tags: instrument drums sampler
 //@author ReNo Mellow
-//@version 1.0
-//@changelog 1.0: first release. Engine of RM90sRockDrums without samples: load the kits you build with the action 'RM custom kit Buddy'.
+//@version 1.1
+//@changelog 1.1: two MIDI notes per articulation (NOTE 1 / NOTE 2): LEARN puts the new note in NOTE 1 and moves the previous one to NOTE 2; type "-" in a note box to clear it. Click a piece name (KIT) or an articulation name (MAPPING) to hear it.
 //@about Virtual drum engine without samples: every user builds his own kits from a multitrack recording in REAPER with the companion action 'RM custom kit Buddy' (one track per mic, one region per articulation, hits detected automatically). Up to 24 pieces, 128 articulations and 8 ambience groups per kit, velocity layers or round robins, 16 or 24-bit kits, hi-hat zones on CC4, chokes, velocity split (rimshots), internal mixer without effects with direct outputs, MIDI learn and note-name maps. Kits live in REAPER/Data/RMcustomdrums/Kits.
 
 in_pin:none
@@ -311,6 +311,8 @@ m_fat = 68850;     // dernier coup par pièce (fatigue)
 m_sm = 69000;      // réglages des sliders : 256 x 5
 m_pm = 71000;      // réglages par pièce : 16 x 5
 m_tmp = 72000;     // couches candidates
+m_s1 = 79000;      // mapping : slot 1 (note) par articulation (128)
+m_s2 = 79200;      // mapping : slot 2 (note) par articulation (128)
 m_scr = 80000;     // tampon de lecture (299997)
 m_pk = 400000;     // échantillons compactés
 NVOI = 64;
@@ -382,36 +384,73 @@ function ps_default(p) local(b, k) (
 pi_ = 0; loop(24, ps_default(pi_); pi_ += 1;);
 
 // ---------- carte MIDI ----------
-function map_clear() local(i) ( i = 0; loop(128, m_map[i] = -1; i += 1;); );
-map_clear();
-function note_of(a) local(n, r) (
-  r = -1; n = 0;
-  while (r < 0 && n < 128) ( m_map[n] == a ? r = n; n += 1; );
-  r;
+// ---- 2 notes par articulation (slot 1 = note la plus récente, slot 2 = la précédente)
+function rebuild_map() local(i) (
+  i = 0; loop(128, m_map[i] = -1; i += 1;);
+  i = 0; loop(128, m_s2[i] >= 0 ? m_map[m_s2[i]] = i; m_s1[i] >= 0 ? m_map[m_s1[i]] = i; i += 1;);
 );
-// articulation dont a est la variante de vélocité (Center -> Rimshot)
+function map_clear() local(i) ( i = 0; loop(128, m_s1[i] = -1; m_s2[i] = -1; i += 1;); rebuild_map(); );
+map_clear();
+function note_of(a) ( m_s1[a] >= 0 ? m_s1[a] : m_s2[a]; );
+// une note ne joue qu'une articulation : on la retire des autres slots
+function free_note(n) local(i) (
+  i = 0;
+  loop(128,
+    m_s2[i] == n ? m_s2[i] = -1;
+    m_s1[i] == n ? ( m_s1[i] = m_s2[i]; m_s2[i] = -1; );
+    i += 1;
+  );
+);
+// slots déduits de la carte note -> articulation (carte du kit, anciennes sauvegardes)
+function derive_slots() local(i, a) (
+  i = 0; loop(128, m_s1[i] = -1; m_s2[i] = -1; i += 1;);
+  i = 0;
+  loop(128,
+    a = m_map[i];
+    a >= 0 && a < 128 ? ( m_s1[a] < 0 ? m_s1[a] = i : m_s2[a] < 0 ? m_s2[a] = i; );
+    i += 1;
+  );
+  rebuild_map();
+);
 function base_of(a) local(r, i) (
   r = -1; i = 0;
   while (r < 0 && i < NA) ( m_art[i * 16 + 15] == a ? r = i; i += 1; );
   r;
 );
 // copies pour l'interface (les variables locales ne sont pas partagées avec le fil audio)
-function note_of_g(a) local(n, r) (
-  r = -1; n = 0;
-  while (r < 0 && n < 128) ( m_map[n] == a ? r = n; n += 1; );
-  r;
-);
+function note_of_g(a) ( m_s1[a] >= 0 ? m_s1[a] : m_s2[a]; );
 function base_of_g(a) local(r, i) (
   r = -1; i = 0;
   while (r < 0 && i < NA) ( m_art[i * 16 + 15] == a ? r = i; i += 1; );
   r;
 );
-function assign_note(a, n) local(i, bb) (
+// LEARN : la nouvelle note prend le slot 1, l'ancienne passe au slot 2
+function assign_note(a, n) local(bb) (
   n >= 0 && n < 128 && a >= 0 && a < NA ? (
-    i = 0; loop(128, m_map[i] == a ? m_map[i] = -1; i += 1;);
     bb = base_of(a);
-    // même note que l'articulation de base : jouée par la vélocité
-    !(bb >= 0 && m_map[n] == bb) ? m_map[n] = a;
+    bb >= 0 && m_map[n] == bb ? (
+      // même note que l'articulation de base : jouée par la vélocité
+      m_s1[a] = -1; m_s2[a] = -1;
+    ) : m_s1[a] != n ? (
+      free_note(n);
+      m_s2[a] = m_s1[a]; m_s1[a] = n;
+    );
+    rebuild_map();
+  );
+);
+// saisie au clavier dans un slot (k = 1 ou 2) ; n < 0 vide le slot
+function set_slot(a, k, n) local(bb) (
+  a >= 0 && a < NA ? (
+    n < 0 ? (
+      k == 1 ? ( m_s1[a] = m_s2[a]; m_s2[a] = -1; ) : m_s2[a] = -1;
+    ) : n < 128 ? (
+      bb = base_of_g(a);
+      bb >= 0 && m_map[n] == bb ? ( m_s1[a] = -1; m_s2[a] = -1; ) : (
+        free_note(n);
+        k == 1 || m_s1[a] < 0 ? m_s1[a] = n : m_s2[a] = n;
+      );
+    );
+    rebuild_map();
   );
 );
 function map_kit() local(a, n) (
@@ -422,7 +461,15 @@ function map_kit() local(a, n) (
     n >= 0 && n < 128 && m_map[n] < 0 ? m_map[n] = a;
     a += 1;
   );
+  derive_slots();
 );
+// pré-écoute : articulation jouée par un clic sur le nom d'une pièce (la première qui n'est pas une variante de vélocité)
+function piece_art(p) local(a, r) (
+  r = -1; a = 0;
+  while (r < 0 && a < NA) ( art_piece(a) == p && base_of_g(a) < 0 ? r = a; a += 1; );
+  r;
+);
+aud_req = 0; aud_a = -1;
 learn_a = -1; learn_all = 0;
 
 // nom normalisé (minuscules, lettres et chiffres) : #src -> #nrm
@@ -458,7 +505,11 @@ function import_line() local(n, i, l, c, a) (
   i > 0 && n < 128 ? (
     strcpy_substr(#src, #ln, i); norm_str(); strcpy(#nm, #nrm);
     a = find_art();
-    a >= 0 ? ( m_map[n] = a; imp_n += 1; );
+    a >= 0 ? (
+      free_note(n);
+      m_s1[a] < 0 ? ( m_s1[a] = n; imp_n += 1; ) : m_s2[a] < 0 ? ( m_s2[a] = n; imp_n += 1; );
+      rebuild_map();
+    );
   );
 );
 imp_req = 0; imp_n = -1; slot_req = 1;
@@ -1010,9 +1061,11 @@ function parse_ed(idx) local(v, c, ok, sg)
   strlen(#ed) > 0 ? (
     sg = 0; loop(strlen(#ed), str_getchar(#ed, sg) == ',' ? str_setchar(#ed, sg, '.'); sg += 1;);
     c = str_getchar(#ed, 0);
-    idx >= 20000 && idx < 20000 + 128 ? (
+    (idx >= 20000 && idx < 20128) || (idx >= 22000 && idx < 22128) ? (
+      ed_k = idx >= 22000 ? 2 : 1; ed_a = idx - (ed_k == 2 ? 22000 : 20000);
       strcpy(#ln, #ed); v = ln_num();
-      c >= '0' && c <= '9' ? assign_note(idx - 20000, floor(v + 0.5));
+      c == '-' || c == 'o' || c == 'O' ? set_slot(ed_a, ed_k, -1) :
+      c >= '0' && c <= '9' ? set_slot(ed_a, ed_k, floor(v + 0.5));
     ) : is_pan(idx) ? (
       (c == 'C' || c == 'c') ? ( v = 0; ok = 1; ) :
       (c == 'L' || c == 'l') ? ( strcpy_substr(#ln, #ed, 1); v = -ln_num(); ok = 1; ) :
@@ -1099,6 +1152,7 @@ function hit_ctl() local(i, x0, r, c, p, s, k, y)
           r < 0 && kit_col_ok(c, kit_off + p) && in_rect(kit_col_x(c), y, 60, 20) ? r = 10000 + (kit_off + p) * 16 + kit_col_key(c);
           c += 1;
         );
+        r < 0 && in_rect(36, y - 3, 170, 24) ? r = 7100 + kit_off + p;
         p += 1;
       );
     ) : pg == 2 ? (
@@ -1108,7 +1162,8 @@ function hit_ctl() local(i, x0, r, c, p, s, k, y)
         i = 0;
         while (r < 0 && i < 36 && map_off + i < NA) (
           x0 = i < 18 ? 40 : 640; y = 172 + (i - (i >= 18) * 18) * 19;
-          in_rect(x0 + 300, y, 60, 17) ? r = 20000 + map_off + i : in_rect(x0 + 470, y, 70, 17) ? r = 21000 + map_off + i;
+          in_rect(x0 + 296, y, 44, 17) ? r = 20000 + map_off + i : in_rect(x0 + 386, y, 44, 17) ? r = 22000 + map_off + i :
+          in_rect(x0 + 478, y, 70, 17) ? r = 21000 + map_off + i : in_rect(x0, y, 290, 17) ? r = 7200 + map_off + i;
           i += 1;
         );
       );
@@ -1134,6 +1189,8 @@ function hit_ctl() local(i, x0, r, c, p, s, k, y)
 // kit changé (projet rechargé, preset, annulation) : rechargement
 ld_state == 3 && stricmp(#kit, #kit_loaded) != 0 ? ( ld_state = 0; ld_retry = 0; );
 ld_state < 3 ? load_step(600000);
+// pré-écoute demandée par l'interface (clic sur un nom)
+aud_req ? ( aud_req = 0; ld_done && aud_a >= 0 && aud_a < NA ? hit(aud_a, 100); );
 // kit absent ou incomplet : nouvel essai toutes les 3 s
 ld_state == 9 ? (
   ld_retry += samplesblock;
@@ -1279,11 +1336,15 @@ ax = max(abs(oL), abs(oR)); ax > m_met[64] ? m_met[64] = ax;
 
 @serialize
 // kit choisi, carte MIDI et réglages des pièces enregistrés avec le projet / les presets
-ser_v = 2; file_var(0, ser_v);
+ser_v = 3; file_var(0, ser_v);
 file_string(0, #kit);
 file_string(0, #kit_prev);
 ii = 0; loop(128, tmp = m_map[ii]; file_var(0, tmp); m_map[ii] = tmp; ii += 1;);
 ii = 0; loop(384, tmp = m_ps[ii]; file_var(0, tmp); m_ps[ii] = tmp; ii += 1;);
+ser_v >= 3 ? (
+  ii = 0; loop(128, tmp = m_s1[ii]; file_var(0, tmp); m_s1[ii] = tmp; tmp = m_s2[ii]; file_var(0, tmp); m_s2[ii] = tmp; ii += 1;);
+  file_avail(0) >= 0 ? rebuild_map();
+) : derive_slots();
 
 @gfx 1240 560
 thm = slider200;
@@ -1301,6 +1362,7 @@ gfx_setfont(4, "Arial", 10 * zz);
 // carte publiée en mémoire partagée pour l'action « RMcustomdrums - Save map »
 gmem[0] = 1; gmem[200] = kit_idx; gmem[201] = NA;
 gi = 0; loop(128, gmem[1 + gi] = m_map[gi]; gi += 1;);
+gmem[199] = 2; gi = 0; loop(128, gmem[1000 + gi] = m_s1[gi]; gmem[1200 + gi] = m_s2[gi]; gi += 1;);
 // glisser-déposer d'un fichier de noms de notes (.txt) : import de la carte
 gfx_getdropfile(0, #dropf) ? ( strcpy(#imp, #dropf); imp_req = 1; gfx_getdropfile(-1); slider208 = 2; pg = 2; );
 
@@ -1452,7 +1514,7 @@ pg == 0 ? (
       gp += 1;
     );
     col(0.50, 0.50, 0.52);
-    text_l(34, 532, "Sends: how much of each piece reaches each ambience strip (0 dB = as recorded) | MIC 2: second close mic of the piece | Greyed: not recorded");
+    text_l(34, 532, "Piece name: click = play | Sends: how much of each piece reaches each ambience strip (0 dB = as recorded) | MIC 2: second close mic | Greyed: not recorded");
   ) : (
     gfx_setfont(1); col(0.62, 0.62, 0.64);
     text_c(W / 2, 260, "Build a kit with the action 'RM custom kit Buddy' (Actions list), then click RESCAN.");
@@ -1486,6 +1548,10 @@ pg == 0 ? (
     gs += 1;
   );
   time_precise() - slot_t > 2 ? ( slot_req = 1; slot_t = time_precise(); );
+  gfx_setfont(4); col(0.50, 0.50, 0.52);
+  text_l(40 + 296, 164, "NOTE 1"); text_l(40 + 386, 164, "NOTE 2");
+  NA - map_off > 18 ? ( text_l(640 + 296, 164, "NOTE 1"); text_l(640 + 386, 164, "NOTE 2"); );
+  gfx_setfont(1);
   ga = 0;
   loop(min(36, NA - map_off),
     aa_ = map_off + ga;
@@ -1493,17 +1559,21 @@ pg == 0 ? (
     learn_a == aa_ ? ( acc(0.35); rct(x0 - 4, yy - 1, 560, 19); ) : ( col(0.095, 0.10, 0.108); rct(x0 - 4, yy - 1, 560, 18); );
     lv = m_led[art_piece(aa_)]; acc(0.2 + 0.8 * lv); rct(x0 + 2, yy + 6, 8, 5);
     art_label(aa_); col(0.85, 0.85, 0.87); fit_str(#al2, 270); text_l(x0 + 18, yy + 8.5, #fit);
-    nt = note_of_g(aa_); bb_ = base_of_g(aa_);
+    nt = m_s1[aa_]; bb_ = base_of_g(aa_);
     nt >= 0 ? ( sprintf(#vs, "%d", nt); note_name(nt); ) :
-    bb_ >= 0 && note_of_g(bb_) >= 0 ? ( strcpy(#vs, "VEL"); sprintf(#nn2, "from vel. %d", slider196); ) :
+    bb_ >= 0 && note_of_g(bb_) >= 0 ? ( strcpy(#vs, "VEL"); sprintf(#nn2, "vel %d", slider196); ) :
     ( strcpy(#vs, "--"); strcpy(#nn2, ""); );
-    vbox(x0 + 300, yy, 60, 17, 20000 + aa_);
-    col(0.58, 0.58, 0.60); text_l(x0 + 370, yy + 8.5, #nn2);
-    btn(x0 + 470, yy, 70, 17, learn_a == aa_, "LEARN");
+    vbox(x0 + 296, yy, 44, 17, 20000 + aa_);
+    col(0.58, 0.58, 0.60); text_l(x0 + 344, yy + 8.5, #nn2);
+    nt = m_s2[aa_];
+    nt >= 0 ? ( sprintf(#vs, "%d", nt); note_name(nt); ) : ( strcpy(#vs, "--"); strcpy(#nn2, ""); );
+    vbox(x0 + 386, yy, 44, 17, 22000 + aa_);
+    col(0.58, 0.58, 0.60); text_l(x0 + 434, yy + 8.5, #nn2);
+    btn(x0 + 478, yy, 70, 17, learn_a == aa_, "LEARN");
     ga += 1;
   );
   col(0.50, 0.50, 0.52);
-  text_l(34, 532, "LEARN: click, then hit the pad | Note: click = type | VEL = velocity split | SAVE: run the action 'RMcustomdrums - Save map' (window open), then LOAD");
+  text_l(34, 532, "Name: click = play | LEARN: new note -> NOTE 1, previous -> NOTE 2 | Note: click = type (- = clear) | VEL = velocity split | SAVE: action 'RMcustomdrums - Save map'");
 ) : (
   // ================= ENGINE =================
   gfx_setfont(3); acc(1);
@@ -1562,6 +1632,8 @@ g_ed >= 0 ? (
   in_rect(th_x0, 20, th_x1 - th_x0, 36) ? (
     time_precise() - th_t < 0.4 ? ( slider200 = !slider200; th_t = 0; ) : th_t = time_precise();
   );
+  c >= 7100 && c < 7124 ? ( aud_a = piece_art(c - 7100); aud_req = 1; ) :
+  c >= 7200 && c < 7328 ? ( aud_a = c - 7200; aud_req = 1; ) :
   c >= 7000 && c <= 7003 ? ( slider208 = c - 7000; ) :
   c == 9100 ? ( mix_off = max(0, mix_off - 8); ) :
   c == 9101 ? ( mix_off = max(0, min(NS - 16, mix_off + 8)); ) :
@@ -1580,6 +1652,7 @@ g_ed >= 0 ? (
   c >= 6101 && c <= 6108 ? ( sprintf(#imp, "RMcustomdrums/Maps/Map%d.txt", c - 6100); imp_req = 1; learn_a = -1; learn_all = 0; ) :
   c >= 21000 && c < 21128 ? ( learn_a = learn_a == c - 21000 ? -1 : c - 21000; learn_all = 0; imp_n = -1; ) :
   c >= 20000 && c < 20128 ? ( g_ed = c; strcpy(#ed, ""); ) :
+  c >= 22000 && c < 22128 ? ( g_ed = c; strcpy(#ed, ""); ) :
   c == 1110 ? (
     cal_st == 0 ? cal_st = 1 :
     cal_st == 1 ? ( cc4_raw >= 0 ? ( slider203 = cc4_raw; cal_st = 2; ); ) :
