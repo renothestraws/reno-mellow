@@ -1,0 +1,492 @@
+[0] Kick  couches=23  DYN  Dry=mono  dryscale=1.904
+   Kick-24.wav                  niv  -37.9  off          0  Dry  93122 OH  38222 Room  60302 FOK  64217 Hall  57251  pol 1
+   Kick-23.wav                  niv  -35.4  off     533106  Dry  96090 OH  44387 Room  64628 FOK  67237 Hall  60330  pol 1
+   Kick-22.wav                  niv  -34.2  off    1102360  Dry  99321 OH  47449 Room  64551 FOK  70349 Hall  63241  pol 1
+   Kick-21.wav                  niv  -34.0  off    1692861  Dry  99904 OH  44370 Room  67932 FOK  70217 Hall  63258  pol 1
+   Kick-20.wav                  niv  -33.1  off    2284319  Dry  99797 OH  47364 Room  71469 FOK  70218 Hall  63169  pol 1
+   Kick-19.wav                  niv  -30.4  off    2888556  Dry  98828 OH  51754 Room  70592 FOK  73013 Hall  62921  pol 1
+   Kick-18.wav                  niv  -29.2  off    3503944  Dry 101881 OH  53226 Room  72115 FOK  72830 Hall  65761  pol 1
+   Kick-16.wav                  niv  -27.4  off    4133689  Dry 100804 OH  57674 Room  74966 FOK  68759 Hall  65875  pol 1
+   Kick-17.wav                  niv  -27.2  off    4769041  Dry 101614 OH  57665 Room  76506 FOK  68696 Hall  66752  pol 1
+   Kick-14.wav                  niv  -26.2  off    5409893  Dry 100714 OH  60603 Room  77926 FOK  70079 Hall  69815  pol 1
+   Kick-13.wav                  niv  -24.9  off    6067453  Dry 100544 OH  59083 Room  77794 FOK  71495 Hall  71531  pol 1
+   Kick-12.wav                  niv  -24.7  off    6727803  Dry 100420 OH  59116 Room  77604 FOK  71455 Hall  72417  pol 1
+   Kick-11.wav                  niv  -24.4  off    7389407  Dry 100375 OH  64352 Room  77711 FOK  71473 Hall  71462  pol 1
+   Kick-10.wav                  niv  -24.1  off    8059778  Dry  99626 OH  67434 Room  79340 FOK  72936 Hall  72622  pol 1
+   Kick-09.wav                  niv  -23.0  off    8744068  Dry  98542 OH  63166 Room  80534 FOK  76511 Hall  70752  pol 1
+   Kick-08.wav                  niv  -22.4  off    9424536  Dry 101641 OH  72423 Room  81954 FOK  79781 Hall  70987  pol 1
+   Kick-07.wav                  niv  -20.7  off   10136467  Dry  98274 OH  73937 Room  83422 FOK  79633 Hall  74090  pol 1
+   Kick-06.wav                  niv  -18.0  off   10856905  Dry  94114 OH  64937 Room  76774 FOK  79893 Hall  74140  pol 1
+   Kick-05.wav                  niv  -17.6  off   11542507  Dry  95534 OH  77427 Room  82818 FOK  78130 Hall  69796  pol 1
+   Kick-04.wav                  niv  -16.8  off   12254383  Dry  91164 OH  82375 Room  85724 FOK  73106 Hall  70101  pol 1
+   Kick-03.wav                  niv  -15.4  off   12968159  Dry  99183 OH 105426 Room  89573 FOK  72318 Hall  74020  pol 1
+   Kick-01.wav                  niv  -15.4  off   13750016  Dry  95061 OH 104350 Room  92591 FOK  72410 Hall  74053  pol 1
+   Kick-02.wav                  niv  -15.2  off   14531885  Dry  87933 OH  84780 Room  86330 FOK  74758 Hall  75496  pol 1
+[1] Snare_Center  couches=47  DYN  Dry=mono  dryscale=0.980
+   Snare Robin-24.wav           niv  -44.3  off          0  Dry  30835 OH  17166 Room  17208 FOK  12185 Hall  27991  pol 1
+   Snare Robin-22.wav           niv  -40.0  off     179935  Dry  61084 OH  20111 Room  20923 FOK  16520 Hall  34155  pol 1
+   Snare-24.wav                 niv  -39.8  off     424437  Dry  25923 OH  19098 Room  20892 FOK   8066 Hall  32733  pol 5
+   Snare Robin-23.wav           niv  -38.4  off     611938  Dry  52426 OH  25920 Room  22669 FOK  16334 Hall  34270  pol 1
+   Snare-22.wav                 niv  -37.5  off     862750  Dry  60466 OH  19382 Room  22648 FOK   8841 Hall  34392  pol 5
+   Snare Robin-19.wav           niv  -37.4  off    1093742  Dry  65936 OH  22268 Room  23831 FOK  19393 Hall  34367  pol 1
+   Snare-23.wav                 niv  -36.9  off    1359396  Dry  56434 OH  20433 Room  22747 FOK   9059 Hall  34419  pol 5
+   Snare Robin-20.wav           niv  -35.1  off    1589146  Dry  59304 OH  26782 Room  25768 FOK  20298 Hall  38085  pol 1
+   Snare-19.wav                 niv  -34.3  off    1870316  Dry  56553 OH  26310 Room  23537 FOK  11111 Hall  38078  pol 5
+   Snare Robin-18.wav           niv  -34.1  off    2124941  Dry  23092 OH  22714 Room  19886 FOK  20726 Hall  38507  pol 1
+   Snare-21.wav                 niv  -33.8  off    2351699  Dry  58761 OH  26494 Room  25483 FOK  11541 Hall  38125  pol 5
+   Snare-20.wav                 niv  -32.8  off    2613746  Dry  52008 OH  26590 Room  25503 FOK  12033 Hall  38795  pol 5
+   Snare Robin-17.wav           niv  -32.6  off    2871596  Dry  70488 OH  29174 Room  29063 FOK  23373 Hall  38796  pol 1
+   Snare-17.wav                 niv  -31.9  off    3182896  Dry  56124 OH  26773 Room  26325 FOK  13198 Hall  39360  pol 5
+   Snare-18.wav                 niv  -31.7  off    3450332  Dry  54727 OH  26661 Room  25984 FOK  13420 Hall  39373  pol 5
+   Snare-16.wav                 niv  -31.3  off    3715935  Dry  35918 OH  26749 Room  29050 FOK  13318 Hall  39434  pol 5
+   Snare Robin-16.wav           niv  -31.0  off    3968955  Dry  60008 OH  32768 Room  29212 FOK  23980 Hall  41605  pol 1
+   Snare Robin-15.wav           niv  -30.5  off    4284093  Dry  60254 OH  33000 Room  29102 FOK  23791 Hall  41639  pol 1
+   Snare-15.wav                 niv  -30.3  off    4599411  Dry  35875 OH  29795 Room  29335 FOK  14282 Hall  39476  pol 5
+   Snare Robin-13.wav           niv  -29.9  off    4861062  Dry  59581 OH  32979 Room  30507 FOK  23993 Hall  42980  pol 1
+   Snare-14.wav                 niv  -29.6  off    5181561  Dry  51942 OH  29894 Room  29042 FOK  17090 Hall  42884  pol 5
+   Snare-12.wav                 niv  -29.4  off    5471323  Dry  50049 OH  31761 Room  29059 FOK  17157 Hall  43102  pol 5
+   Snare-13.wav                 niv  -29.1  off    5763530  Dry  54029 OH  29877 Room  29347 FOK  17666 Hall  43120  pol 5
+   Snare Robin-14.wav           niv  -29.1  off    6057579  Dry  43940 OH  35566 Room  31063 FOK  24342 Hall  42990  pol 1
+   Snare-11.wav                 niv  -25.1  off    6369441  Dry  65278 OH  36133 Room  35764 FOK  15784 Hall  44451  pol 5
+   Snare Robin-11.wav           niv  -24.2  off    6698983  Dry  66763 OH  36914 Room  36356 FOK  27844 Hall  49528  pol 1
+   Snare-08.wav                 niv  -23.6  off    7067030  Dry  56645 OH  36201 Room  36127 FOK  19769 Hall  48639  pol 5
+   Snare-09.wav                 niv  -23.4  off    7405147  Dry  42727 OH  36614 Room  36294 FOK  17851 Hall  48641  pol 5
+   Snare-10.wav                 niv  -23.4  off    7726674  Dry  60776 OH  36745 Room  36152 FOK  17835 Hall  48630  pol 5
+   Snare Robin-12.wav           niv  -23.4  off    8066174  Dry  61953 OH  40337 Room  35859 FOK  28152 Hall  49660  pol 1
+   Snare Robin-10.wav           niv  -19.5  off    8436143  Dry  48879 OH  47916 Room  41179 FOK  28219 Hall  55639  pol 1
+   Snare-07.wav                 niv  -19.0  off    8830928  Dry  50918 OH  47340 Room  41571 FOK  22566 Hall  52970  pol 5
+   Snare Robin-09.wav           niv  -18.2  off    9210740  Dry  48896 OH  47913 Room  43763 FOK  35624 Hall  56108  pol 1
+   Snare Robin-08.wav           niv  -17.6  off    9626452  Dry  48370 OH  48988 Room  44002 FOK  36310 Hall  57721  pol 1
+   Snare-06.wav                 niv  -15.5  off   10048864  Dry  48966 OH  51084 Room  45917 FOK  23634 Hall  61232  pol 5
+   Snare Robin-07.wav           niv  -15.1  off   10461564  Dry  47170 OH  57308 Room  51457 FOK  38612 Hall  61459  pol 1
+   Snare Robin-06.wav           niv  -13.6  off   10926406  Dry  43205 OH  53132 Room  51590 FOK  40708 Hall  61762  pol 1
+   Snare Robin-05.wav           niv  -13.6  off   11383995  Dry  45500 OH  53130 Room  52680 FOK  41871 Hall  61854  pol 1
+   Snare-05.wav                 niv  -13.4  off   11848565  Dry  47032 OH  55992 Room  53025 FOK  26486 Hall  61491  pol 5
+   Snare Robin-04.wav           niv  -13.4  off   12289585  Dry  47075 OH  54092 Room  63854 FOK  41876 Hall  61761  pol 1
+   Snare Robin-03.wav           niv  -13.0  off   12779826  Dry  47115 OH  53739 Room  52730 FOK  42078 Hall  63079  pol 1
+   Snare Robin-02.wav           niv  -12.6  off   13250193  Dry  48074 OH  58900 Room  75805 FOK  43865 Hall  63878  pol 1
+   Snare Robin-01.wav           niv  -12.5  off   13783163  Dry  47038 OH  56979 Room  60768 FOK  43595 Hall  64781  pol 1
+   Snare-04.wav                 niv  -12.1  off   14282447  Dry  51959 OH  57141 Room  63842 FOK  34045 Hall  65714  pol 5
+   Snare-03.wav                 niv  -11.6  off   14775890  Dry  51938 OH  59038 Room  63987 FOK  34044 Hall  65953  pol 5
+   Snare-02.wav                 niv   -9.3  off   15273872  Dry  51583 OH  58702 Room  72229 FOK  33404 Hall  70926  pol 5
+   Snare-01.wav                 niv   -7.6  off   15795977  Dry  48104 OH  77580 Room  90399 FOK  41161 Hall  71094  pol 5
+[2] Snare_Rimshot  couches=16  DYN  Dry=mono  dryscale=0.751
+   Snare Rim Shot Robin-07.wav  niv  -10.5  off          0  Dry  38743 OH  49336 Room  60568 FOK  32527 Hall  64421  pol 4
+   Snare Rim Shot-06.wav        niv  -10.1  off     452447  Dry  38756 OH  53088 Room  69198 FOK  34431 Hall  66040  pol 4
+   Snare Rim Shot Robin-08.wav  niv  -10.0  off     936717  Dry  38893 OH  55892 Room  72514 FOK  35719 Hall  66084  pol 4
+   Snare Rim Shot Robin-06.wav  niv   -9.7  off    1436028  Dry  38748 OH  53084 Room  69235 FOK  35552 Hall  66066  pol 4
+   Snare Rim Shot-07.wav        niv   -9.7  off    1922650  Dry  38577 OH  55811 Room  69361 FOK  35555 Hall  66094  pol 4
+   Snare Rim Shot-08.wav        niv   -9.5  off    2414869  Dry  38882 OH  55841 Room  72514 FOK  35729 Hall  66112  pol 4
+   Snare Rim Shot Robin-05.wav  niv   -9.3  off    2914143  Dry  37843 OH  55805 Room  69368 FOK  31829 Hall  66092  pol 4
+   Snare Rim Shot Robin-04.wav  niv   -8.5  off    3398174  Dry  38715 OH  61718 Room  72198 FOK  36098 Hall  71007  pol 4
+   Snare Rim Shot-05.wav        niv   -8.2  off    3918931  Dry  38598 OH  61709 Room  69378 FOK  36144 Hall  71074  pol 4
+   Snare Rim Shot Robin-02.wav  niv   -6.7  off    4434139  Dry  51875 OH  64684 Room  91571 FOK  47744 Hall  71172  pol 4
+   Snare Rim Shot Robin-01.wav  niv   -6.5  off    5036356  Dry  46933 OH  64599 Room  91593 FOK  47358 Hall  71698  pol 4
+   Snare Rim Shot Robin-03.wav  niv   -6.4  off    5633785  Dry  52076 OH  62658 Room  92532 FOK  50137 Hall  71846  pol 4
+   Snare Rim Shot-04.wav        niv   -6.3  off    6240207  Dry  46866 OH  62640 Room  92403 FOK  49065 Hall  72449  pol 4
+   Snare Rim Shot-03.wav        niv   -5.2  off    6840187  Dry  43975 OH  62624 Room  88787 FOK  39792 Hall  75280  pol 4
+   Snare Rim Shot-02.wav        niv   -4.7  off    7417128  Dry  46816 OH  64455 Room  88636 FOK  44586 Hall  78212  pol 4
+   Snare Rim Shot-01.wav        niv   -4.3  off    8015722  Dry  43985 OH  64296 Room  91610 FOK  45811 Hall  78320  pol 4
+[3] Snare_Side_Stick  couches=8  DYN  Dry=mono  dryscale=5.183
+   Snare Side Stick-08.wav      niv  -42.1  off          0  Dry  18939 OH  16449 Room  20359 FOK   6219 Hall  28721  pol 5
+   Snare Side Stick-07.wav      niv  -41.7  off     162435  Dry  19619 OH  17600 Room  22607 FOK   7210 Hall  28991  pol 5
+   Snare Side Stick-06.wav      niv  -40.3  off     334870  Dry  24458 OH  18779 Room  21113 FOK   7188 Hall  28891  pol 5
+   Snare Side Stick-05.wav      niv  -37.5  off     511270  Dry  26251 OH  20828 Room  24439 FOK   7100 Hall  33356  pol 5
+   Snare Side Stick-04.wav      niv  -35.5  off     708967  Dry  28641 OH  22295 Room  25557 FOK   8128 Hall  35624  pol 5
+   Snare Side Stick-03.wav      niv  -33.3  off     920816  Dry  32777 OH  24985 Room  28317 FOK   9116 Hall  38794  pol 5
+   Snare Side Stick-02.wav      niv  -31.1  off    1156017  Dry  32207 OH  28848 Room  32465 FOK  10270 Hall  42198  pol 5
+   Snare Side Stick-01.wav      niv  -29.3  off    1415786  Dry  35505 OH  28834 Room  33637 FOK  10393 Hall  43216  pol 5
+[4] Tom_1_Center  couches=24  DYN  Dry=mono  dryscale=1.800
+   Tom 1-24.wav                 niv  -32.3  off          0  Dry  60086 OH  41327 Room  35336 FOK  39240 Hall  42238  pol 4
+   Tom 1-22.wav                 niv  -30.1  off     376368  Dry  63082 OH  44218 Room  40115 FOK  43662 Hall  48957  pol 4
+   Tom 1-23.wav                 niv  -29.9  off     793354  Dry  59187 OH  44477 Room  37632 FOK  42620 Hall  48429  pol 4
+   Tom 1-21.wav                 niv  -26.3  off    1198857  Dry  83138 OH  49488 Room  48950 FOK  52516 Hall  56781  pol 4
+   Tom 1-20.wav                 niv  -22.4  off    1697465  Dry  88588 OH  55862 Room  55942 FOK  57234 Hall  64686  pol 4
+   Tom 1-19.wav                 niv  -21.3  off    2253501  Dry  85528 OH  57031 Room  62548 FOK  60036 Hall  61799  pol 4
+   Tom 1-17.wav                 niv  -20.0  off    2821857  Dry  85101 OH  58269 Room  62549 FOK  59943 Hall  69563  pol 4
+   Tom 1-18.wav                 niv  -19.4  off    3407606  Dry  76935 OH  58930 Room  57894 FOK  57107 Hall  60120  pol 4
+   Tom 1-16.wav                 niv  -18.8  off    3952643  Dry  71229 OH  58873 Room  58622 FOK  57549 Hall  59554  pol 4
+   Tom 1-15.wav                 niv  -17.9  off    4493068  Dry  82770 OH  63411 Room  65060 FOK  59779 Hall  65039  pol 4
+   Tom 1-13.wav                 niv  -17.8  off    5082416  Dry  72003 OH  63776 Room  60561 FOK  59295 Hall  61400  pol 4
+   Tom 1-14.wav                 niv  -17.7  off    5644483  Dry  72056 OH  63775 Room  60565 FOK  59300 Hall  61410  pol 4
+   Tom 1-11.wav                 niv  -17.3  off    6206639  Dry  70909 OH  64310 Room  60529 FOK  58681 Hall  61509  pol 4
+   Tom 1-12.wav                 niv  -16.8  off    6767606  Dry  78776 OH  64564 Room  61160 FOK  59421 Hall  65439  pol 4
+   Tom 1-08.wav                 niv  -16.3  off    7347550  Dry  70963 OH  65223 Room  65474 FOK  60202 Hall  66016  pol 4
+   Tom 1-10.wav                 niv  -16.2  off    7932343  Dry  78863 OH  64522 Room  65522 FOK  59512 Hall  67247  pol 4
+   Tom 1-07.wav                 niv  -15.7  off    8524812  Dry  75021 OH  65878 Room  68093 FOK  60856 Hall  67468  pol 4
+   Tom 1-09.wav                 niv  -15.4  off    9124423  Dry  80495 OH  65134 Room  65465 FOK  60672 Hall  68487  pol 4
+   Tom 1-06.wav                 niv  -14.3  off    9724434  Dry  70862 OH  64710 Room  65950 FOK  59741 Hall  68510  pol 4
+   Tom 1-05.wav                 niv  -14.2  off   10313118  Dry  77845 OH  65454 Room  71446 FOK  62235 Hall  70332  pol 4
+   Tom 1-04.wav                 niv  -13.8  off   10929897  Dry  70776 OH  65204 Room  66083 FOK  60417 Hall  69734  pol 4
+   Tom 1-03.wav                 niv  -13.5  off   11523549  Dry  72380 OH  65534 Room  67101 FOK  61315 Hall  70730  pol 4
+   Tom 1-01.wav                 niv  -13.0  off   12125289  Dry  81931 OH  67108 Room  79567 FOK  64204 Hall  82089  pol 4
+   Tom 1-02.wav                 niv  -13.0  off   12793156  Dry  72025 OH  65687 Room  73286 FOK  61554 Hall  81897  pol 4
+[5] Tom_1_Rimshot  couches=8  POOL  Dry=mono  dryscale=1.357
+   Tom 1 Rimshot-08.wav         niv  -12.6  off          0  Dry  63851 OH  58324 Room  70107 FOK  57916 Hall  78993  pol 4
+   Tom 1 Rimshot-07.wav         niv  -12.3  off     594531  Dry  70128 OH  57862 Room  64926 FOK  58644 Hall  79346  pol 4
+   Tom 1 Rimshot-05.wav         niv  -11.8  off    1186215  Dry  64268 OH  60537 Room  62253 FOK  56629 Hall  80099  pol 4
+   Tom 1 Rimshot-04.wav         niv  -11.8  off    1769519  Dry  75396 OH  58650 Room  72149 FOK  62805 Hall  76392  pol 4
+   Tom 1 Rimshot-06.wav         niv  -11.6  off    2384907  Dry  65026 OH  58627 Room  67340 FOK  58193 Hall  80842  pol 4
+   Tom 1 Rimshot-03.wav         niv  -11.0  off    2979937  Dry  71010 OH  58496 Room  69084 FOK  61209 Hall  72697  pol 4
+   Tom 1 Rimshot-02.wav         niv  -11.0  off    3573919  Dry  76906 OH  58870 Room  65105 FOK  63260 Hall  80271  pol 4
+   Tom 1 Rimshot-01.wav         niv  -10.5  off    4185837  Dry  67410 OH  58214 Room  65081 FOK  61291 Hall  72756  pol 4
+[6] Tom_1_Rim_Only  couches=8  DYN  Dry=mono  dryscale=7.711
+   Tom 1 rim only-08.wav        niv  -58.8  off          0  Dry  13876 OH   3024 Room   8662 FOK   2407 Hall   2773  pol 0
+   Tom 1 rim only-07.wav        niv  -58.3  off      47608  Dry  15004 OH   3870 Room  10836 FOK   2445 Hall   3214  pol 0
+   Tom 1 rim only-06.wav        niv  -52.6  off     103342  Dry  19343 OH   5830 Room  11526 FOK   3873 Hall  13855  pol 0
+   Tom 1 rim only-03.wav        niv  -48.8  off     192853  Dry  27299 OH  12215 Room  18656 FOK  10099 Hall  24004  pol 0
+   Tom 1 rim only-05.wav        niv  -46.4  off     350100  Dry  24680 OH   9230 Room  15000 FOK   7227 Hall  19646  pol 0
+   Tom 1 rim only-04.wav        niv  -45.2  off     476986  Dry  27312 OH  12708 Room  18524 FOK  11574 Hall  24649  pol 0
+   Tom 1 rim only-01.wav        niv  -35.8  off     639208  Dry  43902 OH  28122 Room  28201 FOK  25012 Hall  35601  pol 0
+   Tom 1 rim only-02.wav        niv  -35.7  off     916982  Dry  48636 OH  27265 Room  28140 FOK  24182 Hall  30168  pol 0
+[7] Tom_2_Center  couches=23  DYN  Dry=mono  dryscale=1.846
+   Tom 2-23.wav                 niv  -51.8  off          0  Dry  81460 OH  36040 Room  26159 FOK  47777 Hall  35856  pol 0
+   Tom 2-24.wav                 niv  -47.6  off     373124  Dry 100174 OH  49636 Room  39571 FOK  62272 Hall  48808  pol 0
+   Tom 2-22.wav                 niv  -41.8  off     873872  Dry 122680 OH  69083 Room  56622 FOK  80079 Hall  63366  pol 0
+   Tom 2-21.wav                 niv  -40.6  off    1534852  Dry 124599 OH  72552 Room  58191 FOK  80840 Hall  65499  pol 0
+   Tom 2-19.wav                 niv  -38.4  off    2213615  Dry 125352 OH  77985 Room  60885 FOK  81573 Hall  69268  pol 0
+   Tom 2-18.wav                 niv  -38.4  off    2918389  Dry 126861 OH  79150 Room  65567 FOK  82325 Hall  70060  pol 0
+   Tom 2-17.wav                 niv  -35.5  off    3639454  Dry 131382 OH  85619 Room  65397 FOK  88461 Hall  76976  pol 0
+   Tom 2-16.wav                 niv  -33.2  off    4403742  Dry 135576 OH  89336 Room  72267 FOK  92203 Hall  81470  pol 0
+   Tom 2-15.wav                 niv  -31.9  off    5209870  Dry 137401 OH  91569 Room  74470 FOK  94810 Hall  85168  pol 0
+   Tom 2-13.wav                 niv  -30.9  off    6039305  Dry 137724 OH  93461 Room  77786 FOK  96653 Hall  85945  pol 0
+   Tom 2-12.wav                 niv  -29.8  off    6884719  Dry 139831 OH  94441 Room  76571 FOK 100389 Hall  89667  pol 0
+   Tom 2-14.wav                 niv  -29.5  off    7746686  Dry 139489 OH  94454 Room  75807 FOK  99546 Hall  88803  pol 0
+   Tom 2-11.wav                 niv  -28.7  off    8603395  Dry 141240 OH  96253 Room  75707 FOK 100289 Hall  90969  pol 0
+   Tom 2-10.wav                 niv  -28.6  off    9471071  Dry 141648 OH  96588 Room  78982 FOK 100985 Hall  90596  pol 0
+   Tom 2-09.wav                 niv  -28.3  off   10347021  Dry 141605 OH  97354 Room  78954 FOK 101703 Hall  90596  pol 0
+   Tom 2-07.wav                 niv  -24.1  off   11225840  Dry 144694 OH 101952 Room  83409 FOK 107923 Hall  98687  pol 0
+   Tom 2-08.wav                 niv  -24.0  off   12154476  Dry 144970 OH 101534 Room  85660 FOK 107470 Hall  99007  pol 0
+   Tom 2-06.wav                 niv  -20.9  off   13086788  Dry 144457 OH 105269 Room  88564 FOK 111601 Hall 104684  pol 0
+   Tom 2-05.wav                 niv  -16.8  off   14051481  Dry 136366 OH 106489 Room  91340 FOK 112413 Hall 104717  pol 0
+   Tom 2-04.wav                 niv  -16.2  off   15017765  Dry 134217 OH 106208 Room  90573 FOK 112230 Hall 101409  pol 0
+   Tom 2-03.wav                 niv  -15.7  off   15972822  Dry 133332 OH 105250 Room  87644 FOK 113929 Hall  96311  pol 0
+   Tom 2-02.wav                 niv  -15.5  off   16912422  Dry 134019 OH 106032 Room  88065 FOK 114318 Hall 100325  pol 0
+   Tom 2-01.wav                 niv  -15.4  off   17863921  Dry 131473 OH 105400 Room  87618 FOK 112936 Hall  93258  pol 0
+[8] Tom_2_Rimshot  couches=8  POOL  Dry=mono  dryscale=1.470
+   Tom 2 Rimshot-08.wav         niv  -17.8  off          0  Dry 136782 OH 105595 Room  88918 FOK 113984 Hall  99691  pol 0
+   Tom 2 Rimshot-07.wav         niv  -17.3  off     953158  Dry 137035 OH 106742 Room  90245 FOK 116293 Hall 100994  pol 0
+   Tom 2 Rimshot-06.wav         niv  -17.2  off    1918741  Dry 135925 OH 105929 Room  88887 FOK 113980 Hall  99674  pol 0
+   Tom 2 Rimshot-05.wav         niv  -14.9  off    2871606  Dry 131868 OH 106747 Room  89381 FOK 115136 Hall 101009  pol 0
+   Tom 2 Rimshot-04.wav         niv  -13.1  off    3828020  Dry 116595 OH 101646 Room  82879 FOK 104791 Hall  89795  pol 0
+   Tom 2 Rimshot-01.wav         niv  -12.9  off    4702837  Dry 115415 OH  99352 Room  84374 FOK 103773 Hall  89464  pol 0
+   Tom 2 Rimshot-02.wav         niv  -12.4  off    5572178  Dry 113841 OH  99262 Room  83161 FOK 104797 Hall  82848  pol 0
+   Tom 2 Rimshot-03.wav         niv  -12.2  off    6426155  Dry 115042 OH 101361 Room  88959 FOK 105780 Hall  90664  pol 0
+[9] Tom_2_Rim_Only  couches=8  DYN  Dry=mono  dryscale=7.190
+   Tom 2 rim only-08.wav        niv  -64.6  off          0  Dry   4192 OH   1789 Room   7917 FOK   2202 Hall      0  pol 0
+   Tom 2 rim only-07.wav        niv  -52.5  off      28008  Dry  18228 OH   6021 Room  14599 FOK   3740 Hall  12100  pol 0
+   Tom 2 rim only-06.wav        niv  -47.7  off     119156  Dry  26571 OH  10409 Room  18666 FOK   5181 Hall  18147  pol 0
+   Tom 2 rim only-05.wav        niv  -42.3  off     250533  Dry  31649 OH  13866 Room  20308 FOK   8506 Hall  24040  pol 0
+   Tom 2 rim only-04.wav        niv  -41.8  off     415622  Dry  34342 OH  15464 Room  22089 FOK   8474 Hall  24192  pol 0
+   Tom 2 rim only-02.wav        niv  -36.9  off     590402  Dry  61241 OH  32517 Room  30477 FOK  25020 Hall  29177  pol 0
+   Tom 2 rim only-03.wav        niv  -36.8  off     886025  Dry  54204 OH  29737 Room  27017 FOK  19859 Hall  28770  pol 0
+   Tom 2 rim only-01.wav        niv  -36.4  off    1150995  Dry  63234 OH  37240 Room  32183 FOK  30168 Hall  29566  pol 0
+[10] HH_Tight  couches=16  DYN  Dry=mono  dryscale=5.428
+   HH Tight-16.wav              niv  -58.4  off          0  Dry   5101 OH   1350 Room   3159 FOK   3382 Hall   2633  pol 0
+   HH Tight-14.wav              niv  -57.0  off      26149  Dry   7837 OH   1454 Room   4097 FOK   3650 Hall   6708  pol 0
+   HH Tight-15.wav              niv  -55.8  off      65804  Dry   7967 OH   1499 Room   4211 FOK   3789 Hall   7403  pol 0
+   HH Tight-12.wav              niv  -55.1  off     107575  Dry  10092 OH   1575 Room   4430 FOK   3890 Hall   8676  pol 0
+   HH Tight-11.wav              niv  -50.0  off     154809  Dry  12171 OH   2920 Room   6976 FOK   6748 Hall  16678  pol 0
+   HH Tight-13.wav              niv  -46.9  off     233624  Dry  11837 OH   3132 Room   7185 FOK   5106 Hall  17735  pol 0
+   HH Tight-10.wav              niv  -46.3  off     311777  Dry  15196 OH   3957 Room   8809 FOK   6601 Hall  20283  pol 0
+   HH Tight-09.wav              niv  -44.8  off     406273  Dry  15300 OH   4267 Room   9804 FOK   6831 Hall  22183  pol 0
+   HH Tight-08.wav              niv  -39.2  off     507743  Dry  16473 OH   6155 Room  14038 FOK   9863 Hall  27048  pol 0
+   HH Tight-07.wav              niv  -37.6  off     638424  Dry  16316 OH   7314 Room  15798 FOK   9674 Hall  27127  pol 0
+   HH Tight-06.wav              niv  -32.8  off     774566  Dry  16843 OH  13705 Room  18688 FOK  11617 Hall  34847  pol 0
+   HH Tight-05.wav              niv  -30.4  off     949123  Dry  17650 OH   9760 Room  16994 FOK   9025 Hall  36664  pol 0
+   HH Tight-03.wav              niv  -30.3  off    1111659  Dry  22248 OH  14049 Room  20135 FOK  12135 Hall  35852  pol 0
+   HH Tight-04.wav              niv  -29.6  off    1298249  Dry  22372 OH  14239 Room  20542 FOK  12388 Hall  36079  pol 0
+   HH Tight-01.wav              niv  -28.5  off    1487117  Dry  22445 OH  14830 Room  22120 FOK  13387 Hall  37851  pol 0
+   HH Tight-02.wav              niv  -27.1  off    1685938  Dry  22451 OH  15811 Room  22817 FOK  13310 Hall  37958  pol 0
+[11] HH_Close  couches=16  DYN  Dry=mono  dryscale=4.873
+   HH Close-15.wav              niv  -58.2  off          0  Dry   6055 OH   1518 Room   3671 FOK   3502 Hall   2876  pol 0
+   HH Close-16.wav              niv  -56.6  off      29189  Dry   5991 OH   1638 Room   3827 FOK   3828 Hall   3138  pol 0
+   HH Close-14.wav              niv  -54.8  off      60042  Dry   7218 OH   2203 Room   4205 FOK   4007 Hall  11927  pol 0
+   HH Close-13.wav              niv  -50.7  off     111944  Dry   9176 OH   3108 Room   6635 FOK   4415 Hall  13652  pol 0
+   HH Close-12.wav              niv  -50.7  off     176740  Dry   9551 OH   2642 Room   6881 FOK   4702 Hall  13302  pol 0
+   HH Close-11.wav              niv  -49.9  off     241345  Dry   7613 OH   3147 Room   7490 FOK   4822 Hall  13459  pol 0
+   HH Close-10.wav              niv  -47.6  off     306794  Dry   8363 OH   3532 Room   8375 FOK   5458 Hall  16412  pol 0
+   HH Close-09.wav              niv  -45.0  off     382711  Dry   8782 OH   3742 Room   9712 FOK   6002 Hall  19802  pol 0
+   HH Close-08.wav              niv  -40.2  off     470009  Dry  15148 OH   5600 Room  12687 FOK   7423 Hall  24118  pol 0
+   HH Close-07.wav              niv  -37.7  off     584813  Dry  15288 OH   7069 Room  14575 FOK   8195 Hall  27138  pol 0
+   HH Close-06.wav              niv  -35.5  off     714055  Dry  16577 OH   8300 Room  16267 FOK   9933 Hall  29302  pol 0
+   HH Close-04.wav              niv  -31.3  off     858236  Dry  17676 OH  11212 Room  18695 FOK  11445 Hall  33584  pol 0
+   HH Close-05.wav              niv  -29.9  off    1025784  Dry  19570 OH  13310 Room  20391 FOK  12275 Hall  35238  pol 0
+   HH Close-03.wav              niv  -27.6  off    1207782  Dry  23306 OH  14984 Room  22578 FOK  13977 Hall  38469  pol 0
+   HH Close-01.wav              niv  -23.6  off    1411104  Dry  28013 OH  18508 Room  24897 FOK  16964 Hall  43738  pol 0
+   HH Close-02.wav              niv  -23.2  off    1647331  Dry  28477 OH  19312 Room  26361 FOK  17982 Hall  43786  pol 0
+[12] HH_Open1  couches=16  DYN  Dry=mono  dryscale=5.492
+   HH Open 1-16.wav             niv  -44.3  off          0  Dry  11282 OH   6013 Room  11541 FOK   7913 Hall  19598  pol 0
+   HH Open 1-15.wav             niv  -42.0  off     101412  Dry  14562 OH   7388 Room  13664 FOK   9585 Hall  23842  pol 0
+   HH Open 1-14.wav             niv  -40.6  off     224932  Dry  14928 OH   8533 Room  15018 FOK  10662 Hall  27269  pol 0
+   HH Open 1-11.wav             niv  -38.6  off     362824  Dry  15874 OH   9438 Room  16486 FOK  11487 Hall  27628  pol 0
+   HH Open 1-12.wav             niv  -38.5  off     508776  Dry  13963 OH   8467 Room  15000 FOK  10448 Hall  25873  pol 0
+   HH Open 1-10.wav             niv  -36.5  off     642315  Dry  16246 OH  11418 Room  17410 FOK  12835 Hall  30776  pol 0
+   HH Open 1-13.wav             niv  -36.4  off     803439  Dry  15558 OH   9305 Room  16175 FOK  11020 Hall  29152  pol 0
+   HH Open 1-08.wav             niv  -33.6  off     950301  Dry  19113 OH  13528 Room  20459 FOK  14738 Hall  32038  pol 0
+   HH Open 1-09.wav             niv  -33.3  off    1130940  Dry  17755 OH  11925 Room  19480 FOK  12292 Hall  33674  pol 0
+   HH Open 1-07.wav             niv  -31.8  off    1303437  Dry  20139 OH  14217 Room  21038 FOK  15493 Hall  34352  pol 0
+   HH Open 1-06.wav             niv  -31.0  off    1493776  Dry  20958 OH  15317 Room  22020 FOK  16201 Hall  34805  pol 0
+   HH Open 1-04.wav             niv  -27.3  off    1691420  Dry  24093 OH  17910 Room  25474 FOK  18960 Hall  43465  pol 0
+   HH Open 1-05.wav             niv  -26.2  off    1927131  Dry  23419 OH  16965 Room  23386 FOK  17019 Hall  44942  pol 0
+   HH Open 1-03.wav             niv  -25.0  off    2155174  Dry  25899 OH  20457 Room  27177 FOK  19739 Hall  46324  pol 0
+   HH Open 1-01.wav             niv  -24.7  off    2408467  Dry  25315 OH  19808 Room  29867 FOK  19241 Hall  44900  pol 0
+   HH Open 1-02.wav             niv  -24.2  off    2661414  Dry  25609 OH  19673 Room  27098 FOK  19108 Hall  44829  pol 0
+[13] HH_Open2  couches=16  DYN  Dry=mono  dryscale=4.541
+   HH Open 2-16.wav             niv  -48.6  off          0  Dry  10255 OH   5834 Room  10517 FOK   8270 Hall  15847  pol 0
+   HH Open 2-15.wav             niv  -46.6  off      91191  Dry  12063 OH   7268 Room  11816 FOK  10122 Hall  18835  pol 0
+   HH Open 2-14.wav             niv  -44.4  off     199336  Dry  12095 OH   8028 Room  13068 FOK  10143 Hall  21176  pol 0
+   HH Open 2-13.wav             niv  -40.7  off     316261  Dry  13463 OH   9340 Room  14297 FOK  11408 Hall  25653  pol 0
+   HH Open 2-11.wav             niv  -39.8  off     451120  Dry  15519 OH  10759 Room  16336 FOK  13008 Hall  28088  pol 0
+   HH Open 2-12.wav             niv  -39.2  off     603021  Dry  14642 OH  10382 Room  16578 FOK  12341 Hall  28512  pol 0
+   HH Open 2-10.wav             niv  -36.5  off     753289  Dry  18071 OH  12797 Room  19379 FOK  14592 Hall  31570  pol 0
+   HH Open 2-08.wav             niv  -36.2  off     928036  Dry  17653 OH  12499 Room  19270 FOK  14030 Hall  31654  pol 0
+   HH Open 2-09.wav             niv  -35.5  off    1100595  Dry  17589 OH  13094 Room  20098 FOK  14267 Hall  31616  pol 0
+   HH Open 2-07.wav             niv  -32.6  off    1276334  Dry  20320 OH  14385 Room  21201 FOK  15676 Hall  37243  pol 0
+   HH Open 2-06.wav             niv  -30.0  off    1473664  Dry  20765 OH  16301 Room  23135 FOK  17437 Hall  37255  pol 0
+   HH Open 2-04.wav             niv  -27.1  off    1682685  Dry  24930 OH  19935 Room  25889 FOK  20713 Hall  43211  pol 0
+   HH Open 2-05.wav             niv  -26.6  off    1927111  Dry  21178 OH  17107 Room  23348 FOK  18161 Hall  43755  pol 0
+   HH Open 2-03.wav             niv  -24.4  off    2153031  Dry  25271 OH  21949 Room  27922 FOK  20362 Hall  45585  pol 0
+   HH Open 2-01.wav             niv  -22.8  off    2409938  Dry  27781 OH  24262 Room  29820 FOK  23184 Hall  47677  pol 0
+   HH Open 2-02.wav             niv  -22.6  off    2687605  Dry  29014 OH  24473 Room  31316 FOK  25440 Hall  47622  pol 0
+[14] HH_Open3  couches=16  DYN  Dry=mono  dryscale=4.354
+   HH Open 3-16.wav             niv  -44.8  off          0  Dry  17333 OH  12075 Room  16929 FOK  15110 Hall  22616  pol 0
+   HH Open 3-15.wav             niv  -42.5  off     150793  Dry  20686 OH  14922 Room  20067 FOK  18502 Hall  27710  pol 0
+   HH Open 3-14.wav             niv  -41.0  off     333881  Dry  19248 OH  13127 Room  17998 FOK  16023 Hall  26991  pol 0
+   HH Open 3-12.wav             niv  -39.2  off     501407  Dry  20055 OH  15011 Room  19447 FOK  17798 Hall  30501  pol 0
+   HH Open 3-11.wav             niv  -36.7  off     686976  Dry  21458 OH  16103 Room  21416 FOK  18660 Hall  30922  pol 0
+   HH Open 3-13.wav             niv  -36.0  off     882636  Dry  19649 OH  15598 Room  20131 FOK  18085 Hall  32093  pol 0
+   HH Open 3-10.wav             niv  -33.8  off    1074099  Dry  22880 OH  16685 Room  21609 FOK  19280 Hall  33587  pol 0
+   HH Open 3-08.wav             niv  -33.7  off    1279301  Dry  21003 OH  17136 Room  21875 FOK  19291 Hall  33564  pol 0
+   HH Open 3-09.wav             niv  -33.5  off    1484036  Dry  22207 OH  18181 Room  22735 FOK  20218 Hall  35363  pol 0
+   HH Open 3-07.wav             niv  -30.5  off    1699237  Dry  24214 OH  18995 Room  25789 FOK  21779 Hall  39340  pol 0
+   HH Open 3-06.wav             niv  -28.2  off    1935257  Dry  25608 OH  20170 Room  26350 FOK  23046 Hall  44496  pol 0
+   HH Open 3-04.wav             niv  -27.0  off    2188989  Dry  27764 OH  23180 Room  28664 FOK  24671 Hall  43474  pol 0
+   HH Open 3-05.wav             niv  -24.6  off    2456731  Dry  26476 OH  21102 Room  26212 FOK  22682 Hall  47350  pol 0
+   HH Open 3-03.wav             niv  -22.6  off    2717899  Dry  31191 OH  27061 Room  33038 FOK  29253 Hall  47159  pol 0
+   HH Open 3-01.wav             niv  -21.6  off    3022112  Dry  35772 OH  30404 Room  34986 FOK  32743 Hall  51823  pol 0
+   HH Open 3-02.wav             niv  -21.5  off    3357796  Dry  37312 OH  31064 Room  35300 FOK  34165 Hall  50251  pol 0
+[15] HH_Open4  couches=16  DYN  Dry=mono  dryscale=4.179
+   HH Open 4-16.wav             niv  -46.2  off          0  Dry  52026 OH  26954 Room  36116 FOK  42159 Hall  31091  pol 0
+   HH Open 4-15.wav             niv  -41.5  off     324666  Dry  57184 OH  35900 Room  44885 FOK  47778 Hall  39787  pol 0
+   HH Open 4-14.wav             niv  -39.0  off     718550  Dry  59054 OH  35565 Room  46486 FOK  46867 Hall  41250  pol 0
+   HH Open 4-12.wav             niv  -37.4  off    1117940  Dry  62427 OH  37058 Room  45919 FOK  49393 Hall  41378  pol 0
+   HH Open 4-13.wav             niv  -37.1  off    1527863  Dry  48566 OH  34291 Room  39989 FOK  41447 Hall  40718  pol 0
+   HH Open 4-11.wav             niv  -35.9  off    1889319  Dry  66628 OH  43618 Room  55938 FOK  54520 Hall  45216  pol 0
+   HH Open 4-09.wav             niv  -34.6  off    2354531  Dry  56281 OH  45755 Room  50048 FOK  50373 Hall  47101  pol 0
+   HH Open 4-10.wav             niv  -33.4  off    2797366  Dry  57984 OH  40904 Room  47550 FOK  52286 Hall  46110  pol 0
+   HH Open 4-08.wav             niv  -33.1  off    3229050  Dry  61389 OH  43163 Room  49151 FOK  51327 Hall  46884  pol 0
+   HH Open 4-07.wav             niv  -32.8  off    3671489  Dry  53549 OH  34792 Room  41098 FOK  42165 Hall  47824  pol 0
+   HH Open 4-06.wav             niv  -28.6  off    4056796  Dry  62175 OH  51633 Room  55781 FOK  56469 Hall  54331  pol 0
+   HH Open 4-04.wav             niv  -26.3  off    4555399  Dry  48335 OH  36585 Room  40815 FOK  40847 Hall  50205  pol 0
+   HH Open 4-05.wav             niv  -24.7  off    4940638  Dry  50924 OH  37435 Room  42150 FOK  43152 Hall  54011  pol 0
+   HH Open 4-03.wav             niv  -23.4  off    5345058  Dry  62746 OH  47461 Room  53302 FOK  53377 Hall  55005  pol 0
+   HH Open 4-01.wav             niv  -22.0  off    5826094  Dry  80965 OH  65302 Room  69514 FOK  72555 Hall  68292  pol 0
+   HH Open 4-02.wav             niv  -21.9  off    6458385  Dry  74337 OH  62978 Room  67018 FOK  68635 Hall  67522  pol 0
+[16] HH_Open5  couches=15  DYN  Dry=mono  dryscale=3.956
+   HH Open 5-16.wav             niv  -47.2  off          0  Dry  79821 OH  53552 Room  68554 FOK  61417 Hall  51910  pol 0
+   HH Open 5-12.wav             niv  -42.5  off     550687  Dry  81322 OH  60025 Room  73778 FOK  65860 Hall  50402  pol 0
+   HH Open 5-14.wav             niv  -40.2  off    1132139  Dry  83587 OH  55132 Room  76468 FOK  61835 Hall  47867  pol 0
+   HH Open 5-13.wav             niv  -38.4  off    1698330  Dry  81665 OH  60030 Room  73776 FOK  65978 Hall  52825  pol 0
+   HH Open 5-10.wav             niv  -35.6  off    2285213  Dry  88420 OH  65746 Room  81491 FOK  70167 Hall  56717  pol 0
+   HH Open 5-11.wav             niv  -33.6  off    2921875  Dry 100369 OH  78573 Room  96730 FOK  79895 Hall  68763  pol 0
+   HH Open 5-09.wav             niv  -30.2  off    3670166  Dry  97913 OH  73481 Room  94848 FOK  78070 Hall  64386  pol 0
+   HH Open 5-08.wav             niv  -29.0  off    4389649  Dry 102240 OH  78092 Room  96713 FOK  86687 Hall  70656  pol 0
+   HH Open 5-07.wav             niv  -28.7  off    5156185  Dry  95146 OH  72208 Room  91696 FOK  71466 Hall  64750  pol 0
+   HH Open 5-04.wav             niv  -25.1  off    5851571  Dry  96389 OH  78333 Room  92778 FOK  80965 Hall  68873  pol 0
+   HH Open 5-06.wav             niv  -24.4  off    6589858  Dry  92599 OH  62587 Room  79042 FOK  75247 Hall  62823  pol 0
+   HH Open 5-05.wav             niv  -23.1  off    7241855  Dry 108314 OH  88499 Room 107588 FOK  88720 Hall  74341  pol 0
+   HH Open 5-03.wav             niv  -21.9  off    8068465  Dry 118771 OH  97467 Room 113163 FOK  98741 Hall  88591  pol 0
+   HH Open 5-01.wav             niv  -20.3  off    8983160  Dry 107151 OH  84877 Room 100326 FOK  92271 Hall  81601  pol 0
+   HH Open 5-02.wav             niv  -20.3  off    9808461  Dry 110142 OH  85831 Room 106889 FOK  94248 Hall  81455  pol 0
+[17] HH_Pedal  couches=8  POOL  Dry=mono  dryscale=6.053
+   HH Pedal-08.wav              niv  -36.1  off          0  Dry  21792 OH  14121 Room  19044 FOK  12204 Hall  34907  pol 0
+   HH Pedal-07.wav              niv  -34.9  off     182344  Dry  22056 OH  13822 Room  17639 FOK  11134 Hall  34805  pol 0
+   HH Pedal-06.wav              niv  -33.8  off     359200  Dry  22166 OH  13854 Room  20676 FOK  12088 Hall  35437  pol 0
+   HH Pedal-04.wav              niv  -32.4  off     545476  Dry  22379 OH  14171 Room  22561 FOK  16066 Hall  37470  pol 0
+   HH Pedal-03.wav              niv  -32.2  off     748391  Dry  21937 OH  13972 Room  20739 FOK  12667 Hall  36194  pol 0
+   HH Pedal-05.wav              niv  -30.9  off     937472  Dry  23725 OH  14310 Room  20946 FOK  16101 Hall  37015  pol 0
+   HH Pedal-02.wav              niv  -30.6  off    1137941  Dry  22199 OH  16442 Room  22476 FOK  16172 Hall  40728  pol 0
+   HH Pedal-01.wav              niv  -30.3  off    1351776  Dry  23979 OH  17243 Room  22366 FOK  16039 Hall  40393  pol 0
+[18] HH_Ching  couches=8  DYN  Dry=mono  dryscale=6.252
+   HH Ching-06.wav              niv  -39.5  off          0  Dry 106657 OH  69479 Room  97205 FOK  69777 Hall  59791  pol 0
+   HH Ching-05.wav              niv  -37.8  off     699161  Dry  97523 OH  61087 Room  87457 FOK  60799 Hall  55287  pol 0
+   HH Ching-04.wav              niv  -36.1  off    1325944  Dry 108970 OH  82015 Room  91926 FOK  79992 Hall  86390  pol 0
+   HH Ching-07.wav              niv  -35.4  off    2115560  Dry  92097 OH  67929 Room  77575 FOK  72448 Hall  57210  pol 0
+   HH Ching-03.wav              niv  -34.4  off    2757981  Dry 107256 OH  75586 Room  85001 FOK  73868 Hall  68113  pol 0
+   HH Ching-08.wav              niv  -34.3  off    3470373  Dry  87221 OH  65322 Room  87981 FOK  66935 Hall  59518  pol 0
+   HH Ching-02.wav              niv  -27.9  off    4117106  Dry 118967 OH 101078 Room 118324 FOK  95066 Hall  81766  pol 0
+   HH Ching-01.wav              niv  -27.3  off    5028541  Dry 114524 OH  95625 Room  65593 FOK  88814 Hall  84300  pol 0
+[19] Ride_Tip  couches=16  DYN  Dry=mono  dryscale=1.000
+   Ride Tip-15.wav              niv  -68.5  off          0  Dry      0 OH  20482 Room  65758 FOK  13673 Hall      0  pol 0
+   Ride Tip-14.wav              niv  -67.6  off     199826  Dry      0 OH  20481 Room  65718 FOK  13750 Hall      0  pol 0
+   Ride Tip-16.wav              niv  -67.6  off     399724  Dry      0 OH  20482 Room  65717 FOK  13752 Hall      0  pol 0
+   Ride Tip-12.wav              niv  -65.1  off     599626  Dry      0 OH  42665 Room  85945 FOK  36043 Hall      0  pol 0
+   Ride Tip-10.wav              niv  -62.9  off     928932  Dry      0 OH  61979 Room 112066 FOK  61373 Hall   2239  pol 0
+   Ride Tip-11.wav              niv  -62.0  off    1404246  Dry      0 OH  69023 Room 159231 FOK  48619 Hall   2390  pol 0
+   Ride Tip-09.wav              niv  -60.8  off    1962772  Dry      0 OH  65698 Room 112629 FOK  49031 Hall   2599  pol 0
+   Ride Tip-13.wav              niv  -60.1  off    2422686  Dry      0 OH  60197 Room  88965 FOK  43762 Hall   2664  pol 0
+   Ride Tip-08.wav              niv  -60.0  off    2813862  Dry      0 OH  89723 Room 116073 FOK  69545 Hall   2748  pol 0
+   Ride Tip-07.wav              niv  -57.9  off    3370040  Dry      0 OH 130152 Room 153504 FOK  88027 Hall  12952  pol 0
+   Ride Tip-06.wav              niv  -54.6  off    4139310  Dry      0 OH 140868 Room 170536 FOK 148501 Hall  29952  pol 0
+   Ride Tip-04.wav              niv  -49.5  off    5119024  Dry      0 OH 170795 Room 194666 FOK 147445 Hall  77487  pol 0
+   Ride Tip-03.wav              niv  -48.3  off    6299810  Dry      0 OH 164105 Room 215810 FOK 164261 Hall  68989  pol 0
+   Ride Tip-05.wav              niv  -48.3  off    7526140  Dry      0 OH 148301 Room 177988 FOK 139929 Hall  52899  pol 0
+   Ride Tip-02.wav              niv  -45.1  off    8564374  Dry      0 OH 181355 Room 212334 FOK 169938 Hall  89094  pol 0
+   Ride Tip-01.wav              niv  -44.6  off    9869816  Dry      0 OH 185858 Room 217841 FOK 166913 Hall  97070  pol 0
+[20] Ride_Bell  couches=16  DYN  Dry=mono  dryscale=1.000
+   Ride Bell-16.wav             niv  -72.6  off          0  Dry      0 OH   1437 Room   9328 FOK   3676 Hall      0  pol 0
+   Ride Bell-14.wav             niv  -66.7  off      28882  Dry      0 OH   9638 Room  30079 FOK  50049 Hall      0  pol 0
+   Ride Bell-15.wav             niv  -60.6  off     208414  Dry      0 OH  39863 Room  59729 FOK  15759 Hall   2750  pol 0
+   Ride Bell-12.wav             niv  -60.6  off     444616  Dry      0 OH  39985 Room  59729 FOK  15773 Hall   2750  pol 0
+   Ride Bell-11.wav             niv  -59.6  off     681090  Dry      0 OH  34208 Room  59802 FOK  56880 Hall   2970  pol 0
+   Ride Bell-13.wav             niv  -57.8  off     988810  Dry      0 OH  47583 Room  67958 FOK  49873 Hall   9589  pol 0
+   Ride Bell-10.wav             niv  -55.5  off    1338816  Dry      0 OH  54260 Room  68051 FOK  42325 Hall  14148  pol 0
+   Ride Bell-09.wav             niv  -53.9  off    1696384  Dry      0 OH  79232 Room  96202 FOK  89316 Hall  18299  pol 0
+   Ride Bell-08.wav             niv  -50.8  off    2262482  Dry      0 OH 110131 Room 116987 FOK  71523 Hall  26970  pol 0
+   Ride Bell-07.wav             niv  -50.5  off    2913704  Dry      0 OH  96710 Room 118409 FOK  96024 Hall  22196  pol 0
+   Ride Bell-06.wav             niv  -48.3  off    3580382  Dry      0 OH 107524 Room 132699 FOK  80918 Hall  28239  pol 0
+   Ride Bell-04.wav             niv  -45.5  off    4279142  Dry      0 OH 139450 Room 161838 FOK 137517 Hall  43995  pol 0
+   Ride Bell-02.wav             niv  -42.6  off    5244742  Dry      0 OH 178971 Room 212154 FOK 151210 Hall  67796  pol 0
+   Ride Bell-03.wav             niv  -42.4  off    6465004  Dry      0 OH 163757 Room 193833 FOK 113738 Hall  50901  pol 0
+   Ride Bell-01.wav             niv  -41.6  off    7509462  Dry      0 OH 186953 Room 210074 FOK 140239 Hall  67937  pol 0
+   Ride Bell-05.wav             niv  -41.2  off    8719868  Dry      0 OH 169056 Room 180330 FOK 115708 Hall  63319  pol 0
+[21] Ride_Crash  couches=16  DYN  Dry=mono  dryscale=1.000
+   Ride Crash-15.wav            niv  -63.8  off          0  Dry      0 OH 152456 Room 186433 FOK 123699 Hall  34211  pol 0
+   Ride Crash-16.wav            niv  -62.8  off     993598  Dry      0 OH 167303 Room 204316 FOK 117214 Hall  44434  pol 0
+   Ride Crash-12.wav            niv  -56.7  off    2060132  Dry      0 OH 206918 Room 210872 FOK 154679 Hall  78587  pol 0
+   Ride Crash-14.wav            niv  -54.9  off    3362244  Dry      0 OH 190061 Room 220779 FOK 143511 Hall  68354  pol 0
+   Ride Crash-10.wav            niv  -52.0  off    4607654  Dry      0 OH 197732 Room 228741 FOK 168682 Hall  88480  pol 0
+   Ride Crash-11.wav            niv  -50.8  off    5974924  Dry      0 OH 184933 Room 217055 FOK 166966 Hall 105043  pol 0
+   Ride Crash-13.wav            niv  -50.2  off    7322918  Dry      0 OH 206923 Room 210869 FOK 154636 Hall  78658  pol 0
+   Ride Crash-09.wav            niv  -48.6  off    8625090  Dry      0 OH 198809 Room 232572 FOK 170957 Hall 108197  pol 0
+   Ride Crash-08.wav            niv  -44.5  off   10046160  Dry      0 OH 206493 Room 240332 FOK 195250 Hall 124292  pol 0
+   Ride Crash-07.wav            niv  -42.9  off   11578894  Dry      0 OH 213085 Room 242457 FOK 190750 Hall 133118  pol 0
+   Ride Crash-06.wav            niv  -42.5  off   13137714  Dry      0 OH 215282 Room 240414 FOK 200969 Hall 125567  pol 0
+   Ride Crash-04.wav            niv  -39.0  off   14702178  Dry      0 OH 181483 Room 230225 FOK 167981 Hall 102875  pol 0
+   Ride Crash-05.wav            niv  -36.5  off   16067306  Dry      0 OH 191895 Room 228308 FOK 177201 Hall 105953  pol 0
+   Ride Crash-03.wav            niv  -35.8  off   17474020  Dry      0 OH 185599 Room 226440 FOK 171903 Hall 114094  pol 0
+   Ride Crash-01.wav            niv  -34.4  off   18870092  Dry      0 OH 210959 Room 242416 FOK 194509 Hall 127235  pol 0
+   Ride Crash-02.wav            niv  -34.1  off   20420330  Dry      0 OH 212962 Room 250318 FOK 197727 Hall 128074  pol 0
+[22] Crash_1  couches=16  DYN  Dry=mono  dryscale=1.000
+   Crash 1-16.wav               niv  -58.5  off          0  Dry      0 OH  79914 Room 113790 FOK  58598 Hall  16284  pol 0
+   Crash 1-15.wav               niv  -55.2  off     537172  Dry      0 OH 111772 Room 141581 FOK  71455 Hall  34528  pol 0
+   Crash 1-13.wav               niv  -52.6  off    1255844  Dry      0 OH 138875 Room 167291 FOK 113931 Hall  58004  pol 0
+   Crash 1-14.wav               niv  -52.3  off    2212046  Dry      0 OH 140448 Room 177444 FOK 107229 Hall  56681  pol 0
+   Crash 1-12.wav               niv  -43.2  off    3175650  Dry      0 OH 220272 Room 239577 FOK 176586 Hall 120740  pol 0
+   Crash 1-10.wav               niv  -42.8  off    4690000  Dry      0 OH 215844 Room 238592 FOK 170412 Hall 124289  pol 0
+   Crash 1-11.wav               niv  -41.4  off    6188274  Dry      0 OH 200499 Room 215182 FOK 173440 Hall 118801  pol 0
+   Crash 1-09.wav               niv  -39.1  off    7604118  Dry      0 OH 213840 Room 246271 FOK 181344 Hall 125364  pol 0
+   Crash 1-07.wav               niv  -38.6  off    9137756  Dry      0 OH 216892 Room 243479 FOK 180520 Hall 130408  pol 0
+   Crash 1-08.wav               niv  -37.3  off   10680354  Dry      0 OH 212695 Room 242763 FOK 179541 Hall 123032  pol 0
+   Crash 1-06.wav               niv  -36.7  off   12196416  Dry      0 OH 197559 Room 217649 FOK 174784 Hall 120770  pol 0
+   Crash 1-05.wav               niv  -35.1  off   13617940  Dry      0 OH 214241 Room 255708 FOK 174976 Hall 126535  pol 0
+   Crash 1-04.wav               niv  -34.7  off   15160860  Dry      0 OH 224636 Room 243236 FOK 166582 Hall 129806  pol 0
+   Crash 1-01.wav               niv  -33.9  off   16689380  Dry      0 OH 227357 Room 249449 FOK 180763 Hall 131713  pol 0
+   Crash 1-03.wav               niv  -33.6  off   18267944  Dry      0 OH 205730 Room 221256 FOK 180786 Hall 122427  pol 0
+   Crash 1-02.wav               niv  -32.4  off   19728342  Dry      0 OH 232263 Room 242026 FOK 177324 Hall 124621  pol 0
+[23] Crash_1_Choke  couches=8  DYN  Dry=mono  dryscale=1.000
+   Crash 1 Choke-08.wav         niv  -38.6  off          0  Dry      0 OH  27772 Room  38928 FOK  21640 Hall  44194  pol 0
+   Crash 1 Choke-07.wav         niv  -37.3  off     265068  Dry      0 OH  32070 Room  39268 FOK  22885 Hall  46138  pol 0
+   Crash 1 Choke-06.wav         niv  -36.4  off     545790  Dry      0 OH  27619 Room  36136 FOK  24843 Hall  47124  pol 0
+   Crash 1 Choke-05.wav         niv  -35.1  off     817234  Dry      0 OH  26182 Room  38815 FOK  23999 Hall  45468  pol 0
+   Crash 1 Choke-04.wav         niv  -34.8  off    1086162  Dry      0 OH  29080 Room  39356 FOK  24571 Hall  47372  pol 0
+   Crash 1 Choke-02.wav         niv  -33.8  off    1366920  Dry      0 OH  33316 Room  58461 FOK  27668 Hall  49352  pol 0
+   Crash 1 Choke-03.wav         niv  -33.3  off    1704514  Dry      0 OH  30611 Room  41301 FOK  24359 Hall  47906  pol 0
+   Crash 1 Choke-01.wav         niv  -32.4  off    1992868  Dry      0 OH  34808 Room  41474 FOK  30427 Hall  47729  pol 0
+[24] Crash_2  couches=16  DYN  Dry=mono  dryscale=1.000
+   Crash 2-16.wav               niv  -68.1  off          0  Dry      0 OH   3722 Room   8159 FOK   5873 Hall  13853  pol 0
+   Crash 2-15.wav               niv  -64.7  off      63214  Dry      0 OH   4270 Room   9963 FOK   6619 Hall  18092  pol 0
+   Crash 2-14.wav               niv  -64.7  off     141102  Dry      0 OH   4467 Room   9817 FOK   6535 Hall  18655  pol 0
+   Crash 2-13.wav               niv  -64.4  off     220050  Dry      0 OH   4636 Room  10511 FOK   6675 Hall  18282  pol 0
+   Crash 2-12.wav               niv  -52.8  off     300258  Dry      0 OH 178167 Room 181032 FOK 143563 Hall 100642  pol 0
+   Crash 2-10.wav               niv  -48.4  off    1507066  Dry      0 OH 218750 Room 203947 FOK 150114 Hall 105190  pol 0
+   Crash 2-11.wav               niv  -47.4  off    2863068  Dry      0 OH 189625 Room 192530 FOK 145320 Hall 108816  pol 0
+   Crash 2-09.wav               niv  -44.5  off    4135650  Dry      0 OH 212378 Room 214789 FOK 147044 Hall 124315  pol 0
+   Crash 2-08.wav               niv  -44.4  off    5532702  Dry      0 OH 219175 Room 205921 FOK 164701 Hall 113445  pol 0
+   Crash 2-07.wav               niv  -40.2  off    6939186  Dry      0 OH 210531 Room 212516 FOK 166974 Hall 128391  pol 0
+   Crash 2-06.wav               niv  -39.1  off    8376010  Dry      0 OH 204925 Room 211233 FOK 171842 Hall 128072  pol 0
+   Crash 2-05.wav               niv  -34.2  off    9808154  Dry      0 OH 240916 Room 227248 FOK 168121 Hall 130760  pol 0
+   Crash 2-04.wav               niv  -31.6  off   11342244  Dry      0 OH 230764 Room 223608 FOK 174929 Hall 138584  pol 0
+   Crash 2-03.wav               niv  -30.3  off   12878014  Dry      0 OH 217303 Room 218684 FOK 179856 Hall 133184  pol 0
+   Crash 2-01.wav               niv  -29.3  off   14376068  Dry      0 OH 217449 Room 230471 FOK 162541 Hall 138300  pol 0
+   Crash 2-02.wav               niv  -29.2  off   15873590  Dry      0 OH 212425 Room 218731 FOK 179326 Hall 125038  pol 0
+[25] Crash_2_Choke  couches=8  DYN  Dry=mono  dryscale=1.000
+   Crash 2 Choke-08.wav         niv  -44.3  off          0  Dry      0 OH  36223 Room  45010 FOK  27385 Hall  41517  pol 0
+   Crash 2 Choke-07.wav         niv  -41.0  off     300270  Dry      0 OH  34128 Room  52354 FOK  23330 Hall  42264  pol 0
+   Crash 2 Choke-06.wav         niv  -38.7  off     604422  Dry      0 OH  34702 Room  41442 FOK  32595 Hall  43413  pol 0
+   Crash 2 Choke-05.wav         niv  -34.5  off     908726  Dry      0 OH  36207 Room  54163 FOK  29146 Hall  48007  pol 0
+   Crash 2 Choke-04.wav         niv  -31.6  off    1243772  Dry      0 OH  37782 Room  45045 FOK  35263 Hall  49958  pol 0
+   Crash 2 Choke-03.wav         niv  -31.4  off    1579868  Dry      0 OH  30855 Room  40488 FOK  30109 Hall  49220  pol 0
+   Crash 2 Choke-01.wav         niv  -29.3  off    1881212  Dry      0 OH  31999 Room  40455 FOK  27652 Hall  49782  pol 0
+   Crash 2 Choke-02.wav         niv  -28.7  off    2180988  Dry      0 OH  32874 Room  39250 FOK  32543 Hall  50566  pol 0
+[26] Crash_3  couches=16  DYN  Dry=mono  dryscale=1.000
+   Crash 3-16.wav               niv  -79.4  off          0  Dry      0 OH   3486 Room  23516 FOK   4037 Hall      0  pol 0
+   Crash 3-15.wav               niv  -77.7  off      62078  Dry      0 OH  14289 Room  31943 FOK      0 Hall      0  pol 0
+   Crash 3-13.wav               niv  -76.0  off     154542  Dry      0 OH  26370 Room  51980 FOK  21803 Hall      0  pol 0
+   Crash 3-14.wav               niv  -72.5  off     354848  Dry      0 OH  36926 Room  77354 FOK  10914 Hall      0  pol 0
+   Crash 3-12.wav               niv  -72.5  off     605236  Dry      0 OH  36977 Room  77316 FOK  13992 Hall      0  pol 0
+   Crash 3-11.wav               niv  -62.8  off     861806  Dry      0 OH 148090 Room 220761 FOK  58307 Hall  32625  pol 0
+   Crash 3-10.wav               niv  -59.6  off    1781372  Dry      0 OH 184450 Room 261007 FOK 169024 Hall  41703  pol 0
+   Crash 3-09.wav               niv  -54.3  off    3093740  Dry      0 OH 228068 Room 307316 FOK 121030 Hall  82234  pol 0
+   Crash 3-08.wav               niv  -47.3  off    4571036  Dry      0 OH 303330 Room 363271 FOK 238407 Hall 105155  pol 0
+   Crash 3-07.wav               niv  -47.3  off    6591362  Dry      0 OH 312797 Room 362456 FOK 236942 Hall 116535  pol 0
+   Crash 3-06.wav               niv  -46.2  off    8648822  Dry      0 OH 312705 Room 353763 FOK 257710 Hall 115113  pol 0
+   Crash 3-04.wav               niv  -38.9  off   10727404  Dry      0 OH 312721 Room 363465 FOK 252444 Hall 136045  pol 0
+   Crash 3-05.wav               niv  -38.7  off   12856754  Dry      0 OH 311085 Room 371608 FOK 256333 Hall 134535  pol 0
+   Crash 3-03.wav               niv  -35.9  off   15003876  Dry      0 OH 312156 Room 374578 FOK 244603 Hall 115766  pol 0
+   Crash 3-02.wav               niv  -35.1  off   17098082  Dry      0 OH 281860 Room 359653 FOK 253299 Hall 125705  pol 0
+   Crash 3-01.wav               niv  -34.1  off   19139116  Dry      0 OH 310509 Room 371582 FOK 238363 Hall 120245  pol 0
+[27] Crash_3_Choke  couches=8  DYN  Dry=mono  dryscale=1.000
+   Crash 3 Choke-08.wav         niv  -47.3  off          0  Dry      0 OH  28339 Room  33029 FOK  22998 Hall  35973  pol 0
+   Crash 3 Choke-07.wav         niv  -47.3  off     240678  Dry      0 OH  28751 Room  33711 FOK  27357 Hall  36578  pol 0
+   Crash 3 Choke-06.wav         niv  -46.2  off     493472  Dry      0 OH  30070 Room  35780 FOK  25606 Hall  38210  pol 0
+   Crash 3 Choke-05.wav         niv  -38.6  off     752804  Dry      0 OH  30892 Room  39524 FOK  29578 Hall  44483  pol 0
+   Crash 3 Choke-04.wav         niv  -38.4  off    1041758  Dry      0 OH  36319 Room  41959 FOK  28635 Hall  44473  pol 0
+   Crash 3 Choke-03.wav         niv  -35.9  off    1344530  Dry      0 OH  32399 Room  41268 FOK  30064 Hall  47188  pol 0
+   Crash 3 Choke-02.wav         niv  -35.1  off    1646368  Dry      0 OH  36840 Room  42575 FOK  35385 Hall  46559  pol 0
+   Crash 3 Choke-01.wav         niv  -34.1  off    1969086  Dry      0 OH  41071 Room  44436 FOK  36125 Hall  49034  pol 0
+[28] Clap  couches=8  DYN  Dry=mono  dryscale=1.000
+   Clap-08.wav                  niv  -41.8  off          0  Dry      0 OH  14810 Room  12111 FOK   7069 Hall  28763  pol 0
+   Clap-07.wav                  niv  -39.0  off     125506  Dry      0 OH  15388 Room  12813 FOK   6929 Hall  28643  pol 0
+   Clap-06.wav                  niv  -38.8  off     253052  Dry      0 OH  16364 Room  14888 FOK   8668 Hall  31427  pol 0
+   Clap-04.wav                  niv  -37.1  off     395746  Dry      0 OH  17954 Room  15147 FOK   9600 Hall  33394  pol 0
+   Clap-05.wav                  niv  -36.1  off     547936  Dry      0 OH  18652 Room  16469 FOK  10388 Hall  35476  pol 0
+   Clap-03.wav                  niv  -34.9  off     709906  Dry      0 OH  18983 Room  16911 FOK  10750 Hall  35466  pol 0
+   Clap-02.wav                  niv  -31.6  off     874126  Dry      0 OH  22282 Room  19942 FOK  13346 Hall  38050  pol 0
+   Clap-01.wav                  niv  -30.7  off    1061366  Dry      0 OH  23619 Room  21504 FOK  14176 Hall  40859  pol 0
+[29] Stick  couches=8  DYN  Dry=mono  dryscale=1.000
+   Stick-08.wav                 niv  -61.8  off          0  Dry      0 OH   2596 Room   3040 FOK   3083 Hall   2555  pol 0
+   Stick-07.wav                 niv  -61.3  off      22548  Dry      0 OH   2576 Room   3323 FOK   3023 Hall   2567  pol 0
+   Stick-06.wav                 niv  -50.0  off      45526  Dry      0 OH   9574 Room   9574 FOK   4595 Hall  15165  pol 0
+   Stick-05.wav                 niv  -41.5  off     123342  Dry      0 OH  12006 Room  12298 FOK   5996 Hall  22857  pol 0
+   Stick-02.wav                 niv  -37.9  off     229656  Dry      0 OH  15010 Room  16101 FOK   8468 Hall  25412  pol 0
+   Stick-04.wav                 niv  -37.2  off     359638  Dry      0 OH  16166 Room  15940 FOK   9564 Hall  24388  pol 0
+   Stick-03.wav                 niv  -33.9  off     491754  Dry      0 OH  18979 Room  19083 FOK  11146 Hall  28900  pol 0
+   Stick-01.wav                 niv  -32.8  off     647970  Dry      0 OH  21513 Room  21152 FOK  13471 Hall  29777  pol 0
+[30] Tambourine  couches=16  DYN  Dry=mono  dryscale=1.000
+   TAmb-15.wav                  niv  -61.7  off          0  Dry      0 OH   8736 Room  12363 FOK  10297 Hall   4246  pol 0
+   TAmb-16.wav                  niv  -60.2  off      71284  Dry      0 OH   8877 Room  12376 FOK   9333 Hall   4765  pol 0
+   TAmb-12.wav                  niv  -57.8  off     141986  Dry      0 OH   9853 Room  14867 FOK  11131 Hall   6994  pol 0
+   TAmb-14.wav                  niv  -57.8  off     227676  Dry      0 OH   9855 Room  14866 FOK  11128 Hall   7266  pol 0
+   TAmb-11.wav                  niv  -56.0  off     313906  Dry      0 OH  18055 Room  18115 FOK  11815 Hall   8063  pol 0
+   TAmb-13.wav                  niv  -54.9  off     426002  Dry      0 OH  10755 Room  15273 FOK  10796 Hall   8806  pol 0
+   TAmb-09.wav                  niv  -52.3  off     517262  Dry      0 OH  11544 Room  17711 FOK  13613 Hall  11914  pol 0
+   TAmb-07.wav                  niv  -50.2  off     626826  Dry      0 OH  15399 Room  19724 FOK  14746 Hall  14955  pol 0
+   TAmb-10.wav                  niv  -49.9  off     756474  Dry      0 OH  20950 Room  21219 FOK  12315 Hall  14368  pol 0
+   TAmb-08.wav                  niv  -48.1  off     894178  Dry      0 OH  20011 Room  20502 FOK  16498 Hall  15418  pol 0
+   TAmb-06.wav                  niv  -44.4  off    1039036  Dry      0 OH  17269 Room  21233 FOK  16959 Hall  19137  pol 0
+   TAmb-05.wav                  niv  -43.4  off    1188232  Dry      0 OH  16606 Room  22419 FOK  14784 Hall  22400  pol 0
+   TAmb-04.wav                  niv  -39.6  off    1340650  Dry      0 OH  21353 Room  23700 FOK  18242 Hall  25222  pol 0
+   TAmb-03.wav                  niv  -39.3  off    1517684  Dry      0 OH  17287 Room  23569 FOK  19401 Hall  23650  pol 0
+   TAmb-02.wav                  niv  -38.5  off    1685498  Dry      0 OH  21800 Room  24591 FOK  20254 Hall  24746  pol 0
+   TAmb-01.wav                  niv  -38.3  off    1868280  Dry      0 OH  22213 Room  24264 FOK  16576 Hall  26125  pol 0
+[31] Tamb_Shake  couches=8  POOL  Dry=mono  dryscale=1.000
+   Tamb Shake-01.wav            niv  -54.8  off          0  Dry      0 OH  16000 Room  21697 FOK  17981 Hall  14396  pol 0
+   Tamb Shake-08.wav            niv  -54.5  off     140148  Dry      0 OH  15418 Room  21151 FOK  17570 Hall  15953  pol 0
+   Tamb Shake-06.wav            niv  -54.5  off     280332  Dry      0 OH  12533 Room  18859 FOK  12492 Hall  13839  pol 0
+   Tamb Shake-03.wav            niv  -54.2  off     395778  Dry      0 OH  16738 Room  22226 FOK  16836 Hall  14598  pol 0
+   Tamb Shake-04.wav            niv  -53.0  off     536574  Dry      0 OH  16697 Room  22119 FOK  16539 Hall  16649  pol 0
+   Tamb Shake-02.wav            niv  -52.6  off     680582  Dry      0 OH  18400 Room  23991 FOK  17387 Hall  19220  pol 0
+   Tamb Shake-05.wav            niv  -52.4  off     838578  Dry      0 OH  16103 Room  22760 FOK  19603 Hall  17588  pol 0
+   Tamb Shake-07.wav            niv  -51.1  off     990686  Dry      0 OH  17934 Room  24350 FOK  16716 Hall  21329  pol 0

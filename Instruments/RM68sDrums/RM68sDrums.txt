@@ -1,0 +1,37 @@
+# RM68sDrums default map (General MIDI + extras)
+# MIDI note/CC name map
+59 Ride Crash
+57 Crash 2
+54 Tambourine
+53 Ride Bell
+52 Crash 3
+51 Ride Tip
+50 Tom 1
+49 Crash 1
+48 Tom 1
+47 Tom 1
+46 HH Open 4
+45 Tom 2
+44 HH Pedal
+43 Tom 2
+42 HH Close
+41 Tom 2
+40 Snare
+39 Clap
+38 Snare
+37 Snare Side Stick
+36 Kick
+35 Kick
+34 Crash 3 Choke
+33 Crash 2 Choke
+32 Crash 1 Choke
+31 Stick
+30 HH Ching
+29 HH Open 5
+28 HH Open 3
+27 HH Open 2
+26 HH Open 1
+25 HH Tight
+23 Tamb Shake
+22 Tom 2 Rim Only
+21 Tom 1 Rim Only

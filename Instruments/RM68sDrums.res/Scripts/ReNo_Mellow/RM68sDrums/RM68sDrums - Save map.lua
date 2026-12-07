@@ -1,0 +1,60 @@
+-- @noindex
+-- RM68sDrums - Save map (ReNo Mellow)
+-- Saves the MIDI map of the RM68sDrums window that is open into
+-- Data/RM68sDrums/Maps/MapN.txt (N = 1..8). The file is a REAPER note-name file:
+-- RM68sDrums loads it with LOAD 1-8, and the MIDI editor can show it (Notes > Note names > Load).
+
+local NS = "RM68sDrums"
+local NAMES = {
+  "Kick", "Snare", "Snare Rimshot", "Snare Side Stick", "Tom 1", "Tom 1 Rimshot",
+  "Tom 1 Rim Only", "Tom 2", "Tom 2 Rimshot", "Tom 2 Rim Only", "HH Tight", "HH Close",
+  "HH Open 1", "HH Open 2", "HH Open 3", "HH Open 4", "HH Open 5", "HH Pedal",
+  "HH Ching", "Ride Tip", "Ride Bell", "Ride Crash", "Crash 1", "Crash 1 Choke",
+  "Crash 2", "Crash 2 Choke", "Crash 3", "Crash 3 Choke", "Clap", "Stick",
+  "Tambourine", "Tamb Shake",
+}
+
+reaper.gmem_attach(NS)
+if reaper.gmem_read(0) ~= 1 then
+  reaper.MB("Open the RM68sDrums window first (any page), then run this action again.", "RM68sDrums - Save map", 0)
+  return
+end
+
+local ok, csv = reaper.GetUserInputs("RM68sDrums - Save map", 2, "Slot (1-8),Map name,extrawidth=120", "1,My map")
+if not ok then return end
+local slot, name = csv:match("^%s*(%d+)%s*,(.*)$")
+slot = tonumber(slot)
+if not slot or slot < 1 or slot > 8 then
+  reaper.MB("The slot must be a number from 1 to 8.", "RM68sDrums - Save map", 0)
+  return
+end
+name = (name or ""):gsub("^%s+", ""):gsub("%s+$", "")
+if name == "" then name = "Map " .. slot end
+
+local dir = reaper.GetResourcePath() .. "/Data/RM68sDrums/Maps"
+reaper.RecursiveCreateDirectory(dir, 0)
+local path = dir .. "/Map" .. slot .. ".txt"
+
+local f = io.open(path, "r")
+if f then
+  f:close()
+  if reaper.MB("Slot " .. slot .. " already holds a map. Replace it?", "RM68sDrums - Save map", 4) ~= 6 then return end
+end
+
+local lines, count = { "# " .. name, "# MIDI note/CC name map" }, 0
+for n = 127, 0, -1 do
+  local a = math.floor(reaper.gmem_read(1 + n) + 0.5)
+  if a >= 0 and a < #NAMES then
+    lines[#lines + 1] = n .. " " .. NAMES[a + 1]
+    count = count + 1
+  end
+end
+
+f = io.open(path, "w")
+if not f then
+  reaper.MB("Could not write " .. path, "RM68sDrums - Save map", 0)
+  return
+end
+f:write(table.concat(lines, "\n") .. "\n")
+f:close()
+reaper.MB(count .. " notes saved in slot " .. slot .. " (" .. name .. ").\n\nRM68sDrums shows it in MAPPING > LOAD within 2 seconds.", "RM68sDrums - Save map", 0)
