@@ -1,0 +1,53 @@
+# RMcustomdrums — kit format (version 2)
+
+A kit is a folder `REAPER/Data/RMcustomdrums/Kits/<Kit name>/` containing:
+
+- `kit.txt` — the index (one value per line, text);
+- `A001.wav`, `A002.wav`, … — one mono WAV per articulation (16 or 24 bits, 48 kHz).
+
+`REAPER/Data/RMcustomdrums/kits.txt` lists the kit folders (one name per line). RM custom kit Buddy rewrites it after every build ("Rescan" in the plug-in re-reads it).
+
+## kit.txt
+
+Every value is on its own line. Strings are plain text lines.
+
+```
+RMCD                      magic
+2                         format version
+24                        bits (16 or 24)
+48000                     sample rate of the WAV files
+G                         ambience groups (0..8)
+  name                    e.g. "OH", "Room", "Mono Room"
+  channels                1 or 2
+  damp                    1 = damped with the close mic on a retrigger (overheads), 0 = rings on (rooms)
+P                         pieces (1..24)
+  name                    e.g. "Kick", "Snare", "Cowbell"
+  type                    0 shell, 1 cymbal, 2 hi-hat
+  close channels          0, 1 or 2
+  close mode              0 = stereo pair (L/R), 1 = two mono mics (mic 1 + mic 2, mixed to one mono strip)
+  pan                     default pan of the strip (-100..100)
+  trim                    linear gain of the piece
+A                         articulations (1..128)
+  name                    e.g. "Center", "Rimshot", "Open 2"
+  piece                   piece index (0-based)
+  role                    0 normal, 1 choke, 2 HH tight, 3 HH closed, 4 HH open, 5 HH pedal (chick), 6 HH ching
+  open rank               HH open: 1 = least open ... n = most open; otherwise 0
+  alt                     articulation played instead when velocity >= split (e.g. Center -> Rimshot), or -1
+  note                    default MIDI note, or -1
+  layers                  number of layers L
+  pool                    1 = round robins (levels within 6 dB), 0 = velocity layers
+  level min (dB)
+  level max (dB)
+  scale                   gain applied to the stored samples (playback multiplies by 1/scale)
+  per layer (L times):
+    level (dB)            RMS of the reference mic over 50 ms
+    offset                first sample of the layer in the WAV
+    close length          samples per close channel
+    group length x G      samples per channel of each ambience group
+```
+
+## WAV layout
+
+`Annn.wav` (n = articulation index + 1) is mono. For each layer, the channels follow each other:
+close channel 1, close channel 2 (if any), then for each group g: left, right (if stereo).
+All channels of a layer start on the same sample (phase-aligned), each one trimmed to its own length.
