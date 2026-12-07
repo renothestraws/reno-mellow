@@ -1,8 +1,8 @@
 desc:RM68sDrums - ReNo Mellow vintage '68 drum kit
 tags: instrument drums sampler
 //@author ReNo Mellow
-//@version 1.0
-//@changelog 1.0: first public release.
+//@version 1.1
+//@changelog 1.1: fix snare level (the snare and side stick close mic was polarity-inverted, which cancelled part of the sound against the overheads and made the center hits about 7 dB too soft next to the rimshots); mic polarity is now chosen from how the mics sum together (room mic inverted on the kick and both toms).
 //@about Vintage '68 virtual drum kit on the RMsamaraDrums / RM90sRockDrums engine. 10-channel samples (Dry, Overhead, Room, FOK = front of kit, Hall) loaded from Data/RM68sDrums: 32 articulations with round robins (kick, snare, 2 toms, 9 hi-hat articulations, ride, 3 crashes, clap, stick, tambourine). Mic polarity is corrected layer by layer from the sample analysis. 7 hi-hat zones on CC4, General MIDI map by default, cymbal choke by polyphonic aftertouch. Internal mixer without effects (kick, snare, toms, hi-hat, OH, Room, FOK, Hall), every strip can feed its own output; cymbals and percussion have no close mic and are set per mic on the KIT page. Factory presets. Samples RM68sDrums (c) 2026 ReNo Mellow. All rights reserved.
 
 in_pin:none

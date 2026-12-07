@@ -60,10 +60,10 @@ Glisser le fichier dans la fenêtre de REAPER pour l'installer.
 | Utility | RMstereoencode | 1.4 | [RMstereoencode.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMstereoencode.ReaperPkg) |
 | Utility | RMtimeadjust | 1.2 | [RMtimeadjust.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMtimeadjust.ReaperPkg) |
 | Instruments | RM5000 | 1.0 | [RM5000.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM5000.ReaperPkg) |
-| Instruments | RM68sDrums | 1.0 | [RM68sDrums.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM68sDrums.ReaperPkg) |
-| Instruments | RM68sDrums Samples 1 | 1.0 | [RM68sDrums Samples 1.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM68sDrums%20Samples%201.ReaperPkg) |
-| Instruments | RM68sDrums Samples 2 | 1.0 | [RM68sDrums Samples 2.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM68sDrums%20Samples%202.ReaperPkg) |
-| Instruments | RM68sDrums Samples 3 | 1.0 | [RM68sDrums Samples 3.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM68sDrums%20Samples%203.ReaperPkg) |
+| Instruments | RM68sDrums | 1.1 | [RM68sDrums.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM68sDrums.ReaperPkg) |
+| Instruments | RM68sDrums Samples 1 | 1.1 | [RM68sDrums Samples 1.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM68sDrums%20Samples%201.ReaperPkg) |
+| Instruments | RM68sDrums Samples 2 | 1.1 | [RM68sDrums Samples 2.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM68sDrums%20Samples%202.ReaperPkg) |
+| Instruments | RM68sDrums Samples 3 | 1.1 | [RM68sDrums Samples 3.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM68sDrums%20Samples%203.ReaperPkg) |
 | Instruments | RM90sRockDrums | 1.0 | [RM90sRockDrums.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM90sRockDrums.ReaperPkg) |
 | Instruments | RM90sRockDrums Samples 1 | 1.0 | [RM90sRockDrums Samples 1.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM90sRockDrums%20Samples%201.ReaperPkg) |
 | Instruments | RM90sRockDrums Samples 2 | 1.0 | [RM90sRockDrums Samples 2.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM90sRockDrums%20Samples%202.ReaperPkg) |
