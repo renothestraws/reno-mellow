@@ -23,6 +23,7 @@ Glisser le fichier dans la fenêtre de REAPER pour l'installer.
 | Dynamics | RMMultidyn | 1.4 | [RMMultidyn.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMMultidyn.ReaperPkg) |
 | Dynamics | RMdeRes | 1.2 | [RMdeRes.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMdeRes.ReaperPkg) |
 | Dynamics | RMsidekicker | 1.4 | [RMsidekicker.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMsidekicker.ReaperPkg) |
+| Dynamics | RMstabilizer | 1.0 | [RMstabilizer.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMstabilizer.ReaperPkg) |
 | Dynamics | RMtrancegate | 1.3 | [RMtrancegate.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMtrancegate.ReaperPkg) |
 | EQ | RM1373 | 1.11 | [RM1373.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1373.ReaperPkg) |
 | EQ | RM1982Fletcher | 1.8 | [RM1982Fletcher.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982Fletcher.ReaperPkg) |

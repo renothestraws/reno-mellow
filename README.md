@@ -26,6 +26,7 @@ Collection de compresseurs, processeurs de dynamique, égaliseurs, effets de cou
 | **RMtrancegate** | Gate programmable synchronisée au tempo (inspirée du Kilohearts Trance Gate) : 8 patterns de 1 à 32 pas avec liaisons, ADSR, résolution 1/2 à 1/64, mix, changement de pattern par MIDI |
 | **RMsidekicker** | Shaper type sidechain / ducking (inspiré de Slate Digital Submerge) : sync ou Hz, déclenchement auto / MIDI / audio avec seuil et offset, courbes Soft / Hard / Wave avec Flip, variant, amount, 8 cibles (M/S gain, hi / lo shelf, decimate, high-pass, low-pass, band-pass, notch) avec tweak |
 | **RMdeRes** | Suppresseur de résonances dynamique spectral (dans l'esprit de Soothe d'oeksound) : Depth, Detail 0-20, Soft / Hard, cloche Detection Focus (Freq, Gain, Q), bande Lo / Hi à pentes 6-96 dB/oct, Link / Dual / M-S, side-chain 3/4, Auto Gain, Delta (latence de la FFT, compensée) |
+| **RMstabilizer** | Rider de gain LUFS momentary (EBU R128, fenêtre 400 ms) : cible −36 à −6 LUFS, plage ±1-24 dB, vitesse, gate d'analyse écoutable (LISTEN, gain non appliqué sous le seuil), look-ahead optionnel 400 ms (latence compensée), fader remis à 0 dB à chaque lecture |
 
 ## Égaliseurs
 
