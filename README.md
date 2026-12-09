@@ -6,19 +6,19 @@ Collection de compresseurs, processeurs de dynamique, égaliseurs, effets de cou
 
 | Plugin | Description |
 |---|---|
-| **RM1176** | Compresseur/limiteur FET (inspiré du 1176) |
+| **RM1176** | Compresseur/limiteur FET (inspiré du 1176) – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1176/RM1176_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1176/RM1176_manual_EN.pdf) |
 | **RM2A** | Leveler optique (inspiré du LA-2A) – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM2A/RM2A_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM2A/RM2A_manual_EN.pdf) |
 | **RM3A** | Leveler optique transistorisé (inspiré du LA-3A) – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM3A/RM3A_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM3A/RM3A_manual_EN.pdf) |
 | **RMEL8** | Compresseur de caractère (inspiré du Distressor) |
 | **RMGbuss** | Compresseur de bus VCA (inspiré du bus SSL série G) |
 | **RM160A** | Compresseur VCA à RMS vrai (inspiré du dbx 160A) – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM160A/RM160A_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM160A/RM160A_manual_EN.pdf) |
-| **RM670** | Limiteur stéréo variable-mu à lampes (inspiré du Fairchild 670) |
+| **RM670** | Limiteur stéréo variable-mu à lampes (inspiré du Fairchild 670) – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM670/RM670_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM670/RM670_manual_EN.pdf) |
 | **RM9000JDYN** | Dynamiques de tranche (inspirées de la SSL 9000J) |
 | **RM33609** | Limiteur/compresseur à pont de diodes (inspiré du Neve 33609) |
 | **RM1982dynawindow** | Compresseur/expandeur original « à fenêtre » |
 | **RM1982comp** | Compresseur polyvalent et transparent (FF/FB, 3 courbes d'attaque et de release, RMS, side-chain) |
 | **RMMultidyn** | Compresseur / expandeur multibande transparent (6 bandes, crossovers 6-48 dB/oct, Mid/Side, side-chain 3/4 et 5/6, sorties séparées, analyseur) |
-| **RM1982clip** | Clipper |
+| **RM1982clip** | Clipper – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982clip/RM1982clip_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982clip/RM1982clip_manual_EN.pdf) |
 | **RM1982Gate** | Gate / expandeur (inspiré du FabFilter Pro-G) |
 | **RM1982debleed** | Débleeder : gate/expandeur au-dessus d'un crossover |
 | **RM1982De-ess** | De-esser (inspiré du FabFilter Pro-DS) |
