@@ -7,11 +7,11 @@ Collection de compresseurs, processeurs de dynamique, égaliseurs, effets de cou
 | Plugin | Description |
 |---|---|
 | **RM1176** | Compresseur/limiteur FET (inspiré du 1176) |
-| **RM2A** | Leveler optique (inspiré du LA-2A) |
-| **RM3A** | Leveler optique transistorisé (inspiré du LA-3A) |
+| **RM2A** | Leveler optique (inspiré du LA-2A) – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM2A/RM2A_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM2A/RM2A_manual_EN.pdf) |
+| **RM3A** | Leveler optique transistorisé (inspiré du LA-3A) – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM3A/RM3A_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM3A/RM3A_manual_EN.pdf) |
 | **RMEL8** | Compresseur de caractère (inspiré du Distressor) |
 | **RMGbuss** | Compresseur de bus VCA (inspiré du bus SSL série G) |
-| **RM160A** | Compresseur VCA à RMS vrai (inspiré du dbx 160A) |
+| **RM160A** | Compresseur VCA à RMS vrai (inspiré du dbx 160A) – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM160A/RM160A_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM160A/RM160A_manual_EN.pdf) |
 | **RM670** | Limiteur stéréo variable-mu à lampes (inspiré du Fairchild 670) |
 | **RM9000JDYN** | Dynamiques de tranche (inspirées de la SSL 9000J) |
 | **RM33609** | Limiteur/compresseur à pont de diodes (inspiré du Neve 33609) |
