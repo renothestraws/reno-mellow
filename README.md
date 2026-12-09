@@ -16,12 +16,12 @@ Collection de compresseurs, processeurs de dynamique, égaliseurs, effets de cou
 | **RM9000JDYN** | Dynamiques de tranche (inspirées de la SSL 9000J) |
 | **RM33609** | Limiteur/compresseur à pont de diodes (inspiré du Neve 33609) |
 | **RM1982dynawindow** | Compresseur/expandeur original « à fenêtre » |
-| **RM1982comp** | Compresseur polyvalent et transparent (FF/FB, 3 courbes d'attaque et de release, RMS, side-chain) |
+| **RM1982comp** | Compresseur polyvalent et transparent (FF/FB, 3 courbes d'attaque et de release, RMS, side-chain) – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982comp/RM1982comp_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982comp/RM1982comp_manual_EN.pdf) |
 | **RMMultidyn** | Compresseur / expandeur multibande transparent (6 bandes, crossovers 6-48 dB/oct, Mid/Side, side-chain 3/4 et 5/6, sorties séparées, analyseur) |
 | **RM1982clip** | Clipper – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982clip/RM1982clip_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982clip/RM1982clip_manual_EN.pdf) |
 | **RM1982Gate** | Gate / expandeur (inspiré du FabFilter Pro-G) |
-| **RM1982debleed** | Débleeder : gate/expandeur au-dessus d'un crossover |
-| **RM1982De-ess** | De-esser (inspiré du FabFilter Pro-DS) |
+| **RM1982debleed** | Débleeder : gate/expandeur au-dessus d'un crossover – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982debleed/RM1982debleed_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982debleed/RM1982debleed_manual_EN.pdf) |
+| **RM1982De-ess** | De-esser (inspiré du FabFilter Pro-DS) – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982De-ess/RM1982De-ess_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982De-ess/RM1982De-ess_manual_EN.pdf) |
 | **RM1982Transient** | Transient designer |
 | **RMtrancegate** | Gate programmable synchronisée au tempo (inspirée du Kilohearts Trance Gate) : 8 patterns de 1 à 32 pas avec liaisons, ADSR, résolution 1/2 à 1/64, mix, changement de pattern par MIDI |
 | **RMsidekicker** | Shaper type sidechain / ducking (inspiré de Slate Digital Submerge) : sync ou Hz, déclenchement auto / MIDI / audio avec seuil et offset, courbes Soft / Hard / Wave avec Flip, variant, amount, 8 cibles (M/S gain, hi / lo shelf, decimate, high-pass, low-pass, band-pass, notch) avec tweak |
