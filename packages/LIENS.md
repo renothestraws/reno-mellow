@@ -4,7 +4,7 @@ Glisser le fichier dans la fenêtre de REAPER pour l'installer.
 
 | Catégorie | Plugin | Version | Lien |
 |---|---|---|---|
-| Dynamics | RM1176 | 1.6 | [RM1176.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1176.ReaperPkg) |
+| Dynamics | RM1176 | 1.7 | [RM1176.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1176.ReaperPkg) |
 | Dynamics | RM160A | 1.5 | [RM160A.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM160A.ReaperPkg) |
 | Dynamics | RM1982De-ess | 1.7 | [RM1982De-ess.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982De-ess.ReaperPkg) |
 | Dynamics | RM1982Gate | 1.10 | [RM1982Gate.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982Gate.ReaperPkg) |

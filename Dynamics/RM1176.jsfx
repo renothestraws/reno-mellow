@@ -1,8 +1,8 @@
 desc:RM1176 - ReNo Mellow 1176 (FET Limiting Amplifier)
 //tags: dynamics compressor limiter FET 1176
 //@author ReNo Mellow
-//@version 1.6
-//@changelog Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed
+//@version 1.7
+//@changelog INPUT and OUTPUT knobs moved apart and slightly smaller: their scale numbers no longer overlap
 //@about Compresseur/limiteur FET inspiré du 1176 : ratios 4/8/12/20 et all-buttons, attaque et release ultra-rapides, Punch, Analog, Calib.
 //
 // ---------------------------------------------------------------------------
@@ -328,8 +328,8 @@ gfx_setfont(2); col(thc6r,thc6g,thc6b); text_l(16, 10, "RM1176"); th_x1 = gfx_x;
 gfx_setfont(3); col(0.72,0.69,0.63); text_l(118, 17, "RENO MELLOW  -  FET LIMITING AMPLIFIER");
 
 // ---- Boutons Input / Output -------------------------------------------------
-ikx = 90;  iky = 148;
-okx = 215; oky = 148;
+ikx = 80;  iky = 148;
+okx = 222; oky = 148;
 akx = 332; aky = 100;
 rkx = 332; rky = 200;
 
@@ -337,12 +337,12 @@ gfx_setfont(3); col(0.85,0.82,0.75);
 i = 0;
 loop(9,
   sprintf(#s, "%d", i*6);
-  ring_label(ikx,iky,64,i/8,#s);
-  ring_label(okx,oky,64,i/8,#s);
+  ring_label(ikx,iky,58,i/8,#s);
+  ring_label(okx,oky,58,i/8,#s);
   i += 1;
 );
-draw_knob(ikx,iky,44,slider1/48);
-draw_knob(okx,oky,44,slider2/48);
+draw_knob(ikx,iky,40,slider1/48);
+draw_knob(okx,oky,40,slider2/48);
 gfx_setfont(1); col(0.93,0.90,0.82);
 text_c(ikx, 230, "INPUT");
 text_c(okx, 230, "OUTPUT");
