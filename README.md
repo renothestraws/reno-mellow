@@ -69,8 +69,8 @@ Collection de compresseurs, processeurs de dynamique, égaliseurs, effets de cou
 
 | Plugin | Description |
 |---|---|
-| **RM1982Delay** | Delay multi-modèles et multi-taps : 23 modèles (bandes, analogiques, numériques, lo-fi), 6 taps indépendants (entrée L / L+R / R, SYNC + ms, feedback, vintage, filtres, mod, age, pan, volume), fader ALL TAPS, mix, valeurs modifiables au clavier |
-| **RM90X** | Multi-effet numérique inspiré de la Yamaha SPX90II : les 30 programmes d'usine (réverbes calées sur des IR de l'appareil, early reflections, gate, delay, chorus, flanger, pitch, freeze…), mémoires 31 à 90, face avant opérationnelle, MIDI, traitement interne 31,25 kHz / 16 bits sans latence |
+| **RM1982Delay** | Delay multi-modèles et multi-taps : 23 modèles (bandes, analogiques, numériques, lo-fi), 6 taps indépendants (entrée L / L+R / R, SYNC + ms, feedback, vintage, filtres, mod, age, pan, volume), fader ALL TAPS, mix, valeurs modifiables au clavier – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982Delay/RM1982Delay_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982Delay/RM1982Delay_manual_EN.pdf) |
+| **RM90X** | Multi-effet numérique inspiré de la Yamaha SPX90II : les 30 programmes d'usine (réverbes calées sur des IR de l'appareil, early reflections, gate, delay, chorus, flanger, pitch, freeze…), mémoires 31 à 90, face avant opérationnelle, MIDI, traitement interne 31,25 kHz / 16 bits sans latence – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM90X/RM90X_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM90X/RM90X_manual_EN.pdf) |
 | **RM1982Verb** | Réverbération à convolution : chargeur d'IR (WAV mono / stéréo, 10 s, rééchantillonnage automatique), navigateur d'IR par dossiers, glisser-déposer, ATTACK, PREDELAY, DECAY, MOD, WIDTH, PAN (réverbe seule), DUCKER (sidechain sur le sec), EQ de sortie (HPF, 3 bandes, LPF), VOLUME, MIX, latence ECO (21 ms compensés) ou ZERO. Livrée avec 124 IR d'usine ; nécessite le paquet de scripts **IR Buddy** (voir plus bas) – [manuel RM1982Verb + IR Buddy FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982Verb/RM1982Verb_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982Verb/RM1982Verb_manual_EN.pdf) |
 
 ## Amplis
@@ -89,10 +89,10 @@ Collection de compresseurs, processeurs de dynamique, égaliseurs, effets de cou
 
 | Plugin | Description |
 |---|---|
-| **RM1982flanger** | Flanger : RATE ou SYNC au tempo, DEPTH, MANUAL 0,1-10 ms, FEEDBACK ±95 %, STEREO, MIX |
-| **RM1982chorus** | Chorus 1 à 4 voix : RATE ou SYNC au tempo, DEPTH, DELAY 5-30 ms, VOICES, STEREO, MIX |
-| **RM1982phaser** | Phaser 2 à 12 étages : RATE ou SYNC au tempo, DEPTH, CENTER 100 Hz-4 kHz, FEEDBACK ±95 %, STAGES, STEREO, MIX |
-| **RMfreqshifter** | Décaleur de fréquence sans latence (inspiré du Kilohearts Frequency Shifter) : ±5 kHz, réglage fin autour de 0 Hz, saisie au clavier, mix |
+| **RM1982flanger** | Flanger : RATE ou SYNC au tempo, DEPTH, MANUAL 0,1-10 ms, FEEDBACK ±95 %, STEREO, MIX – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982flanger/RM1982flanger_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982flanger/RM1982flanger_manual_EN.pdf) |
+| **RM1982chorus** | Chorus 1 à 4 voix : RATE ou SYNC au tempo, DEPTH, DELAY 5-30 ms, VOICES, STEREO, MIX – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982chorus/RM1982chorus_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982chorus/RM1982chorus_manual_EN.pdf) |
+| **RM1982phaser** | Phaser 2 à 12 étages : RATE ou SYNC au tempo, DEPTH, CENTER 100 Hz-4 kHz, FEEDBACK ±95 %, STAGES, STEREO, MIX – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982phaser/RM1982phaser_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982phaser/RM1982phaser_manual_EN.pdf) |
+| **RMfreqshifter** | Décaleur de fréquence sans latence (inspiré du Kilohearts Frequency Shifter) : ±5 kHz, réglage fin autour de 0 Hz, saisie au clavier, mix – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RMfreqshifter/RMfreqshifter_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RMfreqshifter/RMfreqshifter_manual_EN.pdf) |
 
 ## MIDI
 
@@ -119,14 +119,14 @@ Collection de compresseurs, processeurs de dynamique, égaliseurs, effets de cou
 
 | Plugin | Description |
 |---|---|
-| **RM1982Gain** | Étage de gain avec VU-mètre RMS calibrable et crête-mètre |
-| **RM1982Trig** | Trigger to MIDI (transitoires audio -> notes MIDI) |
-| **RM1982Meter** | Mètre crête / RMS / plage dynamique avec seuils de couleur réglables |
-| **RM1982gen** | Tone gate : générateur (sinus, carré, scie, bruit rose / blanc) déclenché par l'entrée, avec glissement de pitch |
-| **RM1982width** | Largeur stéréo : potards MID et SIDE (−60 dB = coupé à +12 dB), affichage de la largeur et corrélomètre |
-| **RMstereoencode** | Encodeur / décodeur M/S (Blumlein) : entrée et sortie L/R, M/S ou S/M, gain et panoramique du Mid et du Side, polarité du Side, corrélomètre |
-| **RMtimeadjust** | Délai d'alignement : retard en ms + échantillons, retard négatif par compensation de latence (PDC), total en ms / échantillons / distance, inversion de polarité |
-| **RMautomix** | Smart rider / headroom smart manager : quatre plans de mix partagés entre pistes (LEAD, FEATURE, SUPPORT, BED). LEAD = porte de silence (vote sur HOLD, réveil instantané, FLOOR, Live / Look-ahead) ; FEATURE, SUPPORT et BED font de la place octave par octave aux plans plus importants (matrice, 10 bandes Linkwitz-Riley 48 dB/oct, un fader par octave) |
+| **RM1982Gain** | Étage de gain avec VU-mètre RMS calibrable et crête-mètre – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982Gain/RM1982Gain_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982Gain/RM1982Gain_manual_EN.pdf) |
+| **RM1982Trig** | Trigger to MIDI (transitoires audio -> notes MIDI) – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982Trig/RM1982Trig_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982Trig/RM1982Trig_manual_EN.pdf) |
+| **RM1982Meter** | Mètre crête / RMS / plage dynamique avec seuils de couleur réglables – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982Meter/RM1982Meter_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982Meter/RM1982Meter_manual_EN.pdf) |
+| **RM1982gen** | Tone gate : générateur (sinus, carré, scie, bruit rose / blanc) déclenché par l'entrée, avec glissement de pitch – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982gen/RM1982gen_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982gen/RM1982gen_manual_EN.pdf) |
+| **RM1982width** | Largeur stéréo : potards MID et SIDE (−60 dB = coupé à +12 dB), affichage de la largeur et corrélomètre – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982width/RM1982width_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RM1982width/RM1982width_manual_EN.pdf) |
+| **RMstereoencode** | Encodeur / décodeur M/S (Blumlein) : entrée et sortie L/R, M/S ou S/M, gain et panoramique du Mid et du Side, polarité du Side, corrélomètre – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RMstereoencode/RMstereoencode_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RMstereoencode/RMstereoencode_manual_EN.pdf) |
+| **RMtimeadjust** | Délai d'alignement : retard en ms + échantillons, retard négatif par compensation de latence (PDC), total en ms / échantillons / distance, inversion de polarité – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RMtimeadjust/RMtimeadjust_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RMtimeadjust/RMtimeadjust_manual_EN.pdf) |
+| **RMautomix** | Smart rider / headroom smart manager : quatre plans de mix partagés entre pistes (LEAD, FEATURE, SUPPORT, BED). LEAD = porte de silence (vote sur HOLD, réveil instantané, FLOOR, Live / Look-ahead) ; FEATURE, SUPPORT et BED font de la place octave par octave aux plans plus importants (matrice, 10 bandes Linkwitz-Riley 48 dB/oct, un fader par octave) – [manuel FR](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RMautomix/RMautomix_manuel_FR.pdf) / [EN](https://github.com/renothestraws/reno-mellow-manuals/raw/main/plugins/RMautomix/RMautomix_manual_EN.pdf) |
 
 Points communs : calibration 0 VU = +4 dBu = −18 dBFS, trim CALIB compensé en sortie,
 interface redimensionnable (75 / 100 / 125 / 150 %), interface en anglais.
