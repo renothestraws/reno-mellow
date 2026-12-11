@@ -1,0 +1,735 @@
+desc:RMguitartuner - ReNo Mellow guitar & bass tuner
+//@author ReNo Mellow
+//@version 1.0
+//@changelog
+//  First release.
+//@about
+//  # RMguitartuner
+//  Simple chromatic tuner for guitar and bass. Zero latency.
+//  - Modes: CHROMATIC, GUITAR (4 to 8 strings) and BASS (4 to 6 strings).
+//  - Tuning edited directly on the display: drag or wheel on a string = one
+//    semitone, double-click = type the note (C2, F#1, Bb3...), - / + = strings.
+//  - TUNING menu: Standard, Drop D, Drop C, DADGAD, Open G, Open D...
+//    Save your own tunings as REAPER presets (+ > Save preset).
+//  - A4 reference from 430 to 450 Hz (drag, wheel or type the value).
+//  - Output THRU or MUTE.
+//  - The tuner display also works embedded in the track panel (TCP)
+//    and in the mixer (MCP): right-click the FX > Show in track controls / mixer.
+//    A click on the embedded display opens the full window.
+//  ReNo Mellow
+
+slider1:440<430,450,0.1>-Reference A4 (Hz)
+slider2:1<0,2,1{Chromatic,Guitar,Bass}>-Mode
+slider3:0<0,1,1{Thru,Mute}>-Output
+slider4:1<0,1,1{Orange,Green}>-Theme (double-click the plug-in name)
+slider5:6<4,8,1>-Guitar strings
+slider6:40<12,96,1>-Guitar string 1
+slider7:45<12,96,1>-Guitar string 2
+slider8:50<12,96,1>-Guitar string 3
+slider9:55<12,96,1>-Guitar string 4
+slider10:59<12,96,1>-Guitar string 5
+slider11:64<12,96,1>-Guitar string 6
+slider12:69<12,96,1>-Guitar string 7
+slider13:74<12,96,1>-Guitar string 8
+slider14:5<4,6,1>-Bass strings
+slider15:23<12,96,1>-Bass string 1
+slider16:28<12,96,1>-Bass string 2
+slider17:33<12,96,1>-Bass string 3
+slider18:38<12,96,1>-Bass string 4
+slider19:43<12,96,1>-Bass string 5
+slider20:48<12,96,1>-Bass string 6
+
+in_pin:left
+in_pin:right
+out_pin:left
+out_pin:right
+
+@init
+ext_noinit = 1;
+gfx_ext_retina = 1;
+
+BSZ = 4096;
+BUF = 0;
+LIN = 4096;
+DF = 8192;
+CM = 12288;
+TUN = 16384;
+
+// factory tunings: [count, notes low -> high], 10 slots per tuning
+function tun_set(k, n, a, b, c, d, e, f, g, h)
+(
+  tun_p = TUN + k*10;
+  tun_p[0] = n; tun_p[1] = a; tun_p[2] = b; tun_p[3] = c; tun_p[4] = d;
+  tun_p[5] = e; tun_p[6] = f; tun_p[7] = g; tun_p[8] = h;
+);
+// guitar 0..15
+tun_set(0, 6, 40, 45, 50, 55, 59, 64, 0, 0);
+tun_set(1, 6, 38, 45, 50, 55, 59, 64, 0, 0);
+tun_set(2, 6, 39, 44, 49, 54, 58, 63, 0, 0);
+tun_set(3, 6, 38, 43, 48, 53, 57, 62, 0, 0);
+tun_set(4, 6, 37, 44, 49, 54, 58, 63, 0, 0);
+tun_set(5, 6, 36, 43, 48, 53, 57, 62, 0, 0);
+tun_set(6, 6, 35, 42, 47, 52, 56, 61, 0, 0);
+tun_set(7, 6, 38, 45, 50, 55, 57, 62, 0, 0);
+tun_set(8, 6, 38, 43, 50, 55, 59, 62, 0, 0);
+tun_set(9, 6, 38, 45, 50, 54, 57, 62, 0, 0);
+tun_set(10, 6, 40, 47, 52, 56, 59, 64, 0, 0);
+tun_set(11, 6, 36, 43, 48, 55, 60, 64, 0, 0);
+tun_set(12, 6, 40, 45, 52, 57, 61, 64, 0, 0);
+tun_set(13, 7, 35, 40, 45, 50, 55, 59, 64, 0);
+tun_set(14, 7, 33, 40, 45, 50, 55, 59, 64, 0);
+tun_set(15, 8, 30, 35, 40, 45, 50, 55, 59, 64);
+// bass 20..26
+tun_set(20, 4, 28, 33, 38, 43, 0, 0, 0, 0);
+tun_set(21, 4, 26, 33, 38, 43, 0, 0, 0, 0);
+tun_set(22, 4, 27, 32, 37, 42, 0, 0, 0, 0);
+tun_set(23, 4, 23, 28, 33, 38, 0, 0, 0, 0);
+tun_set(24, 5, 23, 28, 33, 38, 43, 0, 0, 0);
+tun_set(25, 5, 21, 28, 33, 38, 43, 0, 0, 0);
+tun_set(26, 6, 23, 28, 33, 38, 43, 48, 0, 0);
+
+// ---------------------------------------------------------------- DSP
+function setup_rate()
+(
+  dec = max(1, floor(srate/11025 + 0.5));
+  fs_d = srate/dec;
+  a_w0 = 2*$pi*min(0.36*fs_d, 3000)/srate;
+  a_cs = cos(a_w0); a_sn = sin(a_w0);
+  a_al = a_sn/(2*0.5176); a_a0 = 1 + a_al;
+  qa_b0 = (1 - a_cs)/2/a_a0; qa_b1 = (1 - a_cs)/a_a0; qa_a1 = -2*a_cs/a_a0; qa_a2 = (1 - a_al)/a_a0;
+  a_al = a_sn/(2*0.7071); a_a0 = 1 + a_al;
+  qb_b0 = (1 - a_cs)/2/a_a0; qb_b1 = (1 - a_cs)/a_a0; qb_a1 = -2*a_cs/a_a0; qb_a2 = (1 - a_al)/a_a0;
+  a_al = a_sn/(2*1.9319); a_a0 = 1 + a_al;
+  qc_b0 = (1 - a_cs)/2/a_a0; qc_b1 = (1 - a_cs)/a_a0; qc_a1 = -2*a_cs/a_a0; qc_a2 = (1 - a_al)/a_a0;
+  hp_a = exp(-2*$pi*20/srate);
+  y_hop = floor(fs_d*0.035);
+);
+
+function setup_mode()
+(
+  y_mode = slider2;
+  y_fmin = slider2 == 1 ? 55 : 27;
+  slider2 >= 0.5 ? ( y_fmin = max(20, min(y_fmin, 0.85*slider1*2^((y_low - 69)/12))); );
+  y_fmax = slider2 == 2 ? 450 : 1500;
+  y_tmax = min(1000, floor(fs_d/y_fmin) + 2);
+  y_w = min(1000, max(y_tmax, floor(fs_d*0.025)));
+  y_tmin = max(2, floor(fs_d/y_fmax));
+  y_n = y_w + y_tmax + 2;
+);
+
+function analyze()
+(
+  a_st = (y_wp - y_n + BSZ) & (BSZ - 1);
+  a_i = 0;
+  loop(y_n, LIN[a_i] = BUF[(a_st + a_i) & (BSZ - 1)]; a_i += 1;);
+  a_e = 0; a_i = 0;
+  loop(y_w, a_e += LIN[a_i]*LIN[a_i]; a_i += 1;);
+  y_rms = sqrt(a_e/y_w);
+  y_f = 0;
+  y_rms > 0.0008 ? (
+    // YIN difference function
+    DF[0] = 0;
+    a_t = 1;
+    loop(y_tmax,
+      a_sum = 0; a_j = 0;
+      loop(y_w, a_d = LIN[a_j] - LIN[a_j + a_t]; a_sum += a_d*a_d; a_j += 1;);
+      DF[a_t] = a_sum;
+      a_t += 1;
+    );
+    // cumulative mean normalized difference
+    CM[0] = 1; a_run = 0; a_t = 1;
+    loop(y_tmax, a_run += DF[a_t]; CM[a_t] = a_run > 0 ? DF[a_t]*a_t/a_run : 1; a_t += 1;);
+    // first dip under the threshold
+    a_t = y_tmin; a_best = 0;
+    while (a_t < y_tmax - 1 && a_best == 0) (
+      CM[a_t] < 0.15 ? (
+        while (a_t < y_tmax - 1 && CM[a_t + 1] < CM[a_t]) ( a_t += 1; );
+        a_best = a_t;
+      );
+      a_t += 1;
+    );
+    a_best == 0 ? (
+      a_bv = 10; a_t = y_tmin;
+      loop(y_tmax - 1 - y_tmin, CM[a_t] < a_bv ? (a_bv = CM[a_t]; a_best = a_t;); a_t += 1;);
+      a_bv > 0.35 ? (a_best = 0;);
+    );
+    a_best > 1 ? (
+      a_a = CM[a_best - 1]; a_b = CM[a_best]; a_c = CM[a_best + 1];
+      a_den = a_a - 2*a_b + a_c;
+      a_per = a_best + (abs(a_den) > 0.0000001 ? 0.5*(a_a - a_c)/a_den : 0);
+      // precision: refine on multiples of the period
+      a_m = 1;
+      while (a_per*a_m*2 <= y_tmax - 2) (
+        a_m *= 2;
+        a_k = floor(a_per*a_m + 0.5);
+        a_lo = max(y_tmin, a_k - 2); a_hi = min(y_tmax - 1, a_k + 2);
+        a_bi = a_k; a_bv = DF[a_k]; a_j = a_lo;
+        loop(a_hi - a_lo + 1, DF[a_j] < a_bv ? (a_bv = DF[a_j]; a_bi = a_j;); a_j += 1;);
+        a_a = DF[a_bi - 1]; a_b = DF[a_bi]; a_c = DF[a_bi + 1];
+        a_den = a_a - 2*a_b + a_c;
+        a_per = (a_bi + (a_den > 0.0000001 ? 0.5*(a_a - a_c)/a_den : 0))/a_m;
+      );
+      y_f = fs_d/a_per;
+      (y_f < y_fmin*0.9 || y_f > y_fmax*1.1) ? (y_f = 0;);
+    );
+  );
+  y_f > 0 ? (
+    a_mid = 69 + 12*log(y_f/slider1)/log(2);
+    y_h2 = y_h1; y_h1 = y_h0; y_h0 = a_mid;
+    y_cnt += 1;
+    a_md = y_cnt >= 3 ? max(min(y_h0, y_h1), min(max(y_h0, y_h1), y_h2)) : a_mid;
+    (abs(a_md - y_disp) > 0.5 || !y_on) ? (y_disp = a_md;) : (y_disp += 0.3*(a_md - y_disp););
+    y_hz = slider1*2^((y_disp - 69)/12);
+    y_on = 1; y_hold = 0;
+  ) : (
+    y_hold += 1;
+    y_hold > floor(1.2*fs_d/y_hop) ? (y_on = 0; y_cnt = 0;);
+  );
+);
+
+// ---------------------------------------------------------------- GUI helpers
+function PX(x) ( ox + x*S; );
+function PY(y) ( oy + y*S; );
+function col(r, g, b) ( gfx_r = r; gfx_g = g; gfx_b = b; gfx_a = 1; );
+function acc() ( slider4 >= 0.5 ? col(0.424, 0.851, 0.780) : col(1.00, 0.58, 0.12); );
+function accl() ( slider4 >= 0.5 ? col(0.62, 0.93, 0.87) : col(1.00, 0.70, 0.35); );
+function accd() ( slider4 >= 0.5 ? col(0.03, 0.09, 0.08) : col(0.10, 0.06, 0.02); );
+function red() ( col(0.93, 0.33, 0.25); );
+function rct(x, y, w, h) ( gfx_rect(floor(PX(x)), floor(PY(y)), max(1, floor(w*S + 0.5)), max(1, floor(h*S + 0.5))); );
+function rcto(x, y, w, h) ( gfx_rect(floor(PX(x)), floor(PY(y)), max(1, floor(w*S + 0.5)), max(1, floor(h*S + 0.5)), 0); );
+function text_c(x, y, str) ( gfx_measurestr(str, t_tw, t_th); gfx_x = floor(PX(x) - t_tw/2); gfx_y = floor(PY(y) - t_th/2); gfx_drawstr(str); );
+function text_l(x, y, str) ( gfx_measurestr(str, t_tw, t_th); gfx_x = floor(PX(x)); gfx_y = floor(PY(y) - t_th/2); gfx_drawstr(str); );
+function text_r(x, y, str) ( gfx_measurestr(str, t_tw, t_th); gfx_x = floor(PX(x) - t_tw); gfx_y = floor(PY(y) - t_th/2); gfx_drawstr(str); );
+function in_rect(x, y, w, h) ( mx >= x && mx < x + w && my >= y && my < y + h; );
+
+// tuning of the current mode (strings low -> high, i = 0..count-1)
+function scount() ( slider2 >= 1.5 ? slider14 : slider5; );
+function sn(i) ( slider2 >= 1.5 ? slider(15 + i) : slider(6 + i); );
+function sn_set(i, v)
+(
+  v = max(12, min(96, floor(v + 0.5)));
+  slider2 >= 1.5 ? ( slider(15 + i) = v; sliderchange(2^(14 + i)); )
+                 : ( slider(6 + i) = v; sliderchange(2^(5 + i)); );
+);
+function sc_set(n)
+(
+  slider2 >= 1.5 ? ( slider14 = max(4, min(6, n)); sliderchange(slider14); )
+                 : ( slider5 = max(4, min(8, n)); sliderchange(slider5); );
+);
+function str_add()
+(
+  t_n = scount();
+  t_n < (slider2 >= 1.5 ? 6 : 8) ? (
+    t_k = t_n;
+    loop(t_n, sn_set(t_k, sn(t_k - 1)); t_k -= 1;);
+    sn_set(0, sn(1) - 5);
+    sc_set(t_n + 1);
+  );
+);
+function str_del()
+(
+  t_n = scount();
+  t_n > 4 ? (
+    t_k = 0;
+    loop(t_n - 1, sn_set(t_k, sn(t_k + 1)); t_k += 1;);
+    sc_set(t_n - 1);
+  );
+);
+function tun_load(k)
+(
+  tun_p = TUN + k*10;
+  sc_set(tun_p[0]);
+  t_k = 0;
+  loop(tun_p[0], sn_set(t_k, tun_p[1 + t_k]); t_k += 1;);
+);
+// index of the factory tuning matching the strings, -1 = custom
+function tun_find()
+(
+  t_r = -1;
+  t_k = slider2 >= 1.5 ? 20 : 0;
+  loop(slider2 >= 1.5 ? 7 : 16,
+    tun_p = TUN + t_k*10;
+    t_ok = tun_p[0] == scount();
+    t_j = 0;
+    loop(tun_p[0], sn(t_j) != tun_p[1 + t_j] ? (t_ok = 0;); t_j += 1;);
+    t_ok && t_r < 0 ? (t_r = t_k;);
+    t_k += 1;
+  );
+  t_r;
+);
+// standard note of string i for the current string count (Ctrl-click), -1 = none
+function std_note(i)
+(
+  t_r = -1;
+  t_k = slider2 >= 1.5 ? 20 : 0;
+  loop(slider2 >= 1.5 ? 7 : 16,
+    tun_p = TUN + t_k*10;
+    t_r < 0 && tun_p[0] == scount() ? (t_r = tun_p[1 + i];);
+    t_k += 1;
+  );
+  t_r;
+);
+function tun_name(k)
+(
+  k == 0 ? strcpy(#tn, "Standard") : k == 1 ? strcpy(#tn, "Drop D") : k == 2 ? strcpy(#tn, "Half step down") :
+  k == 3 ? strcpy(#tn, "Whole step down") : k == 4 ? strcpy(#tn, "Drop C#") : k == 5 ? strcpy(#tn, "Drop C") :
+  k == 6 ? strcpy(#tn, "Drop B") : k == 7 ? strcpy(#tn, "DADGAD") : k == 8 ? strcpy(#tn, "Open G") :
+  k == 9 ? strcpy(#tn, "Open D") : k == 10 ? strcpy(#tn, "Open E") : k == 11 ? strcpy(#tn, "Open C") :
+  k == 12 ? strcpy(#tn, "Open A") : k == 13 ? strcpy(#tn, "7-string Standard") : k == 14 ? strcpy(#tn, "7-string Drop A") :
+  k == 15 ? strcpy(#tn, "8-string Standard") :
+  k == 20 ? strcpy(#tn, "4-string Standard") : k == 21 ? strcpy(#tn, "4-string Drop D") : k == 22 ? strcpy(#tn, "4-string Half step down") :
+  k == 23 ? strcpy(#tn, "4-string B E A D") : k == 24 ? strcpy(#tn, "5-string Standard") : k == 25 ? strcpy(#tn, "5-string Drop A") :
+  k == 26 ? strcpy(#tn, "6-string Standard") : strcpy(#tn, "Custom");
+);
+function str_x0() ( 300 - (scount()*36 - 4)/2; );
+
+function note_name(n)
+(
+  t_pc = n - 12*floor(n/12);
+  g_oct = floor(n/12) - 1;
+  t_pc == 0 ? strcpy(#nn, "C") : t_pc == 1 ? strcpy(#nn, "C#") : t_pc == 2 ? strcpy(#nn, "D") :
+  t_pc == 3 ? strcpy(#nn, "D#") : t_pc == 4 ? strcpy(#nn, "E") : t_pc == 5 ? strcpy(#nn, "F") :
+  t_pc == 6 ? strcpy(#nn, "F#") : t_pc == 7 ? strcpy(#nn, "G") : t_pc == 8 ? strcpy(#nn, "G#") :
+  t_pc == 9 ? strcpy(#nn, "A") : t_pc == 10 ? strcpy(#nn, "A#") : strcpy(#nn, "B");
+);
+
+// state read by both displays
+function read_state()
+(
+  g_on = y_on;
+  g_live = y_hold < 4;
+  g_note = floor(y_disp + 0.5);
+  g_ct = (y_disp - g_note)*100;
+  g_in = abs(g_ct) <= 2;
+);
+
+function note_col()
+(
+  g_on ? ( g_in ? acc() : col(0.93, 0.93, 0.91); ) : col(0.26, 0.27, 0.28);
+  g_on && !g_live ? (gfx_a = 0.45;);
+);
+
+function cents_col(c)
+(
+  abs(c) <= 2 ? acc() : abs(c) <= 10 ? col(0.93, 0.93, 0.91) : red();
+);
+
+// meter in pixels (embedded display)
+function px_meter(x, y, w, h)
+(
+  col(0.10, 0.105, 0.115); gfx_rect(floor(x), floor(y), floor(w), max(1, floor(h)));
+  t_c = -40;
+  loop(9,
+    t_x = floor(x + w/2 + t_c/50*w/2);
+    col(0.28, 0.29, 0.31); gfx_rect(t_x, floor(y + h*0.3), 1, max(1, floor(h*0.4)));
+    t_c += 10;
+  );
+  col(0.45, 0.46, 0.48); gfx_rect(floor(x + w/2), floor(y), 1, max(1, floor(h)));
+  g_on ? (
+    t_c = max(-50, min(50, g_ct));
+    t_bw = max(2, floor(w*0.035));
+    cents_col(t_c);
+    g_in ? (gfx_a = 0.35; gfx_rect(floor(x + w/2 - w*0.04), floor(y), max(2, floor(w*0.08)), max(1, floor(h))); gfx_a = 1;);
+    !g_live ? (gfx_a = 0.45;);
+    gfx_rect(floor(x + w/2 + t_c/50*w/2 - t_bw/2), floor(y), t_bw, max(1, floor(h)));
+    gfx_a = 1;
+  );
+);
+
+// ---------------------------------------------------------------- embedded display (TCP / MCP)
+function draw_embed()
+(
+  gfx_ext_flags = gfx_ext_flags | 512;
+  e_w = gfx_w; e_h = gfx_h;
+  col(0.03, 0.033, 0.038); gfx_rect(0, 0, e_w, e_h);
+  read_state();
+  g_on ? ( note_name(g_note); sprintf(#en, "%s%d", #nn, g_oct); ) : strcpy(#en, "--");
+  e_h < e_w*0.5 ? (
+    // wide and short (track panel)
+    e_fs = max(8, min(e_h*0.8, e_w*0.2));
+    gfx_setfont(5, "Arial", floor(e_fs), 'b');
+    gfx_measurestr("C#4", t_rw, t_rh);
+    e_nw = t_rw + e_fs*0.3;
+    gfx_measurestr(#en, t_tw, t_th);
+    note_col();
+    gfx_x = floor((e_nw - t_tw)/2); gfx_y = floor((e_h - t_th)/2); gfx_drawstr(#en);
+    e_bh = max(4, e_h*0.42);
+    e_mw = 0;
+    slider3 >= 0.5 ? (
+      gfx_setfont(6, "Arial", floor(max(7, min(e_h*0.3, e_w*0.06))), 'b'); red();
+      gfx_measurestr("MUTE", t_tw, t_th); e_mw = t_tw + 6;
+      gfx_x = floor(e_w - t_tw - 3); gfx_y = floor((e_h - t_th)/2); gfx_drawstr("MUTE");
+    );
+    px_meter(e_nw + 2, (e_h - e_bh)/2, e_w - e_nw - 6 - e_mw, e_bh);
+  ) : (
+    // tall (mixer)
+    e_fs = max(8, min(e_h*0.4, e_w*0.36));
+    gfx_setfont(5, "Arial", floor(e_fs), 'b');
+    gfx_measurestr(#en, t_tw, t_th);
+    note_col();
+    gfx_x = floor((e_w - t_tw)/2); gfx_y = floor(e_h*0.33 - t_th/2); gfx_drawstr(#en);
+    e_my = e_h*0.64; e_bh = max(4, e_h*0.14);
+    px_meter(3, e_my, e_w - 6, e_bh);
+    e_ts = min(e_h*0.13, e_w*0.13);
+    e_ts >= 7 ? (
+      gfx_setfont(6, "Arial", floor(e_ts));
+      g_on ? ( sprintf(#et, "%+.0f ct", g_ct); cents_col(g_ct); ) : ( strcpy(#et, "TUNER"); col(0.35, 0.36, 0.38); );
+      slider3 >= 0.5 ? ( strcpy(#et, "MUTE"); red(); );
+      gfx_measurestr(#et, t_tw, t_th);
+      gfx_x = floor((e_w - t_tw)/2); gfx_y = floor(e_my + e_bh + (e_h - e_my - e_bh - t_th)/2); gfx_drawstr(#et);
+    );
+  );
+);
+
+// ---------------------------------------------------------------- full window
+function draw_btn(x, y, w, h, str, on)
+(
+  on ? acc() : col(0.17, 0.18, 0.19);
+  rct(x, y, w, h);
+  on ? accd() : col(0.62, 0.63, 0.65);
+  text_c(x + w/2, y + h/2, str);
+);
+
+function draw_knob(cx, cy, r, v)
+(
+  col(0.05, 0.05, 0.055); gfx_circle(PX(cx), PY(cy), r*S + 3*S, 1, 1);
+  col(0.20, 0.21, 0.22); gfx_circle(PX(cx), PY(cy), r*S, 1, 1);
+  col(0.28, 0.29, 0.30); gfx_circle(PX(cx), PY(cy), r*S, 0, 1);
+  t_a0 = -0.75*$pi; t_a1 = t_a0 + v*1.5*$pi;
+  acc();
+  t_k = 0;
+  loop(3, gfx_arc(PX(cx), PY(cy), (r + 4.5)*S + t_k*0.5, t_a0, t_a1, 1); t_k += 1;);
+  col(0.95, 0.95, 0.93);
+  gfx_line(PX(cx) + sin(t_a1)*r*S*0.35, PY(cy) - cos(t_a1)*r*S*0.35, PX(cx) + sin(t_a1)*r*S*0.9, PY(cy) - cos(t_a1)*r*S*0.9, 1);
+);
+
+function parse_num(str)
+(
+  t_len = strlen(str); t_i = 0; t_v = 0; t_neg = 0; t_dig = 0; t_dc = 0; t_sc = 0.1; t_stop = 0;
+  while (t_i < t_len && !t_stop) (
+    t_pch = str_getchar(str, t_i);
+    (t_pch >= $'0' && t_pch <= $'9') ? (
+      t_dc ? (t_v += (t_pch - $'0')*t_sc; t_sc *= 0.1;) : (t_v = t_v*10 + (t_pch - $'0'););
+      t_dig = 1;
+    ) : (t_pch == $'.' || t_pch == $',') ? (
+      t_dc = 1;
+    ) : (t_pch == $'-' && !t_dig) ? (
+      t_neg = 1;
+    ) : (t_pch == $' ') ? (
+      0;
+    ) : (
+      t_stop = 1;
+    );
+    t_i += 1;
+  );
+  t_dig ? (t_neg ? -t_v : t_v) : -100000;
+);
+
+// "C2", "f#1", "Bb3", "E" (no octave = nearest to cur); -1 = unreadable
+function parse_note(str, cur)
+(
+  t_len = strlen(str); t_i = 0;
+  while (t_i < t_len && str_getchar(str, t_i) == $' ') ( t_i += 1; );
+  t_pch = t_i < t_len ? str_getchar(str, t_i) : 0;
+  t_pch >= $'a' && t_pch <= $'z' ? (t_pch -= 32;);
+  t_pc = t_pch == $'C' ? 0 : t_pch == $'D' ? 2 : t_pch == $'E' ? 4 : t_pch == $'F' ? 5 :
+         t_pch == $'G' ? 7 : t_pch == $'A' ? 9 : t_pch == $'B' ? 11 : -100;
+  t_pc > -50 ? (
+    t_i += 1;
+    t_pch = t_i < t_len ? str_getchar(str, t_i) : 0;
+    t_pch == $'#' ? ( t_pc += 1; t_i += 1; ) : t_pch == $'b' ? ( t_pc -= 1; t_i += 1; );
+    t_neg = 0; t_dig = 0; t_oc = 0;
+    while (t_i < t_len) (
+      t_pch = str_getchar(str, t_i);
+      t_pch == $'-' && !t_dig ? ( t_neg = 1; )
+      : (t_pch >= $'0' && t_pch <= $'9') ? ( t_oc = t_oc*10 + (t_pch - $'0'); t_dig = 1; );
+      t_i += 1;
+    );
+    t_dig ? 12*((t_neg ? -t_oc : t_oc) + 1) + t_pc : t_pc + 12*floor((cur - t_pc)/12 + 0.5);
+  ) : -1;
+);
+
+function apply_entry()
+(
+  g_ed == 2 ? (
+    t_v = parse_note(#ed, sn(g_edi));
+    t_v >= 12 && t_v <= 96 ? sn_set(g_edi, t_v);
+  ) : (
+    t_v = parse_num(#ed);
+    t_v > -100000 ? ( slider1 = max(430, min(450, floor(t_v*10 + 0.5)/10)); sliderchange(slider1); );
+  );
+);
+
+function draw_full()
+(
+  S = max(0.5, min(3, min(gfx_w/600, gfx_h/340)));
+  ox = floor((gfx_w - 600*S)/2); oy = floor((gfx_h - 340*S)/2);
+  mx = (mouse_x - ox)/S; my = (mouse_y - oy)/S;
+  read_state();
+
+  // ---- keyboard entry
+  g_ed ? (
+    t_ch = gfx_getchar();
+    while (t_ch > 0) (
+      t_ch == 13 ? ( apply_entry(); g_ed = 0; ) :
+      t_ch == 27 ? ( g_ed = 0; ) :
+      t_ch == 8 ? ( strlen(#ed) > 0 ? strcpy_substr(#ed, #ed, 0, strlen(#ed) - 1); ) :
+      (t_ch >= 32 && t_ch < 127 && strlen(#ed) < 12) ? ( sprintf(#ch, "%c", t_ch); strcat(#ed, #ch); );
+      t_ch = g_ed ? gfx_getchar() : 0;
+    );
+  );
+
+  // ---- mouse
+  g_down = mouse_cap & 1;
+  g_click = g_down && !g_last;
+  g_click ? (
+    t_now = time_precise();
+    t_dbl = (t_now - g_lt) < 0.35;
+    g_lt = t_now;
+    g_ed && !in_rect(g_ex, g_ey, g_ew, g_eh) ? ( apply_entry(); g_ed = 0; );
+    // string under the mouse
+    t_hit = -1;
+    slider2 >= 0.5 ? (
+      t_x0 = str_x0(); t_i = 0;
+      loop(scount(), in_rect(t_x0 + t_i*36, 205, 32, 26) ? (t_hit = t_i;); t_i += 1;);
+    );
+    slider2 >= 0.5 && in_rect(40, 66, 190, 20) ? (
+      slider2 >= 1.5 ? (
+        t_m = gfx_showmenu("4-string Standard|4-string Drop D|4-string Half step down|4-string B E A D|5-string Standard|5-string Drop A|6-string Standard");
+        t_m > 0 ? tun_load(19 + t_m);
+      ) : (
+        t_m = gfx_showmenu("Standard|Drop D|Half step down|Whole step down|Drop C#|Drop C|Drop B|DADGAD|Open G|Open D|Open E|Open C|Open A|7-string Standard|7-string Drop A|8-string Standard");
+        t_m > 0 ? tun_load(t_m - 1);
+      );
+    ) : slider2 >= 0.5 && in_rect(str_x0() - 26, 207, 20, 22) ? ( str_del(); )
+      : slider2 >= 0.5 && in_rect(str_x0() + scount()*36 + 2, 207, 20, 22) ? ( str_add(); )
+      : t_hit >= 0 ? (
+          (mouse_cap & 4) ? ( t_v = std_note(t_hit); t_v > 0 ? sn_set(t_hit, t_v); )
+          : t_dbl && g_hit == t_hit ? (
+              g_ed = 2; g_edi = t_hit; strcpy(#ed, ""); g_drag = 0;
+              g_ex = str_x0() + t_hit*36 - 8; g_ey = 203; g_ew = 48; g_eh = 30;
+            )
+          : ( g_drag = 2; g_di = t_hit; g_dy = my; g_dv = sn(t_hit); );
+          g_hit = t_hit;
+        )
+      : in_rect(30, 22, g_tw + 2, 26) ? (
+      t_dbl ? ( slider4 = slider4 >= 0.5 ? 0 : 1; sliderchange(slider4); g_lt = 0; );
+    ) : in_rect(40, 266, 104, 28) ? ( slider2 = 0; sliderchange(slider2); )
+      : in_rect(150, 266, 84, 28) ? ( slider2 = 1; sliderchange(slider2); )
+      : in_rect(240, 266, 66, 28) ? ( slider2 = 2; sliderchange(slider2); )
+      : in_rect(480, 266, 80, 28) ? ( slider3 = slider3 >= 0.5 ? 0 : 1; sliderchange(slider3); )
+      : in_rect(368, 270, 82, 30) ? ( g_ed = 1; strcpy(#ed, ""); g_ex = 368; g_ey = 270; g_ew = 82; g_eh = 30; )
+      : in_rect(325, 264, 40, 42) ? (
+          (mouse_cap & 4) ? ( slider1 = 440; sliderchange(slider1); )
+          : t_dbl ? ( g_ed = 1; strcpy(#ed, ""); g_drag = 0; g_ex = 368; g_ey = 270; g_ew = 82; g_eh = 30; )
+          : ( g_drag = 1; g_dy = my; g_dv = slider1; );
+        );
+  );
+  g_drag == 2 && g_down ? (
+    t_v = floor(g_dv + (g_dy - my)/((mouse_cap & 8) ? 24 : 12) + 0.5);
+    t_v != sn(g_di) ? sn_set(g_di, t_v);
+  );
+  g_drag == 1 && g_down ? (
+    t_f = (mouse_cap & 8) ? 0.01 : 0.1;
+    t_v = max(430, min(450, g_dv + (g_dy - my)*t_f));
+    t_v = floor(t_v*10 + 0.5)/10;
+    t_v != slider1 ? ( slider1 = t_v; sliderchange(slider1); );
+  );
+  !g_down ? (g_drag = 0;);
+  mouse_wheel != 0 ? (
+    (in_rect(325, 264, 40, 42) || in_rect(368, 270, 82, 30)) ? (
+      t_f = (mouse_cap & 8) ? 0.1 : 1;
+      slider1 = max(430, min(450, floor((slider1 + (mouse_wheel/120)*t_f)*10 + 0.5)/10));
+      sliderchange(slider1);
+    );
+    slider2 >= 0.5 ? (
+      t_x0 = str_x0(); t_i = 0;
+      loop(scount(), in_rect(t_x0 + t_i*36, 205, 32, 26) ? sn_set(t_i, sn(t_i) + (mouse_wheel > 0 ? 1 : -1)); t_i += 1;);
+    );
+    mouse_wheel = 0;
+  );
+  g_last = g_down;
+
+  // ---- fonts
+  gfx_setfont(1, "Arial", floor(11*S));
+  gfx_setfont(2, "Arial", floor(22*S), 'b');
+  gfx_setfont(3, "Arial", floor(72*S), 'b');
+  gfx_setfont(4, "Arial", floor(20*S), 'b');
+  gfx_setfont(7, "Arial", floor(13*S), 'b');
+
+  // ---- panel
+  col(0.07, 0.07, 0.075); gfx_rect(0, 0, gfx_w, gfx_h);
+  col(0.115, 0.12, 0.13); rct(6, 6, 588, 328);
+  col(1, 1, 1); gfx_a = 0.018; t_y = 8;
+  loop(81, rct(6, t_y, 588, 1); t_y += 4;);
+  t_i = 0;
+  loop(4,
+    t_x = (t_i & 1) ? 582 : 18; t_y = (t_i & 2) ? 322 : 18;
+    col(0.21, 0.215, 0.23); gfx_circle(PX(t_x), PY(t_y), 4.5*S, 1, 1);
+    col(0.08, 0.08, 0.085); gfx_line(PX(t_x - 3), PY(t_y + 1.5), PX(t_x + 3), PY(t_y - 1.5), 1);
+    t_i += 1;
+  );
+
+  // ---- title
+  gfx_setfont(2); acc();
+  text_l(30, 34, "RMguitartuner");
+  gfx_measurestr("RMguitartuner", t_tw, t_th); g_tw = t_tw/S;
+  gfx_setfont(1); col(0.55, 0.56, 0.58);
+  text_l(30 + g_tw + 14, 35, "G U I T A R   &   B A S S   T U N E R");
+  text_r(570, 35, "ReNo Mellow");
+  acc(); rct(30, 50, 540, 1);
+
+  // ---- screen
+  col(0.025, 0.028, 0.032); rct(30, 60, 540, 180);
+  col(0.20, 0.21, 0.22); rcto(30, 60, 540, 180);
+
+  // note
+  g_on ? ( note_name(g_note); strcpy(#big, #nn); ) : strcpy(#big, "--");
+  gfx_setfont(3); note_col();
+  text_c(300, 104, #big);
+  gfx_measurestr(#big, t_nw, t_nh);
+  g_on ? (
+    gfx_setfont(4); sprintf(#oc, "%d", g_oct);
+    text_l(300 + t_nw/S/2 + 4, 122, #oc);
+  );
+
+  // flat / sharp arrows
+  t_fl = g_on && (g_ct < -2 || g_in);
+  t_sh = g_on && (g_ct > 2 || g_in);
+  t_fl ? ( g_in ? acc() : red(); g_live ? 0 : (gfx_a = 0.45;); ) : col(0.15, 0.155, 0.165);
+  gfx_triangle(PX(176), PY(90), PX(176), PY(118), PX(200), PY(104));
+  t_sh ? ( g_in ? acc() : red(); g_live ? 0 : (gfx_a = 0.45;); ) : col(0.15, 0.155, 0.165);
+  gfx_triangle(PX(424), PY(90), PX(424), PY(118), PX(400), PY(104));
+
+  // cents scale
+  t_c = -50;
+  loop(21,
+    t_x = 300 + t_c*4.6;
+    t_lg = (t_c == 0 || abs(t_c) == 25 || abs(t_c) == 50);
+    t_c == 0 ? acc() : col(0.32, 0.33, 0.35);
+    rct(t_x - 0.5, t_lg ? 150 : 155, 1, t_lg ? 26 : 16);
+    t_c += 5;
+  );
+  gfx_setfont(1); col(0.42, 0.43, 0.45);
+  text_c(70, 186, "-50"); text_c(185, 186, "-25"); text_c(300, 186, "0"); text_c(415, 186, "+25"); text_c(530, 186, "+50");
+  g_on ? (
+    t_c = max(-50, min(50, g_ct));
+    g_in ? ( acc(); gfx_a = 0.22; rct(286, 147, 28, 32); gfx_a = 1; );
+    cents_col(t_c); !g_live ? (gfx_a = 0.45;);
+    rct(300 + t_c*4.6 - 2, 146, 4, 34);
+    gfx_a = 1;
+  );
+
+  // readouts
+  gfx_setfont(7);
+  g_on ? ( sprintf(#hz, "%.2f Hz", y_hz); col(0.80, 0.80, 0.78); ) : ( strcpy(#hz, "--- Hz"); col(0.32, 0.33, 0.35); );
+  text_l(44, 218, #hz);
+  g_on ? ( sprintf(#ct, "%+.1f ct", g_ct); cents_col(g_ct); ) : ( strcpy(#ct, "--- ct"); col(0.32, 0.33, 0.35); );
+  text_r(556, 218, #ct);
+
+  // strings (guitar / bass) or target pitch (chromatic)
+  slider2 >= 0.5 ? (
+    t_cnt = scount();
+    t_best = -1; t_bd = 100; t_i = 0;
+    loop(t_cnt, t_d = abs(y_disp - sn(t_i)); t_d < t_bd ? (t_bd = t_d; t_best = t_i;); t_i += 1;);
+    g_on ? 0 : (t_best = -1;);
+    t_x0 = str_x0();
+    // tuning name + menu
+    tun_name(tun_find());
+    gfx_setfont(1); col(0.45, 0.46, 0.48); text_l(44, 76, "TUNING");
+    in_rect(40, 66, 190, 20) ? accl() : col(0.80, 0.80, 0.78);
+    gfx_setfont(7); text_l(92, 76, #tn);
+    gfx_measurestr(#tn, t_tw, t_th);
+    t_x = 92 + t_tw/S + 6;
+    gfx_triangle(PX(t_x), PY(74), PX(t_x + 8), PY(74), PX(t_x + 4), PY(79));
+    // - / +
+    t_n = t_cnt > 4; t_n ? col(0.55, 0.56, 0.58) : col(0.22, 0.23, 0.24);
+    rcto(t_x0 - 26, 207, 20, 22); text_c(t_x0 - 16, 217, "-");
+    t_n = t_cnt < (slider2 >= 1.5 ? 6 : 8); t_n ? col(0.55, 0.56, 0.58) : col(0.22, 0.23, 0.24);
+    rcto(t_x0 + t_cnt*36 + 2, 207, 20, 22); text_c(t_x0 + t_cnt*36 + 12, 217, "+");
+    t_i = 0;
+    loop(t_cnt,
+      t_bx = t_x0 + t_i*36;
+      note_name(sn(t_i)); sprintf(#sl, "%s%d", #nn, g_oct);
+      g_ed == 2 && g_edi == t_i ? (
+        col(0.025, 0.028, 0.032); rct(t_bx - 8, 205, 48, 26);
+        acc(); rcto(t_bx - 8, 205, 48, 26);
+        strcpy(#sl, #ed);
+        (time_precise()*2 - floor(time_precise()*2)) < 0.5 ? strcat(#sl, "_");
+        accl();
+      ) : t_i == t_best ? (
+        (g_in && g_note == sn(t_i)) ? ( acc(); rct(t_bx, 207, 32, 22); accd(); )
+        : ( acc(); rcto(t_bx, 207, 32, 22); accl(); );
+      ) : (
+        in_rect(t_bx, 205, 32, 26) ? col(0.42, 0.43, 0.45) : col(0.20, 0.21, 0.22);
+        rcto(t_bx, 207, 32, 22); col(0.62, 0.63, 0.65);
+      );
+      text_c(t_bx + 16, 218, #sl);
+      t_i += 1;
+    );
+  ) : (
+    gfx_setfont(1);
+    g_on ? (
+      note_name(g_note);
+      sprintf(#tg, "TARGET %s%d = %.2f Hz", #nn, g_oct, slider1*2^((g_note - 69)/12));
+      col(0.50, 0.51, 0.53);
+    ) : ( strcpy(#tg, "PLAY A NOTE"); col(0.32, 0.33, 0.35); );
+    text_c(300, 218, #tg);
+  );
+
+  // ---- controls
+  gfx_setfont(1); col(0.50, 0.51, 0.53);
+  text_l(40, 256, "MODE");
+  text_l(325, 256, "A4 REFERENCE");
+  text_l(480, 256, "OUTPUT");
+  gfx_setfont(7);
+  draw_btn(40, 266, 104, 28, "CHROMATIC", slider2 < 0.5);
+  draw_btn(150, 266, 84, 28, "GUITAR", slider2 >= 0.5 && slider2 < 1.5);
+  draw_btn(240, 266, 66, 28, "BASS", slider2 >= 1.5);
+  slider3 >= 0.5 ? draw_btn(480, 266, 80, 28, "MUTE", 1) : draw_btn(480, 266, 80, 28, "THRU", 0);
+  draw_knob(342, 284, 13, (slider1 - 430)/20);
+  g_ed == 1 ? (
+    acc(); rcto(368, 272, 82, 26);
+    strcpy(#vs, #ed);
+    (time_precise()*2 - floor(time_precise()*2)) < 0.5 ? strcat(#vs, "_");
+    accl(); text_l(374, 285, #vs);
+  ) : (
+    sprintf(#vs, "%.1f Hz", slider1);
+    col(0.88, 0.88, 0.86); text_l(374, 285, #vs);
+  );
+
+  // ---- help
+  gfx_setfont(1); col(0.40, 0.41, 0.43);
+  text_l(24, 320, "Drag/wheel = adjust  Shift = fine  Ctrl-click = default  Type: click value / double-click string  Dbl-click name = colour");
+);
+
+@slider
+srate != y_sr ? ( y_sr = srate; setup_rate(); );
+
+@block
+// lowest string of the tuning (extends the detection range for low tunings)
+y_low = 96; a_i = 0;
+slider2 >= 1.5 ? ( loop(slider14, y_low = min(y_low, slider(15 + a_i)); a_i += 1;); )
+               : ( loop(slider5, y_low = min(y_low, slider(6 + a_i)); a_i += 1;); );
+srate != y_sr ? ( y_sr = srate; setup_rate(); setup_mode(); );
+(slider2 != y_mode || y_low != y_lowp || slider1 != y_refp) ? ( y_lowp = y_low; y_refp = slider1; setup_mode(); );
+y_new >= y_hop ? ( y_new = 0; analyze(); );
+
+@sample
+sm_x = (spl0 + spl1)*0.5;
+sm_hp = hp_a*(sm_hp + sm_x - sm_x1); sm_x1 = sm_x;
+sm_v = sm_hp + 0.0000000001;
+sm_y = qa_b0*sm_v + qa_z1; qa_z1 = qa_b1*sm_v - qa_a1*sm_y + qa_z2; qa_z2 = qa_b0*sm_v - qa_a2*sm_y; sm_v = sm_y;
+sm_y = qb_b0*sm_v + qb_z1; qb_z1 = qb_b1*sm_v - qb_a1*sm_y + qb_z2; qb_z2 = qb_b0*sm_v - qb_a2*sm_y; sm_v = sm_y;
+sm_y = qc_b0*sm_v + qc_z1; qc_z1 = qc_b1*sm_v - qc_a1*sm_y + qc_z2; qc_z2 = qc_b0*sm_v - qc_a2*sm_y; sm_v = sm_y;
+sm_c += 1;
+sm_c >= dec ? (
+  sm_c = 0;
+  BUF[y_wp] = sm_v;
+  y_wp = (y_wp + 1) & (BSZ - 1);
+  y_new += 1;
+);
+slider3 >= 0.5 ? ( spl0 = 0; spl1 = 0; );
+
+@gfx 600 340
+(gfx_ext_flags & 1) ? draw_embed() : draw_full();
