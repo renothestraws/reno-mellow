@@ -1,8 +1,9 @@
 desc:RMstabilizer - ReNo Mellow momentary loudness rider
 //@author ReNo Mellow
-//@version 1.0
+//@version 1.1
 //@changelog
-//  First release.
+//  New LIGHT look-ahead mode (512 samples): anticipates big peaks. Just before a peak that would end up more than 12 dB above the target, the rider gain is pulled down (never below -RANGE) and held, then the rider goes on normally.
+//  Look-ahead is now a 3-way selector: OFF / LIGHT / FULL. Existing projects keep their setting (On = FULL, 400 ms).
 //@about
 //  # RMstabilizer
 //  Gain rider that keeps the momentary loudness (ITU-R BS.1770 / EBU R128, K-weighting, 400 ms window) as close as possible to a target value.
@@ -12,7 +13,10 @@ desc:RMstabilizer - ReNo Mellow momentary loudness rider
 //  - ANALYSIS GATE: the threshold filters what the loudness meter analyses; it never mutes the sound. Below the threshold the gain is not applied (0 dB): silences, breaths and bleed stay untouched. The rider keeps its value for the next phrase.
 //  - LISTEN: hear the gated signal while setting the threshold. Switch it off when done.
 //  - The fader shows the rider gain; it turns grey (OFF) while the gate is closed and drifts very slowly back to 0 dB (4 times slower than SPEED). It goes back to 0 dB at each start of playback or recording. RESET (under the fader, or double-click / Ctrl-click the fader) does it by hand.
-//  - LOOK-AHEAD (optional): the plug-in measures 400 ms ahead of what you hear, so the gain moves before the level changes. Adds 400 ms of latency (compensated by REAPER). Off by default: zero latency.
+//  - LOOK-AHEAD (optional, compensated by REAPER), 3 modes:
+//    OFF: zero latency (default).
+//    LIGHT: 512 samples ahead, for big peaks only. The loudness rider works as in OFF, but just before a peak that would come out more than 12 dB above the target, the rider gain is pulled down (never below -RANGE) and cannot rise for 50 ms, then the rider goes on normally. Adds 512 samples of latency.
+//    FULL: the loudness is measured 400 ms ahead, so the gain moves before the level changes. Adds 400 ms of latency.
 //  No clipper.
 
 slider1:-23<-36,-6,0.1>-Target (LUFS)
@@ -20,7 +24,7 @@ slider2:4.5<1,24,0.1>-Range (dB)
 slider3:600<100,3000,1>-Speed (ms)
 slider4:-50<-80,-10,0.1>-Gate threshold (dBFS)
 slider5:0<0,1,1{Off,On}>-Gate listen
-slider6:0<0,1,1{Off,On}>-Look-ahead
+slider6:0<0,2,1{Off,Full (400 ms),Light (512 samples, peaks)}>-Look-ahead
 slider7:1<0,1,1{Orange,Green}>-Theme (double-click the plug-in name)
 
 in_pin:left input
@@ -38,8 +42,14 @@ ROUT = 800000;    // K-weighted power of the output
 HIST = 1200000;   // history for the display: 4 values per point
 HN = 480;
 DLY = 1300000;   // look-ahead delay line (L, R, gate state, interleaved)
-LA_TIME = 0.4;   // look-ahead time (s)
+LA_TIME = 0.4;   // look-ahead time, FULL (s)
 lan = floor(LA_TIME*srate + 0.5);
+lal = 512;       // look-ahead, LIGHT (samples): peak anticipation
+CR_MARGIN = 12;  // LIGHT: a peak more than 12 dB above the target is a crest
+cr_c = 1 - exp(-1/(lal/5));      // the gain is down before the peak comes out
+cr_hold = lal + floor(0.05*srate); // no rise during the peak + 50 ms
+chc = 0; crg = 0; crest = 0;
+lcur = 0;
 memset(DLY, 0, 3*lan + 3); dpos = 0; la_prev = -1;
 
 // ---------- K-weighting (ITU-R BS.1770-4) ----------
@@ -208,7 +218,11 @@ la = slider6;
 la != la_prev ? (
   memset(DLY, 0, 3*lan + 3); dpos = 0; la_prev = la;
 );
-pdc_delay = la ? lan : 0; pdc_bot_ch = 0; pdc_top_ch = 2;
+lcur = la == 1 ? lan : la == 2 ? lal : 0;   // delay length of the current mode
+pdc_delay = lcur; pdc_bot_ch = 0; pdc_top_ch = 2;
+cr_on = la == 2;
+cr_ref = 10^((tgt + CR_MARGIN)/20);   // peak level (after gain) that counts as a crest
+!cr_on ? ( chc = 0; );
 
 @sample
 x0 = spl0; x1 = spl1;
@@ -228,6 +242,22 @@ yr = y + jh1; jh1 = -2*y - ha1*yr + jh2; jh2 = y - ha2*yr;
 an = gopen && genv > thr_cl;   // counted by the meter (hold time excluded)
 pw = (yl*yl + yr*yr)*an;
 
+// ---- LIGHT: crest anticipation (the audio is delayed by 512 samples) ----
+cr_on ? (
+  pk*exp(gdb*0.11512925464970229) > cr_ref ? (
+    // gain that brings this peak back to target + 12 dB
+    gc = max(-rng, tgt + CR_MARGIN - 20*log10(pk));
+    crg = chc > 0 ? min(crg, gc) : gc;
+    chc = cr_hold;
+  );
+  chc > 0 ? (
+    chc -= 1;
+    crg < gdb ? ( gdb += (crg - gdb)*cr_c; );
+    gt = min(gt, gdb);   // the rider cannot rise during the crest
+  );
+);
+crest = chc > 0;
+
 // ---- gain ----
 gopen ? (
   gdb += (gt - gdb)*(gt < gdb ? cd : cu);
@@ -237,10 +267,10 @@ gopen ? (
 );
 // look-ahead: analysis on the incoming signal, gain on the delayed signal
 // (the gate state is delayed with the audio)
-la ? (
+lcur > 0 ? (
   d0 = DLY[dpos*3]; d1 = DLY[dpos*3 + 1]; dg = DLY[dpos*3 + 2];
   DLY[dpos*3] = x0; DLY[dpos*3 + 1] = x1; DLY[dpos*3 + 2] = gopen;
-  (dpos += 1) >= lan ? ( dpos = 0; );
+  (dpos += 1) >= lcur ? ( dpos = 0; );
 ) : ( d0 = x0; d1 = x1; dg = gopen; );
 gsm += (dg - gsm)*(dg > gsm ? gs_att : gs_rel);
 // gate closed: the gain is not applied (0 dB); the rider keeps its value for the next phrase
@@ -315,7 +345,8 @@ hk = 0; i = 1;
 loop(4, ((mx - kx(i))^2 + (my - ky(i))^2 < (kr(i) + 7)^2) ? ( hk = i; ); i += 1;);
 hv = 0; i = 1;
 loop(4, (abs(mx - kx(i)) < 44 && abs(my - (ky(i) + kr(i) + 18)) < 10) ? ( hv = i; ); i += 1;);
-in_la = mx >= 34 && mx <= 150 && my >= 352 && my <= 380;
+in_la = mx >= 34 && mx <= 196 && my >= 352 && my <= 380;
+la_hit = mx < 88 ? 0 : mx < 142 ? 2 : 1;   // OFF / LIGHT / FULL segments
 in_rst = mx >= 690 && mx <= 736 && my >= 352 && my <= 380;
 in_fad = mx >= 690 && mx <= 736 && my >= 78 && my <= 346;
 in_lst = mx >= 156 && mx <= 252 && my >= 260 && my <= 292;
@@ -334,7 +365,7 @@ lmb && !plmb ? (
       ( drag_k = hk; drag_y = my; drag_v = pget(hk); );
     ) :
     in_lst ? ( slider5 = !slider5; sliderchange(slider5); ) :
-    in_la ? ( slider6 = !slider6; sliderchange(slider6); ) :
+    in_la ? ( slider6 = la_hit; sliderchange(slider6); ) :
     (in_rst || (in_fad && (dbl || (mouse_cap & 4)))) ? ( reset_req = 1; rst_t = now; ) :
     (in_ttl && dbl) ? ( slider7 = !slider7; sliderchange(slider7); );
   );
@@ -411,16 +442,25 @@ fnt(1); col(0.50, 0.51, 0.53);
 slider5 ? ( acc(); text_l(34, 338, "LISTEN is on: switch it off when done."); ) : (
   text_l(34, 338, "Below threshold: gain not applied (0 dB).");
 );
-// LOOK-AHEAD button
-slider6 ? ( acc(); rct(34, 352, 116, 28); accd(); ) : (
-  col(0.20, 0.205, 0.22); rct(34, 352, 116, 28);
-  col(0.30, 0.31, 0.33); rct(34, 352, 116, 1); rct(34, 379, 116, 1); rct(34, 352, 1, 28); rct(149, 352, 1, 28);
-  col(0.80, 0.80, 0.82);
+// LOOK-AHEAD selector: OFF / LIGHT / FULL
+sg = 0;
+loop(3,
+  sx = 34 + sg*54;
+  sv = sg == 0 ? 0 : sg == 1 ? 2 : 1;   // slider value of this segment
+  slider6 == sv ? ( acc(); rct(sx, 352, 52, 28); accd(); ) : (
+    col(0.20, 0.205, 0.22); rct(sx, 352, 52, 28);
+    col(0.30, 0.31, 0.33); rct(sx, 352, 52, 1); rct(sx, 379, 52, 1); rct(sx, 352, 1, 28); rct(sx + 51, 352, 1, 28);
+    col(0.80, 0.80, 0.82);
+  );
+  fnt(3);
+  sg == 0 ? ( text_c(sx + 26, 366, "OFF"); ) : sg == 1 ? ( text_c(sx + 26, 366, "LIGHT"); ) : ( text_c(sx + 26, 366, "FULL"); );
+  sg += 1;
 );
-fnt(3); text_c(92, 366, "LOOK-AHEAD");
+fnt(3); col(0.62, 0.63, 0.66); text_l(206, 359, "LOOK-AHEAD");
 fnt(1); col(0.50, 0.51, 0.53);
-slider6 ? ( sprintf(#v, "Anticipates %d ms (adds latency)", LA_TIME*1000); ) : ( strcpy(#v, "Off: zero latency"); );
-text_l(160, 366, #v);
+slider6 == 1 ? ( sprintf(#v, "%d ms (adds latency)", LA_TIME*1000); ) :
+slider6 == 2 ? ( sprintf(#v, "Peaks, %.1f ms latency", lal/srate*1000); ) : ( strcpy(#v, "Off: zero latency"); );
+text_l(206, 373, #v);
 
 // ---------- loudness history ----------
 gx = 344; gy = 78; gw = 334; gh = 232;
