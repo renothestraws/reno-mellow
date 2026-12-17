@@ -1,0 +1,888 @@
+desc:RMstreamer - ReNo Mellow livestream leveler
+//@author ReNo Mellow
+//@version 1.0
+//@changelog
+//  First release.
+//@about
+//  # RMstreamer
+//  Live leveler for a stream, mix-minus or recording bus: input trim, loudness rider (ITU-R BS.1770 / EBU R128, K-weighting, 400 ms momentary window), voice / music detector, vari-mu style compressor, harmonic saturation and brickwall limiter. Signal chain inspired by the open-source Livestream Leveler; original ReNo Mellow code.
+//  ## Input
+//  - TRIM (-24 to +24 dB): static level before everything (the analysis gate sees the trimmed signal). LEARN listens for 10 s (playback or armed input) and sets the trim so that the gated loudness lands on the target. Click again to cancel.
+//  ## Rider
+//  - TARGET: momentary loudness to reach (-36 to -6 LUFS, default -16).
+//  - RANGE: maximum gain correction, up or down (1 to 24 dB).
+//  - SPEED: how fast the gain follows (rise time; the gain goes down twice as fast).
+//  - ANALYSIS GATE: the threshold filters what the loudness meter analyses; it never mutes the sound. Below the threshold the gain is not applied (0 dB), so room tone is never pulled up. The rider keeps its value for the next phrase.
+//  - LISTEN: hear the gated signal while setting the threshold. Switch it off when done.
+//  - The fader shows the rider gain; grey (OFF) while the gate is closed, slowly back to 0 dB. Back to 0 dB at each start of playback or recording; RESET (or double-click / Ctrl-click the fader) by hand.
+//  - LOOK-AHEAD (optional): measures 400 ms ahead so the gain moves before the level changes. Adds 400 ms of latency (compensated by REAPER). Off by default.
+//  ## Voice
+//  - VOICE: when on, the target goes down by OFFSET (0 to 12 LU, default 6) while speech is detected. The detector (voice band energy, syllabic modulation, voicing 80-400 Hz, low-frequency content) always runs: LED, VOICE / MUSIC state and voice strip of the graph. Short pauses keep the voice state (1.5 s hold); a kick or bass entrance switches back to music at once.
+//  ## Color and limiter
+//  - COMP (0 = off): vari-mu style compression; the ratio grows with the level, the threshold follows the target. Voice: 3 ms / 120 ms, firmer. Music: 20 ms / 450 ms, gentler. Automatic make-up follows the average reduction.
+//  - DRIVE (0 = off): tube-style harmonic saturation blended with the dry signal; softer with more even harmonics on voice.
+//  - LIMIT + CEILING (-6 to -1 dB): brickwall limiter at the end of the chain. TRUE PEAK off: sample peak, zero latency. TRUE PEAK on: 4x oversampled detection, 1 ms look-ahead, about 1.2 ms of latency (compensated by REAPER).
+//  No clipper.
+
+slider1:-16<-36,-6,0.1>-Target (LUFS)
+slider2:9<1,24,0.1>-Range (dB)
+slider3:1500<100,3000,1>-Speed (ms)
+slider4:-50<-80,-10,0.1>-Gate threshold (dBFS)
+slider5:0<0,1,1{Off,On}>-Gate listen
+slider6:0<0,1,1{Off,On}>-Look-ahead
+slider7:0<-24,24,0.1>-Input trim (dB)
+slider8:1<0,1,1{Off,On}>-Voice offset
+slider9:6<0,12,0.1>-Voice offset (LU)
+slider10:3<0,10,0.1>-Comp
+slider11:0<0,10,0.1>-Drive
+slider12:1<0,1,1{Off,On}>-Limiter
+slider13:-1<-6,-1,0.1>-Ceiling (dB)
+slider14:0<0,1,1{Off,On}>-True peak (look-ahead)
+slider15:1<0,1,1{Orange,Green}>-Theme (double-click the plug-in name)
+
+in_pin:left input
+in_pin:right input
+out_pin:left output
+out_pin:right output
+
+@init
+ext_noinit = 1;
+
+// ---------- memory map ----------
+RIN = 0;          // K-weighted power of the input, gate-open samples only
+ROP = 400000;     // gate state (1 = open) for each sample of the window
+ROUT = 800000;    // K-weighted power of the output
+HIST = 1200000;   // history for the display: 5 values per point
+HN = 480;
+DLY = 1300000;   // look-ahead delay line (L, R, gate state, interleaved)
+LA_TIME = 0.4;   // look-ahead time (s)
+lan = floor(LA_TIME*srate + 0.5);
+memset(DLY, 0, 3*lan + 3); dpos = 0; la_prev = -1;
+B_VH = 1700000;  // voice detector: voice band level history (50 hops)
+B_XL = 1701000;  // limiter: input history (1024)
+B_XR = 1702048;
+B_AL = 1703072;  // limiter: audio delay (1024)
+B_AR = 1704096;
+B_HM = 1705120;  // limiter: running minimum, box average ring
+B_QI = 1706144;  // limiter: deque of indexes
+B_QV = 1707168;  // limiter: deque of values
+B_FIR = 1708192; // limiter: 4x interpolation, 3 phases x 16 taps
+B_VR = 1708300;  // voice detector: voice band at about 8 kHz (512)
+B_VV = 1708900;  // voice detector: voiced frames (25 x 20 ms)
+
+// ---------- K-weighting (ITU-R BS.1770-4) ----------
+kf = 1681.974450955533; kq = 0.7071752369554196; kk = tan($pi*kf/srate);
+kvh = 10^(3.999843853973347/20); kvb = kvh^0.4996667741545416;
+ka0 = 1 + kk/kq + kk*kk;
+kb0 = (kvh + kvb*kk/kq + kk*kk)/ka0;
+kb1 = 2*(kk*kk - kvh)/ka0;
+kb2 = (kvh - kvb*kk/kq + kk*kk)/ka0;
+ka1 = 2*(kk*kk - 1)/ka0;
+ka2 = (1 - kk/kq + kk*kk)/ka0;
+hf = 38.13547087602444; hq = 0.5003270373238773; hkk = tan($pi*hf/srate);
+ha0 = 1 + hkk/hq + hkk*hkk;
+ha1 = 2*(hkk*hkk - 1)/ha0;
+ha2 = (1 - hkk/hq + hkk*hkk)/ha0;
+
+// filter states: input L/R, output L/R (stage 1 = shelf, stage 2 = high-pass)
+il1 = il2 = ih1 = ih2 = 0; ir1 = ir2 = jh1 = jh2 = 0;
+ol1 = ol2 = oh1 = oh2 = 0; or1 = or2 = ph1 = ph2 = 0;
+
+// ---------- 400 ms window ----------
+rlen = max(1, floor(0.4*srate + 0.5));
+memset(RIN, 0, rlen); memset(ROP, 0, rlen); memset(ROUT, 0, rlen);
+widx = 0; sumin = 0; sumop = 0; sumout = 0;
+minop = 0.1*srate;   // at least 100 ms of open gate in the window to measure
+
+// ---------- analysis gate ----------
+g_att = 1 - exp(-1/(0.001*srate));
+g_rel = 1 - exp(-1/(0.015*srate));
+g_hold = floor(0.040*srate);
+gs_att = 1 - exp(-1/(0.002*srate));
+gs_rel = 1 - exp(-1/(0.080*srate));
+gwt_att = 1 - exp(-1/(0.010*srate));   // gain applied when the gate opens
+gwt_rel = 1 - exp(-1/(0.150*srate));   // back to 0 dB when the gate closes
+genv = 0; gopen = 0; ghcnt = 0; gsm = 0; gwt = 0;
+
+// ---------- rider ----------
+gdb = 0; gt = 0; act = 0; mlin = -100; mout = -100; dcnt = 0;
+memset(HIST, 0, HN*5); hpos = 0; hcnt = 0; hstep = max(1, floor(0.025*srate));
+i = 0; loop(HN, HIST[i*5] = -100; HIST[i*5+1] = -100; i += 1;);
+
+// ---------- 2.0: input trim and LEARN ----------
+trg = 1; tr_c = 1 - exp(-1/(0.02*srate));
+lrn = 0; lr_n = 0; lr_sum = 0; lr_cnt = 0; lr_done = 0; lr_msg = 0; lr_msg_t = -100;
+
+// ---------- 2.0: voice / music detector ----------
+// RBJ biquad coefficients -> q_b0, q_b1, q_b2, q_a1, q_a2 (hp = 1: high-pass, 0: low-pass)
+function rbj(hp, f, q) local(w, cs, al, a0) (
+  w = 2*$pi*f/srate; cs = cos(w); al = sin(w)/(2*q); a0 = 1 + al;
+  hp ? ( q_b0 = (1 + cs)/2/a0; q_b1 = -(1 + cs)/a0; ) : ( q_b0 = (1 - cs)/2/a0; q_b1 = (1 - cs)/a0; );
+  q_b2 = q_b0; q_a1 = -2*cs/a0; q_a2 = (1 - al)/a0;
+);
+rbj(1, 300, 0.707);  vd_hb0 = q_b0; vd_hb1 = q_b1; vd_hb2 = q_b2; vd_ha1 = q_a1; vd_ha2 = q_a2;
+rbj(0, 3400, 0.707); vd_lb0 = q_b0; vd_lb1 = q_b1; vd_lb2 = q_b2; vd_la1 = q_a1; vd_la2 = q_a2;
+rbj(0, 100, 0.707);  vd_bb0 = q_b0; vd_bb1 = q_b1; vd_bb2 = q_b2; vd_ba1 = q_a1; vd_ba2 = q_a2;
+rbj(1, 40, 0.707);   vd_fb0 = q_b0; vd_fb1 = q_b1; vd_fb2 = q_b2; vd_fa1 = q_a1; vd_fa2 = q_a2;
+vd_ec = 1 - exp(-1/(0.020*srate));
+vd_hop = max(1, floor(0.010*srate + 0.5));
+vd_h1 = vd_h2 = vd_l1 = vd_l2 = vd_b1 = vd_b2 = vd_f1s = vd_f2s = 0;
+vd_ev = vd_eb = vd_ef = 0; vd_cnt = 0; vd_pos = 0; vd_n = 0; vd_lst = 1000;
+vd_f1 = -6; vd_f3 = -10; vd_p = 0; vd_pp = 0; vd_lav = -100; vd_on = 0; vd_off = 0;
+// voicing (periodicity 80-400 Hz) on the voice band resampled at about 8 kHz
+vd_dec = max(1, floor(srate/8000 + 0.5)); vd_rt = srate/vd_dec;
+vd_lmin = floor(vd_rt/400); vd_lmax = ceil(vd_rt/80); vd_fn = floor(0.032*vd_rt);
+memset(B_VR, 0, 512); memset(B_VV, 0, 25); vd_rp = 0; vd_dc = 0; vd_vp = 0; vd_vr = 0.5; vd_par = 0;
+vstate = 0; vm = 0; vm_c = 1 - exp(-1/(0.3*srate));
+tgt_e = -16;
+
+// ---------- 2.0: compressor ----------
+cp_av = 1 - exp(-1/(0.003*srate)); cp_am = 1 - exp(-1/(0.020*srate));
+cp_rv = 1 - exp(-1/(0.120*srate)); cp_rm = 1 - exp(-1/(0.450*srate));
+cp_dc = 1 - exp(-1/(0.005*srate));
+cp_mc = 1 - exp(-1/(3*srate));
+cp_det = 0; cp_gr = 0; cp_mk = 0;
+
+// ---------- 2.0: saturation ----------
+function th(x) local(e) (
+  x > 20 ? 1 : x < -20 ? -1 : ( e = exp(2*x); (e - 1)/(e + 1); );
+);
+st_r = exp(-2*$pi*5/srate);   // DC blocker, 5 Hz
+st_p0 = st_p1 = st_y0 = st_y1 = 0;
+
+// ---------- 2.0: limiter ----------
+lm_L = max(1, floor(0.001*srate + 0.5));   // look-ahead (true peak mode)
+lm_d = lm_L + 7;                           // latency of the true peak mode
+lm_rc = 1 - exp(-1/(0.060*srate));         // release 60 ms
+// 4x interpolation: windowed sinc, 16 taps per phase, phases 1/4, 2/4, 3/4
+lm_ph = 1;
+loop(3,
+  lm_s = 0; lm_j = 0;
+  loop(16,
+    lm_t = lm_ph*0.25 - (lm_j - 7);
+    lm_h = sin($pi*lm_t)/($pi*lm_t)*(0.5 + 0.5*cos($pi*lm_t/8.5));
+    B_FIR[(lm_ph - 1)*16 + lm_j] = lm_h; lm_s += lm_h;
+    lm_j += 1;
+  );
+  lm_j = 0; loop(16, B_FIR[(lm_ph - 1)*16 + lm_j] /= lm_s; lm_j += 1;);
+  lm_ph += 1;
+);
+function lm_reset() (
+  memset(B_XL, 0, 1024); memset(B_XR, 0, 1024); memset(B_AL, 0, 1024); memset(B_AR, 0, 1024);
+  memset(B_HM, 1, lm_L); lm_bs = lm_L; lm_bp = 0;
+  lm_hd = 0; lm_tl = 0; lm_k = 0; lm_w = 0; lm_g = 1;
+);
+lm_reset(); lm_tp_prev = -1; lm_g = 1;
+d_cgr = 0; d_lg = 1; d_pk = 0;
+
+// ================= interface =================
+function col(r, g, b) ( gfx_r = r; gfx_g = g; gfx_b = b; gfx_a = 1; );
+function PX(x) ( ox + x*sc );
+function PY(y) ( oy + y*sc );
+function rct(x, y, w, h) ( gfx_rect(PX(x), PY(y), w*sc, h*sc); );
+function acc() ( slider15 ? col(0.424, 0.851, 0.780) : col(1.00, 0.58, 0.12); );
+function accl() ( slider15 ? col(0.62, 0.93, 0.87) : col(1.00, 0.70, 0.35); );
+function accd() ( slider15 ? col(0.03, 0.11, 0.10) : col(0.10, 0.06, 0.02); );
+function fnt(n) (
+  n == 1 ? gfx_setfont(1, "Arial", 12*sc) :
+  n == 2 ? gfx_setfont(2, "Arial", 26*sc, 'b') :
+  n == 3 ? gfx_setfont(3, "Arial", 11*sc, 'b') :
+  gfx_setfont(4, "Arial", 17*sc, 'b');
+);
+function text_l(x, y, str) local(w, h) ( gfx_measurestr(str, w, h); gfx_x = PX(x); gfx_y = PY(y) - h*0.5; gfx_drawstr(str); );
+function text_c(x, y, str) local(w, h) ( gfx_measurestr(str, w, h); gfx_x = PX(x) - w*0.5; gfx_y = PY(y) - h*0.5; gfx_drawstr(str); );
+function text_r(x, y, str) local(w, h) ( gfx_measurestr(str, w, h); gfx_x = PX(x) - w; gfx_y = PY(y) - h*0.5; gfx_drawstr(str); );
+
+// knobs: 1 target, 2 range, 3 speed, 4 gate threshold,
+//        5 trim, 6 voice offset, 7 comp, 8 drive, 9 ceiling
+function kx(k) (
+  k == 1 ? 92 : k == 2 ? 196 : k == 3 ? 290 : k == 4 ? 92 :
+  k == 5 ? 780 : k == 6 ? 922 : k == 7 ? 780 : k == 8 ? 846 : 912;
+);
+function ky(k) ( k <= 3 ? 142 : k == 4 ? 276 : k <= 6 ? 132 : 246 );
+function kr(k) ( k == 1 ? 34 : k <= 4 ? 26 : 22 );
+function pmin(k) ( k == 1 ? -36 : k == 2 ? 1 : k == 3 ? 100 : k == 4 ? -80 : k == 5 ? -24 : k == 9 ? -6 : 0 );
+function pmax(k) ( k == 1 ? -6 : k == 2 ? 24 : k == 3 ? 3000 : k == 4 ? -10 : k == 5 ? 24 : k == 6 ? 12 : k == 9 ? -1 : 10 );
+function pdef(k) ( k == 1 ? -16 : k == 2 ? 9 : k == 3 ? 1500 : k == 4 ? -50 : k == 6 ? 6 : k == 7 ? 3 : k == 9 ? -1 : 0 );
+function pget(k) (
+  k == 1 ? slider1 : k == 2 ? slider2 : k == 3 ? slider3 : k == 4 ? slider4 :
+  k == 5 ? slider7 : k == 6 ? slider9 : k == 7 ? slider10 : k == 8 ? slider11 : slider13;
+);
+function pset(k, v) (
+  v = max(pmin(k), min(pmax(k), v));
+  k == 3 ? ( v = floor(v + 0.5); ) : ( v = floor(v*10 + 0.5)/10; );
+  k == 1 ? ( slider1 = v; sliderchange(slider1); ) :
+  k == 2 ? ( slider2 = v; sliderchange(slider2); ) :
+  k == 3 ? ( slider3 = v; sliderchange(slider3); ) :
+  k == 4 ? ( slider4 = v; sliderchange(slider4); ) :
+  k == 5 ? ( slider7 = v; sliderchange(slider7); ) :
+  k == 6 ? ( slider9 = v; sliderchange(slider9); ) :
+  k == 7 ? ( slider10 = v; sliderchange(slider10); ) :
+  k == 8 ? ( slider11 = v; sliderchange(slider11); ) :
+  ( slider13 = v; sliderchange(slider13); );
+);
+function pnorm(k) ( (pget(k) - pmin(k))/(pmax(k) - pmin(k)) );
+function fmt_val(k) (
+  k == 1 ? sprintf(#v, "%.1f LUFS", slider1) :
+  k == 2 ? sprintf(#v, "+/- %.1f dB", slider2) :
+  k == 3 ? sprintf(#v, "%d ms", slider3) :
+  k == 4 ? sprintf(#v, "%.1f dBFS", slider4) :
+  k == 5 ? sprintf(#v, "%+.1f dB", slider7) :
+  k == 6 ? sprintf(#v, "-%.1f LU", slider9) :
+  k == 7 ? ( slider10 > 0 ? sprintf(#v, "%.1f", slider10) : strcpy(#v, "OFF"); ) :
+  k == 8 ? ( slider11 > 0 ? sprintf(#v, "%.1f", slider11) : strcpy(#v, "OFF"); ) :
+  sprintf(#v, "%.1f dB", slider13);
+);
+function vw(k) ( k <= 4 ? 44 : 32 );
+
+function draw_knob(k) local(x, y, r, n, a, i) (
+  x = kx(k); y = ky(k); r = kr(k); n = pnorm(k);
+  col(0.05, 0.05, 0.055); gfx_circle(PX(x), PY(y), (r + 7)*sc, 1, 1);
+  col(0.22, 0.23, 0.25); gfx_arc(PX(x), PY(y), (r + 4)*sc, -2.35, 2.35, 1);
+  acc(); a = -2.35 + 4.7*n;
+  // bipolar knobs (trim) light up from the centre
+  k == 5 ? (
+    i = 0; loop(3, gfx_arc(PX(x), PY(y), (r + 4)*sc - i*0.6, min(0, a), max(0, a), 1); i += 1;);
+  ) : (
+    i = 0; loop(3, gfx_arc(PX(x), PY(y), (r + 4)*sc - i*0.6, -2.35, a, 1); i += 1;);
+  );
+  col(0.17, 0.175, 0.19); gfx_circle(PX(x), PY(y), r*sc, 1, 1);
+  col(0.28, 0.29, 0.31); gfx_circle(PX(x), PY(y), r*sc, 0, 1);
+  col(0.13, 0.135, 0.145); gfx_circle(PX(x), PY(y), r*0.72*sc, 1, 1);
+  accl();
+  gfx_line(PX(x) + sin(a)*r*0.30*sc, PY(y) - cos(a)*r*0.30*sc, PX(x) + sin(a)*r*0.88*sc, PY(y) - cos(a)*r*0.88*sc, 1);
+  gfx_line(PX(x) + sin(a)*r*0.30*sc + 1, PY(y) - cos(a)*r*0.30*sc, PX(x) + sin(a)*r*0.88*sc + 1, PY(y) - cos(a)*r*0.88*sc, 1);
+);
+
+function draw_value(k) local(x, y, w, h) (
+  x = kx(k); y = ky(k) + kr(k) + 18;
+  fnt(1);
+  g_ed == k ? (
+    strcpy(#t, #ed);
+    floor(time_precise()*2) % 2 == 0 ? ( strcat(#t, "_"); );
+    gfx_measurestr(#t, w, h);
+    acc(); rct(x - vw(k), y - 9, vw(k)*2, 18);
+    accd(); text_c(x, y, #t);
+  ) : (
+    fmt_val(k); col(0.80, 0.80, 0.82); text_c(x, y, #v);
+  );
+);
+
+// button: lit = 1 -> accent
+function draw_btn(x, y, w, h, lit, str) (
+  lit ? ( acc(); rct(x, y, w, h); accd(); ) : (
+    col(0.20, 0.205, 0.22); rct(x, y, w, h);
+    col(0.30, 0.31, 0.33); rct(x, y, w, 1); rct(x, y + h - 1, w, 1); rct(x, y, 1, h); rct(x + w - 1, y, 1, h);
+    col(0.80, 0.80, 0.82);
+  );
+  fnt(3); text_c(x + w*0.5, y + h*0.5, str);
+);
+
+// keyboard entry: "12", "-18,5", "1.2s", "250ms", "3k", "off"
+function parse_ed() local(i, n, c, sg, ip, fr, fd, got, dec, mflag) (
+  n = strlen(#ed); i = 0; sg = 1; ip = 0; fr = 0; fd = 1; got = 0; dec = 0; mflag = 0;
+  p_kilo = 0; p_sec = 0; p_off = 0;
+  loop(n,
+    c = str_getchar(#ed, i);
+    (c == '-' && !got) ? ( sg = -1; ) :
+    (c >= '0' && c <= '9') ? (
+      got = 1;
+      dec ? ( fd *= 10; fr = fr*10 + (c - '0'); ) : ( ip = ip*10 + (c - '0'); );
+    ) :
+    (c == '.' || c == ',') ? ( dec = 1; ) :
+    (c == 'k' || c == 'K') ? ( p_kilo = 1; ) :
+    (c == 'o' || c == 'O') ? ( p_off = 1; ) :
+    (c == 'm' || c == 'M') ? ( mflag = 1; ) :
+    (c == 's' || c == 'S') ? ( !mflag ? ( p_sec = 1; ); );
+    i += 1;
+  );
+  p_val = sg*(ip + fr/fd);
+  p_kilo ? ( p_val *= 1000; );
+  got;
+);
+function apply_entry() local(v) (
+  parse_ed() ? (
+    v = p_val;
+    (g_ed == 3 && p_sec) ? ( v *= 1000; );
+    pset(g_ed, v);
+  ) : (
+    (p_off && (g_ed == 7 || g_ed == 8)) ? ( pset(g_ed, 0); );
+  );
+);
+
+@block
+tgt = slider1; rng = slider2; spd = slider3*0.001; lst = slider5;
+cu = 1 - exp(-1/(spd*srate));
+cd = 1 - exp(-1/(spd*0.5*srate));
+cz = 1 - exp(-1/(spd*4*srate));   // very slow return to 0 dB while the gate is closed
+thr_op = 10^(slider4/20);
+thr_cl = 10^((slider4 - 4)/20);
+gt = max(-rng, min(rng, gt));
+// 2.0 live chain
+tr_t = 10^(slider7/20);
+vo_amt = slider8 ? slider9 : 0;
+camt = slider10; cp_on = camt > 0; cp_c0 = 9 - camt*0.6;
+!cp_on ? ( cp_gr = 0; cp_mk = 0; cp_det = 0; );
+drv = slider11; st_on = drv > 0;
+st_km = 10^(drv*1.5/20); st_kv = 10^(drv*1.0/20); st_w = 0.3 + 0.045*drv;
+!st_on ? ( st_p0 = st_p1 = st_y0 = st_y1 = 0; );
+lm_on = slider12; lm_ceil = 10^(slider13/20);
+lm_tp = slider12 && slider14;
+lm_tp != lm_tp_prev ? ( lm_reset(); lm_tp_prev = lm_tp; );
+!lm_on ? ( lm_g = 1; );
+// LEARN: start / cancel (from the interface), result
+lr_req ? (
+  lrn ? ( lrn = 0; ) : ( lrn = 1; lr_n = 0; lr_sum = 0; lr_cnt = 0; lr_msg = 0; );
+  lr_req = 0;
+);
+lr_done ? (
+  lr_cnt >= 2*srate ? (
+    lr_l = -0.691 + 10*log10(max(lr_sum/lr_cnt, 0.000000000001));
+    slider7 = max(-24, min(24, floor((slider7 + tgt_e - lr_l)*10 + 0.5)/10));
+    sliderchange(slider7); tr_t = 10^(slider7/20);
+    lr_msg = 1;
+  ) : ( lr_msg = 2; );
+  lr_msg_t = time_precise(); lr_done = 0;
+);
+// reset at each start of playback / recording, or from the RESET button
+pl_on = play_state == 1 || play_state == 5;
+(pl_on && !pl_prev) ? ( reset_req = 2; );
+pl_prev = pl_on;
+reset_req ? (
+  gdb = 0; gt = 0; act = 0;
+  // start of playback: also forget the previous audio (window, filters, delay lines)
+  reset_req == 2 ? (
+    memset(RIN, 0, rlen); memset(ROP, 0, rlen); memset(ROUT, 0, rlen);
+    widx = 0; sumin = 0; sumop = 0; sumout = 0;
+    il1 = il2 = ih1 = ih2 = 0; ir1 = ir2 = jh1 = jh2 = 0;
+    ol1 = ol2 = oh1 = oh2 = 0; or1 = or2 = ph1 = ph2 = 0;
+    memset(DLY, 0, 3*lan + 3); dpos = 0;
+    genv = 0; gopen = 0; ghcnt = 0; gsm = 0; gwt = 0;
+    cp_gr = 0; cp_mk = 0; cp_det = 0;
+    st_p0 = st_p1 = st_y0 = st_y1 = 0;
+    lm_reset();
+    vd_n = 0; vd_lst = 1000;
+  );
+  reset_req = 0;
+);
+la = slider6;
+la != la_prev ? (
+  memset(DLY, 0, 3*lan + 3); dpos = 0; la_prev = la;
+);
+pdc_delay = (la ? lan : 0) + (lm_tp ? lm_d : 0); pdc_bot_ch = 0; pdc_top_ch = 2;
+
+@sample
+// ---- input trim ----
+trg += (tr_t - trg)*tr_c;
+x0 = spl0*trg; x1 = spl1*trg;
+
+// ---- analysis gate (never on the sound, except LISTEN) ----
+pk = max(abs(x0), abs(x1));
+genv += (pk - genv)*(pk > genv ? g_att : g_rel);
+genv > thr_op ? ( gopen = 1; ghcnt = g_hold; ) : (
+  genv < thr_cl ? ( ghcnt > 0 ? ( ghcnt -= 1; ) : ( gopen = 0; ); );
+);
+
+// ---- K-weighting of the input ----
+y = kb0*x0 + il1; il1 = kb1*x0 - ka1*y + il2; il2 = kb2*x0 - ka2*y;
+yl = y + ih1; ih1 = -2*y - ha1*yl + ih2; ih2 = y - ha2*yl;
+y = kb0*x1 + ir1; ir1 = kb1*x1 - ka1*y + ir2; ir2 = kb2*x1 - ka2*y;
+yr = y + jh1; jh1 = -2*y - ha1*yr + jh2; jh2 = y - ha2*yr;
+an = gopen && genv > thr_cl;   // counted by the meter (hold time excluded)
+pw = (yl*yl + yr*yr)*an;
+
+// ---- LEARN: 10 s of gated loudness ----
+lrn ? (
+  lr_sum += pw; lr_cnt += an; lr_n += 1;
+  lr_n >= 10*srate ? ( lrn = 0; lr_done = 1; );
+);
+
+// ---- voice / music detector ----
+vd_m = (x0 + x1)*0.5;
+vd_y = vd_hb0*vd_m + vd_h1; vd_h1 = vd_hb1*vd_m - vd_ha1*vd_y + vd_h2; vd_h2 = vd_hb2*vd_m - vd_ha2*vd_y;
+vd_v = vd_lb0*vd_y + vd_l1; vd_l1 = vd_lb1*vd_y - vd_la1*vd_v + vd_l2; vd_l2 = vd_lb2*vd_y - vd_la2*vd_v;
+vd_b = vd_bb0*vd_m + vd_b1; vd_b1 = vd_bb1*vd_m - vd_ba1*vd_b + vd_b2; vd_b2 = vd_bb2*vd_m - vd_ba2*vd_b;
+vd_f = vd_fb0*vd_m + vd_f1s; vd_f1s = vd_fb1*vd_m - vd_fa1*vd_f + vd_f2s; vd_f2s = vd_fb2*vd_m - vd_fa2*vd_f;
+vd_ev += (vd_v*vd_v - vd_ev)*vd_ec;
+vd_eb += (vd_b*vd_b - vd_eb)*vd_ec;
+vd_ef += (vd_f*vd_f - vd_ef)*vd_ec;
+(vd_dc += 1) >= vd_dec ? ( vd_dc = 0; B_VR[vd_rp] = vd_v; vd_rp = (vd_rp + 1) % 512; );
+(vd_cnt += 1) >= vd_hop ? (
+  vd_cnt = 0;
+  gopen ? ( vd_lst = 0; ) : ( vd_lst += 1; );   // 10 ms hops since the gate was last open
+  vd_lst < 100 ? (
+    vd_vdb = 10*log10(vd_ev + 0.000000000001);
+    vd_fdb = 10*log10(vd_ef + 0.000000000001);
+    vd_bdb = 10*log10(vd_eb + 0.000000000001);
+    // syllabic modulation: spread of the voice band level over the last 500 ms (pauses included)
+    B_VH[vd_pos] = vd_vdb; vd_pos = (vd_pos + 1) % 50; vd_n = min(50, vd_n + 1);
+    vd_mx = -200; vd_i = 0; loop(vd_n, vd_mx = max(vd_mx, B_VH[vd_i]); vd_i += 1;);
+    vd_s1 = 0; vd_s2 = 0; vd_i = 0;
+    loop(vd_n, vd_q = max(B_VH[vd_i], vd_mx - 30); vd_s1 += vd_q; vd_s2 += vd_q*vd_q; vd_i += 1;);
+    vd_sd = sqrt(max(0, vd_s2/vd_n - (vd_s1/vd_n)*(vd_s1/vd_n)));
+    // voicing every 20 ms: normalised autocorrelation peak of the last 32 ms
+    (vd_par = !vd_par) ? (
+      vd_r0 = 0; vd_i = 0;
+      loop(vd_fn, vd_q = B_VR[(vd_rp + 511 - vd_i) % 512]; vd_r0 += vd_q*vd_q; vd_i += 1;);
+      vd_hx = 0; vd_lg = vd_lmin;
+      loop(vd_lmax - vd_lmin + 1,
+        vd_ra = 0; vd_rb = 0; vd_i = 0;
+        loop(vd_fn,
+          vd_q = B_VR[(vd_rp + 1023 - vd_i - vd_lg) % 512];
+          vd_ra += B_VR[(vd_rp + 511 - vd_i) % 512]*vd_q; vd_rb += vd_q*vd_q;
+          vd_i += 1;
+        );
+        vd_hx = max(vd_hx, vd_ra/sqrt(vd_r0*vd_rb + 0.000000000000000001));
+        vd_lg += 1;
+      );
+      B_VV[vd_vp] = (vd_hx > 0.45 && vd_vdb > vd_mx - 20); vd_vp = (vd_vp + 1) % 25;
+      vd_vr = 0; vd_i = 0; loop(25, vd_vr += B_VV[vd_i]; vd_i += 1;); vd_vr /= 25;
+    );
+    gopen ? (
+      vd_f1 += (vd_vdb - vd_fdb - vd_f1)*0.033;   // voice band share
+      vd_f3 += (vd_bdb - vd_fdb - vd_f3)*0.033;   // low-frequency share
+      vd_z = 1.2*(vd_f1 + 3) + 0.6*(vd_sd - 4.5) - 0.2*max(0, vd_f3 + 12) - 12*max(0, 0.3 - vd_vr);
+      vd_p = 1/(1 + exp(-max(-30, min(30, vd_z))));
+      // low-frequency surge (kick, bass entrance): back to music at once
+      vd_lav += (vd_bdb - vd_lav)*0.02;
+      (vd_bdb - vd_lav > 8 && vd_bdb - vd_fdb > -10) ? ( vd_p = 0; vd_pp = 0; vstate = 0; vd_on = 0; );
+      vd_pp += (vd_p - vd_pp)*0.1;
+      vd_pp > 0.6 ? ( vd_on += 1; vd_off = 0; vd_on >= 20 ? ( vstate = 1; ); ) :
+      vd_pp < 0.4 ? ( vd_off += 1; vd_on = 0; vd_off >= 150 ? ( vstate = 0; ); );
+    );
+  );
+);
+vm += (vstate - vm)*vm_c;
+tgt_e = tgt - vo_amt*vm;
+
+// ---- gain ----
+gopen ? (
+  gdb += (gt - gdb)*(gt < gdb ? cd : cu);
+) : (
+  // gate closed: the rider drifts back to 0 dB, 4 times slower than SPEED
+  gdb -= gdb*cz; gt = gdb;
+);
+// look-ahead: analysis on the incoming signal, gain on the delayed signal
+// (the gate state is delayed with the audio)
+la ? (
+  d0 = DLY[dpos*3]; d1 = DLY[dpos*3 + 1]; dg = DLY[dpos*3 + 2];
+  DLY[dpos*3] = x0; DLY[dpos*3 + 1] = x1; DLY[dpos*3 + 2] = gopen;
+  (dpos += 1) >= lan ? ( dpos = 0; );
+) : ( d0 = x0; d1 = x1; dg = gopen; );
+gsm += (dg - gsm)*(dg > gsm ? gs_att : gs_rel);
+// gate closed: the gain is not applied (0 dB); the rider keeps its value for the next phrase
+gwt += (dg - gwt)*(dg > gwt ? gwt_att : gwt_rel);
+geff = gdb*gwt;   // gain actually applied
+gl = exp(geff*0.11512925464970229);
+lg = lst ? gsm : 1;
+s0 = d0*gl*lg; s1 = d1*gl*lg;
+
+// ---- compressor (vari-mu style: the ratio grows with the level) ----
+cp_on ? (
+  cp_in = max(abs(s0), abs(s1));
+  cp_det += (cp_in*cp_in - cp_det)*cp_dc;
+  cp_ov = 10*log10(cp_det + 0.000000000001) + 3 - (tgt_e + 8 - camt);
+  cp_ov > 0 ? (
+    cp_cc = cp_c0*(1 - 0.3*vm);
+    cp_gt = cp_cc*log(1 + cp_ov/cp_cc) - cp_ov;
+  ) : ( cp_gt = 0; );
+  cp_gt < cp_gr ? ( cp_gr += (cp_gt - cp_gr)*(cp_am + (cp_av - cp_am)*vm); ) :
+                  ( cp_gr += (cp_gt - cp_gr)*(cp_rm + (cp_rv - cp_rm)*vm); );
+  dg ? ( cp_mk += (-cp_gr - cp_mk)*cp_mc; );   // make-up follows the average reduction (gate open)
+  cp_g = exp((cp_gr + cp_mk)*0.11512925464970229);
+  s0 *= cp_g; s1 *= cp_g;
+  d_cgr = min(d_cgr, cp_gr);
+);
+
+// ---- harmonic saturation ----
+st_on ? (
+  st_k = st_km + (st_kv - st_km)*vm;
+  st_b = 0.05 + 0.15*vm;               // asymmetry: more even harmonics on voice
+  st_tb = th(st_b); st_n = 1/(st_k*(1 - st_tb*st_tb));
+  w0 = (th(st_k*s0 + st_b) - st_tb)*st_n;
+  w1 = (th(st_k*s1 + st_b) - st_tb)*st_n;
+  s0 += (w0 - s0)*st_w; s1 += (w1 - s1)*st_w;
+  st_y0 = s0 - st_p0 + st_r*st_y0; st_p0 = s0; s0 = st_y0;
+  st_y1 = s1 - st_p1 + st_r*st_y1; st_p1 = s1; s1 = st_y1;
+);
+
+// ---- limiter ----
+lm_on ? (
+  lm_tp ? (
+    // true peak: 4x oversampled detection, 1 ms look-ahead (running minimum + box average)
+    B_XL[lm_w] = s0; B_XR[lm_w] = s1; B_AL[lm_w] = s0; B_AR[lm_w] = s1;
+    lm_c = (lm_w + 1016) % 1024;   // sample analysed = 8 samples ago
+    lm_pk = max(abs(B_XL[lm_c]), abs(B_XR[lm_c]));
+    lm_ph = 0;
+    loop(3,
+      lm_a = 0; lm_e = 0; lm_j = 0;
+      loop(16,
+        lm_x = (lm_w + 1009 + lm_j) % 1024;
+        lm_a += B_XL[lm_x]*B_FIR[lm_ph*16 + lm_j];
+        lm_e += B_XR[lm_x]*B_FIR[lm_ph*16 + lm_j];
+        lm_j += 1;
+      );
+      lm_pk = max(lm_pk, max(abs(lm_a), abs(lm_e)));
+      lm_ph += 1;
+    );
+    lm_q = lm_pk > lm_ceil ? lm_ceil/lm_pk : 1;
+    // running minimum over lm_L samples (monotonic deque)
+    while ( (lm_tl != lm_hd && B_QV[(lm_tl + 1023) % 1024] >= lm_q) ? ( lm_tl = (lm_tl + 1023) % 1024; 1; ) : 0; );
+    B_QI[lm_tl] = lm_k; B_QV[lm_tl] = lm_q; lm_tl = (lm_tl + 1) % 1024;
+    while ( B_QI[lm_hd] <= lm_k - lm_L ? ( lm_hd = (lm_hd + 1) % 1024; 1; ) : 0; );
+    lm_m = B_QV[lm_hd];
+    // box average over lm_L samples
+    lm_bs += lm_m - B_HM[lm_bp]; B_HM[lm_bp] = lm_m;
+    (lm_bp += 1) >= lm_L ? (
+      lm_bp = 0; lm_bs = 0; lm_j = 0; loop(lm_L, lm_bs += B_HM[lm_j]; lm_j += 1;);
+    );
+    lm_gb = min(1, lm_bs/lm_L);
+    lm_g = lm_gb < lm_g ? lm_gb : lm_g + (lm_gb - lm_g)*lm_rc;
+    lm_x = (lm_w + 1024 - lm_d) % 1024;
+    s0 = B_AL[lm_x]*lm_g; s1 = B_AR[lm_x]*lm_g;
+    lm_w = (lm_w + 1) % 1024; lm_k += 1;
+  ) : (
+    // sample peak, zero latency
+    lm_pk = max(abs(s0), abs(s1));
+    lm_q = lm_pk > lm_ceil ? lm_ceil/lm_pk : 1;
+    lm_g = lm_q < lm_g ? lm_q : lm_g + (lm_q - lm_g)*lm_rc;
+    s0 *= lm_g; s1 *= lm_g;
+  );
+  d_lg = min(d_lg, lm_g);
+);
+spl0 = s0; spl1 = s1;
+d_pk = max(d_pk, max(abs(s0), abs(s1)));
+
+// ---- K-weighting of the output ----
+y = kb0*spl0 + ol1; ol1 = kb1*spl0 - ka1*y + ol2; ol2 = kb2*spl0 - ka2*y;
+zl = y + oh1; oh1 = -2*y - ha1*zl + oh2; oh2 = y - ha2*zl;
+y = kb0*spl1 + or1; or1 = kb1*spl1 - ka1*y + or2; or2 = kb2*spl1 - ka2*y;
+zr = y + ph1; ph1 = -2*y - ha1*zr + ph2; ph2 = y - ha2*zr;
+po = zl*zl + zr*zr;
+
+// ---- 400 ms sliding window ----
+sumin += pw - RIN[widx]; RIN[widx] = pw;
+sumop += an - ROP[widx]; ROP[widx] = an;
+sumout += po - ROUT[widx]; ROUT[widx] = po;
+(widx += 1) >= rlen ? (
+  widx = 0; sumin = 0; sumop = 0; sumout = 0; wi = 0;
+  loop(rlen, sumin += RIN[wi]; sumop += ROP[wi]; sumout += ROUT[wi]; wi += 1;);
+);
+
+// ---- measure and set the gain target (every 64 samples) ----
+(dcnt += 1) >= 64 ? (
+  dcnt = 0;
+  (sumop >= minop && genv > thr_op) ? (
+    mlin = -0.691 + 10*log10(max(sumin/sumop, 0.000000000001));
+    gt = max(-rng, min(rng, tgt_e - mlin));
+    act = 1;
+  ) : (
+    act = 0;
+  );
+  mout = sumout > 0.000000000001*rlen ? -0.691 + 10*log10(sumout/rlen) : -100;
+);
+
+// ---- history for the display ----
+(hcnt += 1) >= hstep ? (
+  hcnt = 0;
+  HIST[hpos*5] = act ? mlin : -100;
+  HIST[hpos*5 + 1] = mout;
+  HIST[hpos*5 + 2] = geff;
+  HIST[hpos*5 + 3] = gopen;
+  HIST[hpos*5 + 4] = vstate;
+  hpos = (hpos + 1) % HN;
+);
+
+@gfx 1060 420
+sc = max(0.5, min(3, min(gfx_w/1060, gfx_h/420)));
+ox = floor((gfx_w - 1060*sc)/2); oy = floor((gfx_h - 420*sc)/2);
+mx = (mouse_x - ox)/sc; my = (mouse_y - oy)/sc;
+lmb = mouse_cap & 1;
+now = time_precise();
+
+// ---------- keyboard entry ----------
+g_ed ? (
+  while (
+    c = gfx_getchar();
+    c > 0 ? (
+      c == 13 ? ( apply_entry(); g_ed = 0; ) :
+      c == 27 ? ( g_ed = 0; ) :
+      c == 8 ? ( strlen(#ed) > 0 ? ( str_delsub(#ed, strlen(#ed) - 1, 1); ); ) :
+      (c >= 32 && c < 127 && strlen(#ed) < 12) ? ( sprintf(#ch, "%c", c); strcat(#ed, #ch); );
+    );
+    c > 0 && g_ed;
+  );
+);
+
+// ---------- mouse ----------
+hk = 0; i = 1;
+loop(9, ((mx - kx(i))^2 + (my - ky(i))^2 < (kr(i) + 7)^2) ? ( hk = i; ); i += 1;);
+hv = 0; i = 1;
+loop(9, (abs(mx - kx(i)) < vw(i) && abs(my - (ky(i) + kr(i) + 18)) < 10) ? ( hv = i; ); i += 1;);
+in_la = mx >= 34 && mx <= 150 && my >= 352 && my <= 380;
+in_rst = mx >= 690 && mx <= 736 && my >= 352 && my <= 380;
+in_fad = mx >= 690 && mx <= 736 && my >= 78 && my <= 346;
+in_lst = mx >= 156 && mx <= 252 && my >= 260 && my <= 292;
+in_ttl = mx >= 30 && mx <= 34 + t_w + 4 && my >= 18 && my <= 50;
+in_lrn = mx >= 816 && mx <= 888 && my >= 106 && my <= 130;
+in_voi = mx >= 816 && mx <= 888 && my >= 136 && my <= 160;
+in_lim = mx >= 952 && mx <= 1030 && my >= 222 && my <= 246;
+in_tp = mx >= 952 && mx <= 1030 && my >= 252 && my <= 276;
+
+lmb && !plmb ? (
+  dbl = (now - lastclk < 0.35) && abs(mx - lcx) < 6 && abs(my - lcy) < 6;
+  lastclk = now; lcx = mx; lcy = my;
+  g_ed ? (
+    hv != g_ed ? ( apply_entry(); g_ed = 0; );
+  ) : (
+    hv ? ( g_ed = hv; strcpy(#ed, ""); ) :
+    hk ? (
+      dbl ? ( g_ed = hk; strcpy(#ed, ""); drag_k = 0; ) :
+      (mouse_cap & 4) ? ( pset(hk, pdef(hk)); ) :
+      ( drag_k = hk; drag_y = my; drag_v = pget(hk); );
+    ) :
+    in_lst ? ( slider5 = !slider5; sliderchange(slider5); ) :
+    in_la ? ( slider6 = !slider6; sliderchange(slider6); ) :
+    in_lrn ? ( lr_req = 1; ) :
+    in_voi ? ( slider8 = !slider8; sliderchange(slider8); ) :
+    in_lim ? ( slider12 = !slider12; sliderchange(slider12); ) :
+    in_tp ? ( slider14 = !slider14; sliderchange(slider14); ) :
+    (in_rst || (in_fad && (dbl || (mouse_cap & 4)))) ? ( reset_req = 1; rst_t = now; ) :
+    (in_ttl && dbl) ? ( slider15 = !slider15; sliderchange(slider15); );
+  );
+);
+lmb && drag_k ? (
+  my != drag_y ? (
+    drag_v += (drag_y - my)*(pmax(drag_k) - pmin(drag_k))/200*((mouse_cap & 8) ? 0.1 : 1);
+    drag_v = max(pmin(drag_k), min(pmax(drag_k), drag_v));
+    pset(drag_k, drag_v);
+    drag_y = my;
+  );
+);
+!lmb ? ( drag_k = 0; );
+mouse_wheel != 0 ? (
+  hk ? (
+    wst = hk == 3 ? ((mouse_cap & 8) ? 1 : 50) : ((mouse_cap & 8) ? 0.1 : 0.5);
+    pset(hk, pget(hk) + (mouse_wheel > 0 ? wst : -wst));
+  );
+  mouse_wheel = 0;
+);
+plmb = lmb;
+
+// ---------- background ----------
+col(0.07, 0.07, 0.075); gfx_rect(0, 0, gfx_w, gfx_h);
+col(0.115, 0.12, 0.13); rct(8, 8, 1044, 380);
+col(0.125, 0.13, 0.14); i = 0; loop(95, rct(8, 8 + i*4, 1044, 1); i += 1;);
+col(0.20, 0.205, 0.215);
+gfx_circle(PX(18), PY(18), 4*sc, 1, 1); gfx_circle(PX(1042), PY(18), 4*sc, 1, 1);
+gfx_circle(PX(18), PY(378), 4*sc, 1, 1); gfx_circle(PX(1042), PY(378), 4*sc, 1, 1);
+col(0.09, 0.09, 0.095);
+gfx_line(PX(16), PY(18), PX(20), PY(18)); gfx_line(PX(1040), PY(18), PX(1044), PY(18));
+gfx_line(PX(16), PY(378), PX(20), PY(378)); gfx_line(PX(1040), PY(378), PX(1044), PY(378));
+
+// ---------- title ----------
+fnt(2); acc(); text_l(34, 36, "RMstreamer");
+gfx_measurestr("RMstreamer", t_w, t_h); t_w /= sc;
+t_x = 34 + t_w + 14;
+fnt(3); col(0.55, 0.56, 0.58); text_l(t_x, 39, "L I V E S T R E A M   L E V E L E R");
+fnt(1); col(0.55, 0.56, 0.58); text_r(1026, 39, "ReNo Mellow");
+acc(); rct(24, 58, 1012, 2);
+
+// ---------- rider section ----------
+fnt(3); col(0.62, 0.63, 0.66);
+text_l(34, 78, "RIDER");
+col(0.22, 0.23, 0.25); rct(80, 78, 248, 1);
+fnt(3); col(0.75, 0.76, 0.78);
+text_c(kx(1), ky(1) - kr(1) - 16, "TARGET");
+text_c(kx(2), ky(2) - kr(2) - 16, "RANGE");
+text_c(kx(3), ky(3) - kr(3) - 16, "SPEED");
+draw_knob(1); draw_knob(2); draw_knob(3);
+draw_value(1); draw_value(2); draw_value(3);
+
+// ---------- gate section ----------
+fnt(3); col(0.62, 0.63, 0.66);
+text_l(34, 214, "ANALYSIS GATE");
+col(0.22, 0.23, 0.25); rct(132, 214, 196, 1);
+fnt(3); col(0.75, 0.76, 0.78);
+text_c(kx(4), ky(4) - kr(4) - 16, "THRESHOLD");
+draw_knob(4); draw_value(4);
+draw_btn(156, 260, 96, 32, slider5, "LISTEN");
+// gate LED
+gopen ? ( acc(); ) : ( col(0.20, 0.20, 0.21); );
+gfx_circle(PX(282), PY(276), 7*sc, 1, 1);
+col(0.05, 0.05, 0.055); gfx_circle(PX(282), PY(276), 7*sc, 0, 1);
+gopen ? ( strcpy(#gs, "OPEN"); ) : ( strcpy(#gs, "CLOSED"); );
+fnt(1); col(0.62, 0.63, 0.66); text_c(282, 296, #gs);
+fnt(1); col(0.50, 0.51, 0.53);
+slider5 ? ( acc(); text_l(34, 338, "LISTEN is on: switch it off when done."); ) : (
+  text_l(34, 338, "Below threshold: gain not applied (0 dB).");
+);
+draw_btn(34, 352, 116, 28, slider6, "LOOK-AHEAD");
+fnt(1); col(0.50, 0.51, 0.53);
+slider6 ? ( sprintf(#v, "Anticipates %d ms (adds latency)", LA_TIME*1000); ) : ( strcpy(#v, "Off: zero latency"); );
+text_l(160, 366, #v);
+
+// ---------- loudness history ----------
+gx = 344; gy = 78; gw = 334; gh = 232;
+col(0.05, 0.05, 0.055); rct(gx, gy, gw, gh);
+fnt(1);
+v = 0;
+loop(9,
+  yy = gy + 8 + (gh - 22)*(-v)/48;
+  col(0.13, 0.135, 0.145); rct(gx + 30, yy, gw - 34, 1);
+  col(0.40, 0.41, 0.43); sprintf(#v, "%d", v); text_r(gx + 26, yy, #v);
+  v -= 6;
+);
+// target line (dashed); with VOICE on it follows the voice offset
+yy = gy + 8 + (gh - 22)*(-tgt_e)/48;
+acc(); gfx_a = 0.55;
+i = 0; loop(37, rct(gx + 30 + i*8.2, yy - 0.5, 4, 1.6); i += 1;);
+gfx_a = 1;
+// curves: IN (gated analysis, grey) and OUT (accent)
+pxl = 0; pyi = -1; pyo = -1;
+i = 0;
+loop(HN,
+  j = (hpos + i) % HN;
+  xx = gx + 31 + i*(gw - 35)/(HN - 1);
+  vi = HIST[j*5]; vo = HIST[j*5 + 1]; go = HIST[j*5 + 3]; vs = HIST[j*5 + 4];
+  // voice strip (detector) and gate strip
+  vs ? ( col(0.80, 0.80, 0.82); gfx_a = 0.55; rct(xx, gy + gh - 13, (gw - 35)/(HN - 1) + 0.6, 3); gfx_a = 1; );
+  go ? ( acc(); gfx_a = 0.6; ) : ( col(0.14, 0.145, 0.155); );
+  rct(xx, gy + gh - 8, (gw - 35)/(HN - 1) + 0.6, 5);
+  gfx_a = 1;
+  vi > -48 ? (
+    yi = gy + 8 + (gh - 22)*min(1, -vi/48);
+    pyi >= 0 ? ( col(0.62, 0.63, 0.66); gfx_line(PX(pxl), PY(pyi), PX(xx), PY(yi), 1); );
+    pyi = yi;
+  ) : ( pyi = -1; );
+  vo > -48 ? (
+    yo = gy + 8 + (gh - 22)*min(1, -vo/48);
+    pyo >= 0 ? ( acc(); gfx_line(PX(pxl), PY(pyo), PX(xx), PY(yo), 1); gfx_line(PX(pxl), PY(pyo) + 1, PX(xx), PY(yo) + 1, 1); );
+    pyo = yo;
+  ) : ( pyo = -1; );
+  pxl = xx;
+  i += 1;
+);
+// legend
+fnt(1);
+col(0.62, 0.63, 0.66); rct(gx + 150, gy + 13, 12, 2); text_l(gx + 166, gy + 14, "IN");
+acc(); rct(gx + 190, gy + 13, 12, 2); text_l(gx + 206, gy + 14, "OUT");
+acc(); gfx_a = 0.55; rct(gx + 240, gy + 13, 4, 2); rct(gx + 248, gy + 13, 4, 2); gfx_a = 1;
+col(0.62, 0.63, 0.66); text_l(gx + 258, gy + 14, "TARGET");
+text_l(gx + 34, gy + 14, "LUFS (M)");
+
+// ---------- readouts ----------
+ry = 322;
+col(0.05, 0.05, 0.055); rct(gx, ry, 108, 56); rct(gx + 113, ry, 108, 56); rct(gx + 226, ry, 108, 56);
+fnt(3); col(0.55, 0.56, 0.58);
+text_c(gx + 54, ry + 14, "IN  (GATED)"); text_c(gx + 167, ry + 14, "OUT"); text_c(gx + 280, ry + 14, "GAIN");
+fnt(4);
+act && mlin > -99 ? ( col(0.85, 0.85, 0.87); sprintf(#v, "%.1f", mlin); ) : ( col(0.40, 0.41, 0.43); strcpy(#v, "HOLD"); );
+text_c(gx + 54, ry + 37, #v);
+acc(); mout > -99 ? ( sprintf(#v, "%.1f", mout); ) : ( strcpy(#v, "-inf"); );
+text_c(gx + 167, ry + 37, #v);
+gwt > 0.5 ? ( col(0.85, 0.85, 0.87); ) : ( col(0.40, 0.41, 0.43); );
+sprintf(#v, "%+.1f dB", gdb); text_c(gx + 280, ry + 37, #v);
+
+// ---------- moving fader ----------
+fx = 690; fy = 78; fw = 46; fh = 268;
+col(0.05, 0.05, 0.055); rct(fx, fy, fw, fh);
+fc = fy + fh*0.5; fsp = fh*0.5 - 22;
+fnt(1); col(0.40, 0.41, 0.43);
+rng == floor(rng) ? ( sprintf(#v, "+%.0f", rng); ) : ( sprintf(#v, "+%.1f", rng); ); text_c(fx + fw*0.5, fy + 9, #v);
+rng == floor(rng) ? ( sprintf(#v, "-%.0f", rng); ) : ( sprintf(#v, "-%.1f", rng); ); text_c(fx + fw*0.5, fy + fh - 9, #v);
+col(0.16, 0.165, 0.175);
+rct(fx + 8, fc - fsp, 6, 1); rct(fx + 8, fc - fsp*0.5, 4, 1); rct(fx + 8, fc + fsp*0.5, 4, 1); rct(fx + 8, fc + fsp, 6, 1);
+col(0.32, 0.33, 0.35); rct(fx + 6, fc, 10, 1);
+col(0.02, 0.02, 0.025); rct(fx + fw*0.5 - 2, fc - fsp, 4, fsp*2);
+// fader = rider value; grey when inoperative (gate closed: gain not applied)
+cap = fc - fsp*max(-1, min(1, gdb/rng));
+f_on = gwt > 0.5;
+f_on ? ( acc(); ) : ( col(0.40, 0.41, 0.43); ); gfx_a = 0.45;
+cap < fc ? ( rct(fx + fw*0.5 - 2, cap, 4, fc - cap); ) : ( rct(fx + fw*0.5 - 2, fc, 4, cap - fc); );
+gfx_a = 1;
+f_on ? ( col(0.30, 0.31, 0.33); ) : ( col(0.18, 0.185, 0.195); ); rct(fx + 7, cap - 9, fw - 14, 18);
+col(0.20, 0.205, 0.22); rct(fx + 7, cap - 5, fw - 14, 1); rct(fx + 7, cap + 4, fw - 14, 1);
+f_on ? ( acc(); ) : ( col(0.45, 0.46, 0.48); ); rct(fx + 7, cap - 1, fw - 14, 2);
+!f_on ? ( fnt(3); col(0.55, 0.56, 0.58); text_c(fx + fw*0.5, cap < fc ? cap + 17 : cap - 16, "OFF"); );
+// RESET button under the fader
+draw_btn(690, 352, 46, 28, now - rst_t < 0.25, "RESET");
+
+// ================= live chain (2.0) =================
+col(0.22, 0.23, 0.25); rct(746, 78, 1, 300);
+
+// ---------- input & voice ----------
+fnt(3); col(0.62, 0.63, 0.66);
+text_l(762, 78, "INPUT & VOICE");
+col(0.22, 0.23, 0.25); rct(860, 78, 170, 1);
+fnt(3); col(0.75, 0.76, 0.78);
+text_c(kx(5), ky(5) - kr(5) - 16, "TRIM");
+text_c(kx(6), ky(6) - kr(6) - 16, "OFFSET");
+draw_knob(5); draw_value(5);
+slider8 ? ( draw_knob(6); ) : ( draw_knob(6); col(0.115, 0.12, 0.13); gfx_a = 0.5; gfx_circle(PX(kx(6)), PY(ky(6)), (kr(6) + 7)*sc, 1, 1); gfx_a = 1; );
+draw_value(6);
+// LEARN button: progress while measuring
+lrn ? (
+  col(0.20, 0.205, 0.22); rct(816, 106, 72, 24);
+  acc(); rct(816, 106, 72*min(1, lr_n/(10*srate)), 24);
+  col(0.95, 0.95, 0.96); fnt(3); text_c(852, 118, "LEARNING");
+) : ( draw_btn(816, 106, 72, 24, 0, "LEARN"); );
+draw_btn(816, 136, 72, 24, slider8, "VOICE");
+fnt(1);
+lrn ? ( col(0.62, 0.63, 0.66); sprintf(#v, "%d s  (click: stop)", ceil(10 - lr_n/srate)); text_c(852, 172, #v); ) :
+(now - lr_msg_t < 4 && lr_msg == 1) ? ( acc(); strcpy(#v, "Trim set"); text_c(852, 172, #v); ) :
+(now - lr_msg_t < 4 && lr_msg == 2) ? ( col(0.85, 0.45, 0.40); strcpy(#v, "No signal"); text_c(852, 172, #v); );
+// detector
+fnt(3); col(0.75, 0.76, 0.78); text_c(1001, 94, "DETECT");
+vstate ? ( acc(); ) : ( col(0.20, 0.20, 0.21); );
+gfx_circle(PX(1001), PY(116), 7*sc, 1, 1);
+col(0.05, 0.05, 0.055); gfx_circle(PX(1001), PY(116), 7*sc, 0, 1);
+fnt(3);
+vstate ? ( acc(); strcpy(#v, "VOICE"); ) : ( col(0.62, 0.63, 0.66); strcpy(#v, "MUSIC"); );
+vd_lst >= 100 ? ( col(0.40, 0.41, 0.43); strcpy(#v, "IDLE"); );
+text_c(1001, 138, #v);
+col(0.05, 0.05, 0.055); rct(972, 152, 58, 6);
+col(0.62, 0.63, 0.66); rct(972, 152, 58*max(0, min(1, vd_pp)), 6);
+fnt(1); col(0.50, 0.51, 0.53); text_c(1001, 172, "voice prob.");
+
+// ---------- color & limiter ----------
+fnt(3); col(0.62, 0.63, 0.66);
+text_l(762, 196, "COLOR & LIMITER");
+col(0.22, 0.23, 0.25); rct(870, 196, 160, 1);
+fnt(3); col(0.75, 0.76, 0.78);
+text_c(kx(7), ky(7) - kr(7) - 16, "COMP");
+text_c(kx(8), ky(8) - kr(8) - 16, "DRIVE");
+text_c(kx(9), ky(9) - kr(9) - 16, "CEILING");
+draw_knob(7); draw_value(7);
+draw_knob(8); draw_value(8);
+draw_knob(9);
+!slider12 ? ( col(0.115, 0.12, 0.13); gfx_a = 0.5; gfx_circle(PX(kx(9)), PY(ky(9)), (kr(9) + 7)*sc, 1, 1); gfx_a = 1; );
+draw_value(9);
+draw_btn(952, 222, 78, 24, slider12, "LIMIT");
+draw_btn(952, 252, 78, 24, slider14, "TRUE PEAK");
+fnt(1); col(0.50, 0.51, 0.53);
+lm_tp ? ( sprintf(#v, "+%.1f ms latency", lm_d/srate*1000); ) : ( strcpy(#v, "Zero latency"); );
+text_c(991, 286, #v);
+
+// ---------- live chain readouts ----------
+col(0.05, 0.05, 0.055); rct(752, ry, 92, 56); rct(848, ry, 92, 56); rct(944, ry, 92, 56);
+fnt(3); col(0.55, 0.56, 0.58);
+text_c(798, ry + 14, "COMP GR"); text_c(894, ry + 14, "LIMIT GR"); text_c(990, ry + 14, "PEAK OUT");
+fnt(4);
+// gain reduction readouts: fast attack, slow decay
+sh_c = min(sh_c, d_cgr); d_cgr = 0;
+sh_c += (0 - sh_c)*0.08;
+sh_l = min(sh_l, 20*log10(max(d_lg, 0.00001))); d_lg = 1;
+sh_l += (0 - sh_l)*0.08;
+d_pk > pk_hold || now - pk_t > 1.5 ? ( pk_hold = d_pk; pk_t = now; ); d_pk = 0;
+slider10 > 0 ? ( col(0.85, 0.85, 0.87); sprintf(#v, "%.1f", sh_c); ) : ( col(0.40, 0.41, 0.43); strcpy(#v, "OFF"); );
+text_c(798, ry + 37, #v);
+slider12 ? ( col(0.85, 0.85, 0.87); sprintf(#v, "%.1f", sh_l); ) : ( col(0.40, 0.41, 0.43); strcpy(#v, "OFF"); );
+text_c(894, ry + 37, #v);
+acc(); pk_hold > 0.00001 ? ( sprintf(#v, "%.1f", 20*log10(pk_hold)); ) : ( strcpy(#v, "-inf"); );
+text_c(990, ry + 37, #v);
+
+// ---------- bottom bar ----------
+col(0.05, 0.05, 0.055); rct(0, 396, 1060, 24);
+fnt(1); col(0.48, 0.49, 0.51);
+text_l(16, 408, "Drag: adjust  |  Shift: fine  |  Ctrl-click: default  |  Value: click = type  |  Fader: RESET or double-click  |  LEARN: 10 s, sets the trim  |  Name: colour");
