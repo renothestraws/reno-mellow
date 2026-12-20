@@ -7,7 +7,7 @@
 --     REAPER/Data/RMcustomdrums/Kits/<kit name>/ (kit.txt + one WAV per articulation).
 -- Kit format: see KIT_FORMAT in the RMcustomdrums documentation.
 
-local VERSION = "1.0"
+local VERSION = "1.0.1"
 local SR = 48000
 local EXT = "RMCD_KITBUDDY"
 local MAX_PIECES, MAX_ARTS, MAX_GROUPS = 24, 128, 8
@@ -254,14 +254,24 @@ local function read_track(tr, t0, n)
       local k0 = round((a - t0) * SR)
       local cnt = min(n - k0, round((b - a) * SR))
       if cnt > 0 then
+        -- lecture par blocs : reaper.new_array est limité à 4 194 304 valeurs
+        -- (régions longues -> « invalid size »)
         local ac = take_accessor(take)
-        local buf = reaper.new_array(cnt * nc)
-        reaper.GetAudioAccessorSamples(ac.acc, SR, nc, ac.t0 + (a - pos), cnt, buf)
-        local t = buf.table()
-        if nc == 2 then
-          for j = 1, cnt do L[k0 + j] = L[k0 + j] + t[2 * j - 1]; R[k0 + j] = R[k0 + j] + t[2 * j] end
-        else
-          for j = 1, cnt do local v = t[j]; L[k0 + j] = L[k0 + j] + v; R[k0 + j] = R[k0 + j] + v end
+        local CH = 65536
+        local buf = reaper.new_array(CH * nc)
+        local done = 0
+        while done < cnt do
+          local m = min(CH, cnt - done)
+          buf.clear()
+          reaper.GetAudioAccessorSamples(ac.acc, SR, nc, ac.t0 + (a - pos) + done / SR, m, buf)
+          local t = buf.table(1, m * nc)
+          local o = k0 + done
+          if nc == 2 then
+            for j = 1, m do L[o + j] = L[o + j] + t[2 * j - 1]; R[o + j] = R[o + j] + t[2 * j] end
+          else
+            for j = 1, m do local v = t[j]; L[o + j] = L[o + j] + v; R[o + j] = R[o + j] + v end
+          end
+          done = done + m
         end
       end
     end
