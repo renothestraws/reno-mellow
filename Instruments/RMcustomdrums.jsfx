@@ -1,8 +1,8 @@
 desc:RMcustomdrums - ReNo Mellow custom drum kit
 tags: instrument drums sampler
 //@author ReNo Mellow
-//@version 1.1.1
-//@changelog 1.1.1: RM custom kit Buddy 1.0.1 - fixed 'bad argument #1 to new_array (invalid size)' on Detect all regions with long regions (over about 43 s stereo / 87 s mono): audio is now read in blocks.
+//@version 1.1.2
+//@changelog 1.1.2: RM custom kit Buddy 1.0.5 - ANALYSE and BUILD KIT no longer read silence (REAPER returns no audio to a script running in the background: the reads are now done by the main script), so the kits are built again. The BUILD tab now says why an articulation is skipped (no hit, no mic, silent) and shows the mic read and the first hit.
 //@about Virtual drum engine without samples: every user builds his own kits from a multitrack recording in REAPER with the companion action 'RM custom kit Buddy' (one track per mic, one region per articulation, hits detected automatically). Up to 24 pieces, 128 articulations and 8 ambience groups per kit, velocity layers or round robins, 16 or 24-bit kits, hi-hat zones on CC4, chokes, velocity split (rimshots), internal mixer without effects with direct outputs, MIDI learn and note-name maps. Kits live in REAPER/Data/RMcustomdrums/Kits.
 
 in_pin:none

@@ -7,7 +7,7 @@
 --     REAPER/Data/RMcustomdrums/Kits/<kit name>/ (kit.txt + one WAV per articulation).
 -- Kit format: see KIT_FORMAT in the RMcustomdrums documentation.
 
-local VERSION = "1.0.1"
+local VERSION = "1.0.5"
 local SR = 48000
 local EXT = "RMCD_KITBUDDY"
 local MAX_PIECES, MAX_ARTS, MAX_GROUPS = 24, 128, 8
@@ -218,6 +218,7 @@ M.hit_markers = hit_markers
 
 ------------------------------------------------------------------------ lecture audio
 local acc_cache = {}
+local IN_JOB = false
 local function take_accessor(take)
   local a = acc_cache[take]
   if not a then
@@ -234,6 +235,17 @@ end
 M.release_accessors = release_accessors
 
 -- audio d'une piste sur [t0, t0 + n / SR[ : L, R (R = L si tout est mono), stéréo ?
+-- lecture d'un bloc : REAPER renvoie nil pour GetAudioAccessorSamples appelé dans une coroutine,
+-- donc pendant une tâche de fond la lecture est demandée au fil principal (run_job) par un yield.
+local function acc_block(acc, nc, t, m)
+  local function rd()
+    local buf = reaper.new_array(m * nc)
+    reaper.GetAudioAccessorSamples(acc, SR, nc, t, m, buf)
+    return buf.table()
+  end
+  if IN_JOB and coroutine.isyieldable() then return coroutine.yield({ read = rd }) end
+  return rd()
+end
 local function read_track(tr, t0, n)
   local L, R = {}, {}
   for i = 1, n do L[i] = 0.0; R[i] = 0.0 end
@@ -258,13 +270,10 @@ local function read_track(tr, t0, n)
         -- (régions longues -> « invalid size »)
         local ac = take_accessor(take)
         local CH = 65536
-        local buf = reaper.new_array(CH * nc)
         local done = 0
         while done < cnt do
           local m = min(CH, cnt - done)
-          buf.clear()
-          reaper.GetAudioAccessorSamples(ac.acc, SR, nc, ac.t0 + (a - pos) + done / SR, m, buf)
-          local t = buf.table(1, m * nc)
+          local t = acc_block(ac.acc, nc, ac.t0 + (a - pos) + done / SR, m)
           local o = k0 + done
           if nc == 2 then
             for j = 1, m do L[o + j] = L[o + j] + t[2 * j - 1]; R[o + j] = R[o + j] + t[2 * j] end
@@ -612,7 +621,12 @@ end
 local function analyze_art(a)
   local p = ST.pieces[a.piece]
   local res = { layers = {}, cut = 0, clip = 0, peak = 0 }
-  for _, sg in ipairs(segments(a)) do
+  local segs = segments(a)
+  res.nhits = #segs
+  res.nomic = #p.close == 0 and #ST.groups == 0
+  res.mics = {}
+  for _, c in ipairs(p.close) do res.mics[#res.mics + 1] = c.tr.name .. (c.side ~= "M" and (" " .. c.side) or "") end
+  for _, sg in ipairs(segs) do
     local cache = {}
     local L = { t0 = sg.t0, n = sg.n, lg = {} }
     local close = read_chans(p.close, sg.t0, sg.n, cache)
@@ -643,6 +657,12 @@ local function analyze_art(a)
     end
     if #close == 0 then L.level = refsum and rms_db(refsum, 1, 2400) or -240 end
     if pk >= 0.999 then res.clip = res.clip + 1 end
+    if not res.first then
+      -- diagnostic : premier coup, position et crête lue sur le micro de proximité
+      local ck = 0
+      for _, c in ipairs(close) do for i = 1, sg.n do local v = abs(c[i]) if v > ck then ck = v end end end
+      res.first = string.format("%.3f s, close peak %.0f dB", sg.t0, db(ck))
+    end
     if pk > res.peak then res.peak = pk end
     -- pan : image dans le premier groupe stéréo étouffé avec le proche (OH)
     for g, gr in ipairs(ST.groups) do
@@ -688,7 +708,12 @@ local function analyze_all(yield)
     A.total = A.total + r.size
     A.cut = A.cut + r.cut
     A.clip = A.clip + r.clip
-    if #r.layers == 0 then A.nolayers[#A.nolayers + 1] = a end
+    if #r.layers == 0 then
+      A.nolayers[#A.nolayers + 1] = a
+      if r.nhits == 0 then A.nohit = (A.nohit or 0) + 1
+      elseif r.nomic then A.nomic = (A.nomic or 0) + 1
+      else A.silent = (A.silent or 0) + 1 end
+    end
     if yield then yield() end
   end
   -- pan par pièce (moyenne des couches)
@@ -789,7 +814,12 @@ local function build_kit(yield)
   for i, a in ipairs(ST.arts) do
     if #A.arts[i].layers > 0 then keep[#keep + 1] = i; newidx[a] = #keep - 1 end
   end
-  if #keep == 0 then ST.status = "No hit found: detect the hits (tab 3) first."; return false end
+  if #keep == 0 then
+    if (A.nomic or 0) > 0 then ST.status = "Hits found, but no mic for these pieces: assign the tracks in tab 1 (TRACKS)."
+    elseif (A.silent or 0) > 0 then ST.status = "Hits found, but the assigned tracks are silent there: check tab 1 (TRACKS)."
+    else ST.status = "No hit found: detect the hits (tab 3) first." end
+    return false
+  end
   -- pièces gardées : celles qui ont au moins une articulation
   local pkeep, pidx = {}, {}
   for _, i in ipairs(keep) do
@@ -1048,8 +1078,12 @@ local function run_job()
   if not job then return end
   local t = reaper.time_precise()
   while job and reaper.time_precise() - t < 0.06 do
-    local ok, r = coroutine.resume(job.co)
-    if not ok then msg = "Error: " .. tostring(r); release_accessors(); job = nil; break end
+    IN_JOB = true
+    local ok, r = coroutine.resume(job.co, job.reply)
+    IN_JOB = false
+    job.reply = nil
+    if ok and type(r) == "table" and r.read and coroutine.status(job.co) ~= "dead" then job.reply = r.read()
+    elseif not ok then msg = "Error: " .. tostring(r); release_accessors(); job = nil; break end
     if coroutine.status(job.co) == "dead" then local d = job.done; job = nil; if d then d(r) end end
   end
 end
@@ -1235,7 +1269,9 @@ local function page_build()
     local warn = {}
     if A.cut > 0 then warn[#warn + 1] = A.cut .. " tails cut by the next hit (or by MAX TAIL)" end
     if A.clip > 0 then warn[#warn + 1] = A.clip .. " clipped hits" end
-    if #A.nolayers > 0 then warn[#warn + 1] = #A.nolayers .. " articulations without hits (skipped)" end
+    if (A.nohit or 0) > 0 then warn[#warn + 1] = A.nohit .. " articulations without hits (skipped)" end
+    if (A.nomic or 0) > 0 then warn[#warn + 1] = A.nomic .. " articulations without mic: see tab 1 (skipped)" end
+    if (A.silent or 0) > 0 then warn[#warn + 1] = A.silent .. " articulations silent on their tracks (skipped)" end
     if #warn > 0 then col(1, 0.6, 0.35); T(30, y + 70, "Check: " .. table.concat(warn, "   |   ")) else col(0.6, 0.8, 0.6); T(30, y + 70, "No problem found.") end
     local yy = y + 96
     font(4)
@@ -1243,11 +1279,20 @@ local function page_build()
       if yy > H - 70 then col(0.5, 0.5, 0.52); T(30, yy, "..."); break end
       local r = A.arts[i]
       local c = ((i - 1) % 2) * 480
-      if (i - 1) % 2 == 0 and i > 1 then yy = yy + 16 end
+      if (i - 1) % 2 == 0 and i > 1 then yy = yy + (((A.silent or 0) > 0) and 34 or 16) end
       col(0.75, 0.75, 0.77)
       T(30 + c, yy, fit(ST.pieces[a.piece].name .. " - " .. a.name, 220))
       col(0.55, 0.55, 0.57)
-      T(260 + c, yy, string.format("%d %s%s%s", #r.layers, r.pool == 1 and "RR" or "VEL", r.cut > 0 and ("  cut " .. r.cut) or "", r.clip > 0 and ("  clip " .. r.clip) or ""))
+      if #r.layers == 0 then
+        col(1, 0.6, 0.35)
+        T(260 + c, yy, r.nhits == 0 and "no hit" or (r.nomic and (r.nhits .. " hits, no mic") or (r.nhits .. " hits, silent")))
+        if r.nhits > 0 and not r.nomic then
+          col(0.55, 0.55, 0.57)
+          T(30 + c, yy + 15, fit("  mic: " .. (#r.mics > 0 and table.concat(r.mics, " + ") or "(ambience only)") .. "   first hit " .. (r.first or "?"), 440))
+        end
+      else
+        T(260 + c, yy, string.format("%d %s%s%s", #r.layers, r.pool == 1 and "RR" or "VEL", r.cut > 0 and ("  cut " .. r.cut) or "", r.clip > 0 and ("  clip " .. r.clip) or ""))
+      end
     end
   else
     font(4); col(0.55, 0.55, 0.57)

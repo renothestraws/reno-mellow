@@ -71,7 +71,7 @@ Glisser le fichier dans la fenêtre de REAPER pour l'installer.
 | Instruments | RM90sRockDrums Samples 1 | 1.1 | [RM90sRockDrums Samples 1.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM90sRockDrums%20Samples%201.ReaperPkg) |
 | Instruments | RM90sRockDrums Samples 2 | 1.1 | [RM90sRockDrums Samples 2.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM90sRockDrums%20Samples%202.ReaperPkg) |
 | Instruments | RM90sRockDrums Samples 3 | 1.1 | [RM90sRockDrums Samples 3.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM90sRockDrums%20Samples%203.ReaperPkg) |
-| Instruments | RMcustomdrums | 1.1.1 | [RMcustomdrums.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMcustomdrums.ReaperPkg) |
+| Instruments | RMcustomdrums | 1.1.2 | [RMcustomdrums.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMcustomdrums.ReaperPkg) |
 | Instruments | RMdrumachine | 1.12 | [RMdrumachine.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMdrumachine.ReaperPkg) |
 | Instruments | RMoneshot | 1.12 | [RMoneshot.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMoneshot.ReaperPkg) |
 | Instruments | RMsamaraDrums | 1.3 | [RMsamaraDrums.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMsamaraDrums.ReaperPkg) |
