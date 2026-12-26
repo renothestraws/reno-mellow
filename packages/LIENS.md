@@ -26,7 +26,7 @@ Glisser le fichier dans la fenêtre de REAPER pour l'installer.
 | Dynamics | RMstabilizer | 1.1 | [RMstabilizer.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMstabilizer.ReaperPkg) |
 | Dynamics | RMstreamer | 1.0 | [RMstreamer.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMstreamer.ReaperPkg) |
 | Dynamics | RMtrancegate | 1.3 | [RMtrancegate.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMtrancegate.ReaperPkg) |
-| EQ | RM1373 | 1.11 | [RM1373.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1373.ReaperPkg) |
+| EQ | RM1373 | 1.12 | [RM1373.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1373.ReaperPkg) |
 | EQ | RM1982Fletcher | 1.8 | [RM1982Fletcher.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982Fletcher.ReaperPkg) |
 | EQ | RM360 | 1.8 | [RM360.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM360.ReaperPkg) |
 | EQ | RM550b | 1.7 | [RM550b.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM550b.ReaperPkg) |

@@ -1,8 +1,8 @@
 desc:RM1373 - ReNo Mellow 1373 (Class-A Preamp EQ, 3 Mids)
 //tags: equalizer EQ preamp class-A neve-style 1073 harmonics
 //@author ReNo Mellow
-//@version 1.11
-//@changelog Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed
+//@version 1.12
+//@changelog LINE is now clearly audible: the harmonics range is much wider (subtle at -20, thick and saturated at +10), level still matched at 0 VU
 //@about Égaliseur de préampli classe A inspiré du Neve 1073, avec trois médiums au lieu d'un : shelfs Baxandall, médiums à inductance, harmoniques du LINE, phase, EQL.
 //
 // ---------------------------------------------------------------------------
@@ -26,8 +26,9 @@ desc:RM1373 - ReNo Mellow 1373 (Class-A Preamp EQ, 3 Mids)
 // HPF : 18 dB/oct (Butterworth 3e ordre), OFF / 50 / 80 / 160 / 300 Hz.
 // LINE (rouge) : n'ajoute AUCUN gain. Règle seulement la quantité
 //   d'harmoniques de l'étage classe A d'entrée (H2 + H3, saturation de flux du
-//   transfo dans le grave) : ~0,03 % à -20, ~0,3 % à 0, ~1,5 % à +10 au niveau
-//   nominal ; beaucoup plus sur des niveaux chauds.
+//   transfo dans le grave) : ~0,1 % à -20, ~1,3 % à 0, ~3,4 % à +10 au
+//   niveau nominal ; ~4 % à 0 et ~12 % à +10, 10 dB plus fort.
+//   Niveau du fondamental inchangé à 0 VU ; les crêtes sont arrondies.
 // TRANSFOS : entrée + sortie toujours actifs (coloration légère, < 0,07 % à
 //   +20 dBu à plat comme la fiche technique), coupe-bas vers 8 Hz.
 // PHASE : inverse la polarité.  EQL : bypass de l'égaliseur seul (fondu 10 ms) ;
@@ -69,6 +70,9 @@ LFC[1] = 0.0000002; LFC[2] = 0.0000001; LFC[3] = 0.000000047; LFC[4] = 0.0000000
 MDF[1] = 360; MDF[2] = 700; MDF[3] = 1600; MDF[4] = 3200; MDF[5] = 4800; MDF[6] = 7200;
 HPV[1] = 50; HPV[2] = 80; HPV[3] = 160; HPV[4] = 300;
 LNV[0] = -20; LNV[1] = -15; LNV[2] = -10; LNV[3] = -5; LNV[4] = 0; LNV[5] = 5; LNV[6] = 10;
+// LINE : attaque réelle de l'étage classe A pour chaque position (dB)
+LDV = 180;
+LDV[0] = -18; LDV[1] = -10; LDV[2] = -5; LDV[3] = -1; LDV[4] = 3; LDV[5] = 7; LDV[6] = 11;
 // position du pot d'aigu pour -16..+16 dB à 12 kHz (pas de 1 dB, calculée sur le réseau)
 HFT = 140;
 HFT[0]=0.0383;  HFT[1]=0.0562;  HFT[2]=0.0751;  HFT[3]=0.0950;  HFT[4]=0.1163;
@@ -88,8 +92,7 @@ MID_Q = 0.9;                   // Q des médiums (fixe)
 XI_A = 0.02;  XI_FC = 40;      // transfo d'entrée (toujours)
 XO_A = 0.02;  XO_FC = 30;      // transfo de sortie (toujours)
 OA_K2 = 0.0009;                // étage de sortie classe A : H2
-LN_OFS = -3.4;                 // LINE : attaque de l'étage = position + LN_OFS (dB)
-LN_BIAS = 0.05;                // asymétrie classe A (H2)
+LN_BIAS = 0.15;                // asymétrie classe A (H2)
 LN_XA = 0.5;  LN_FC = 40;      // saturation de flux pilotée par LINE (grave)
 HP_FC = 8;                     // coupe-bas des transfos
 
@@ -284,8 +287,8 @@ function chain(x) instance(pi, pl, po, nw, m1, m2, m3, hh, hq, hs, dc) local(y, 
   // étage classe A d'entrée : harmoniques seulement (gain unité)
   u = y*ln_g;
   pl += k_ln*(u - pl);
-  u = u - LN_XA*u*pl*pl;
-  y = (tanh_(u + LN_BIAS) - ln_t0)*ln_n/ln_g;
+  u = u/(1 + LN_XA*pl*pl);
+  y = (tanh_(u + LN_BIAS) - ln_t0)*ln_c;
   // HPF 18 dB/oct
   hp_on ? (
     v = (y - hs)*hp_g; l = v + hs; hs = l + v; y = y - l;
@@ -310,7 +313,7 @@ function update_params()
   out_g   = db2lin(min(max(slider15, -12), 12));
   pol     = slider12 >= 0.5 ? -1 : 1;
   eq_on   = slider13 >= 0.5;
-  ln_g    = db2lin(LNV[min(max(floor(slider1 + 0.5), 0), 6)] + LN_OFS);
+  t_ln    = LDV[min(max(floor(slider1 + 0.5), 0), 6)];
   n_lf    = min(max(floor(slider9 + 0.5), 0), 4);
   t_hf    = min(max(slider2, -16), 16);
   t_lf    = n_lf > 0 ? min(max(slider10, -16), 16) : 0;
@@ -318,6 +321,19 @@ function update_params()
   n_m2 = min(max(floor(slider5 + 0.5), 0), 6); t_m2 = n_m2 > 0 ? slider6 : 0;
   n_m3 = min(max(floor(slider7 + 0.5), 0), 6); t_m3 = n_m3 > 0 ? slider8 : 0;
   n_hp = min(max(floor(slider11 + 0.5), 0), 4);
+);
+
+// étage LINE : attaque d (dB) + compensation (fondamental inchangé à 0 VU = -18 dBFS)
+function line_calc(d) local(i, sn, acc1)
+(
+  ln_g = db2lin(d);
+  acc1 = 0; i = 0;
+  loop(64,
+    sn = sin(2*$pi*i/64);
+    acc1 += (tanh_(0.12589254*ln_g*sn + LN_BIAS) - ln_t0)*sn;
+    i += 1;
+  );
+  ln_c = 0.12589254*32/acc1;
 );
 
 function setup_rate() local(w, cw, al, k, a0)
@@ -432,9 +448,10 @@ function dist(cx,cy) ( sqrt(sqr(mx - cx) + sqr(my - cy)); );
 function set_sl(idx, v) ( v != slider(idx) ? ( slider(idx) = v; slider_automate(2^(idx-1)); ); );
 
 update_params();
-s_hf = t_hf; s_lf = t_lf; s_m1 = t_m1; s_m2 = t_m2; s_m3 = t_m3;
+s_ln = t_ln; s_hf = t_hf; s_lf = t_lf; s_m1 = t_m1; s_m2 = t_m2; s_m3 = t_m3;
 eqm = eq_on;
 setup_rate();
+line_calc(s_ln); b_ln = s_ln;
 
 @slider
 update_params();
@@ -443,6 +460,8 @@ update_params();
 (srate != rate_ok || (slider17 >= 0.5) != hq_ok) ? setup_rate();
 update_params();
 // lissage des commandes puis mise à jour des filtres
+abs(t_ln - s_ln) < 0.01 ? ( s_ln = t_ln; ) : ( s_ln += 0.35*(t_ln - s_ln); );
+s_ln != b_ln ? ( line_calc(s_ln); b_ln = s_ln; );
 s_hf += 0.35*(t_hf - s_hf); s_lf += 0.35*(t_lf - s_lf);
 s_m1 += 0.35*(t_m1 - s_m1); s_m2 += 0.35*(t_m2 - s_m2); s_m3 += 0.35*(t_m3 - s_m3);
 (dirty || abs(s_hf - b_hf) + abs(s_lf - b_lf) > 0.0001 || n_lf != lf_b) ? (
