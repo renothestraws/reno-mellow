@@ -18,6 +18,7 @@ Glisser le fichier dans la fenêtre de REAPER pour l'installer.
 | Dynamics | RM3A | 1.5 | [RM3A.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM3A.ReaperPkg) |
 | Dynamics | RM670 | 1.6 | [RM670.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM670.ReaperPkg) |
 | Dynamics | RM9000JDYN | 1.6 | [RM9000JDYN.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM9000JDYN.ReaperPkg) |
+| Dynamics | RM9000JDYNRack | 1.0 | [RM9000JDYNRack.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM9000JDYNRack.ReaperPkg) |
 | Dynamics | RMEL8 | 1.6 | [RMEL8.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMEL8.ReaperPkg) |
 | Dynamics | RMGbuss | 1.7 | [RMGbuss.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMGbuss.ReaperPkg) |
 | Dynamics | RMGbussRack | 1.0 | [RMGbussRack.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMGbussRack.ReaperPkg) |
