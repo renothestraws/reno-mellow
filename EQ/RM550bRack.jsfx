@@ -1,0 +1,820 @@
+desc:RM550b Rack - ReNo Mellow 550b Rack (Discrete 4-Band EQ, 19-inch format)
+//tags: equalizer EQ proportional-q 500-series api-style 550b rack 19-inch horizontal
+//@author ReNo Mellow
+//@version 1.0
+//@changelog First release: horizontal 19-inch rack version of RM550b, made for the bottom docker (same sound, same controls)
+//@about Version rack 19 pouces (horizontale) du RM550b, pensée pour le docker du bas de REAPER : même son, mêmes réglages. Égaliseur 4 bandes inspiré de l'API 550b : Q proportionnel réciproque calé sur les courbes d'usine, crans de gain, shelf/cloche en HF et LF, couleur ampli discret + transfo.
+//
+// ---------------------------------------------------------------------------
+// RM550b - égaliseur 4 bandes discret à "Q proportionnel", inspiré du 550b
+//
+// CALIBRATION : 0 VU = +4 dBu = -18 dBFS (0 dBFS = +22 dBu)
+//
+// BANDES (boutons concentriques : jupe = gain, capuchon bleu = fréquence)
+//   HF  : 2.5k 5k 7k 10k 12.5k 15k 20k     (cloche ou shelf)
+//   HMF : 800 1.5k 3k 5k 8k 10k 12.5k      (cloche)
+//   LMF : 75 150 180 240 500 700 1k        (cloche)
+//   LF  : 30 40 50 100 200 300 400         (cloche ou shelf)
+//   Gain par crans : 0, +/-2, 4, 6, 9, 12 dB.
+// CLOCHES : "Q proportionnel" réciproque, calé sur les courbes d'usine
+//   (à +12 dB : ~+10 dB à 1/2 octave, ~+6,7 dB à 1 octave du centre). Très
+//   larges aux petits gains, plus serrées à fond. Cut = miroir exact du boost.
+// SHELFS : pente douce du 1er ordre (~5 dB/oct), ~-3 dB du plateau sur la
+//   fréquence affichée, plateau un peu au-delà du cran (+13,4 dB à 12),
+//   comme sur les relevés d'origine.
+// IN : bypass silencieux de l'égaliseur seul (fondu 10 ms) ; la couleur reste.
+// COLOR : caractère de l'ampli discret (H2 léger, écrêtage doux très haut
+//   vers +30 dBu) et du transfo de sortie (saturation du flux dans le grave).
+//   Propre au niveau nominal, s'épaissit quand on pousse.
+// CALIB : trim d'entrée -12..+12 dB compensé en sortie. OUTPUT : volume propre.
+// Latence nulle ; bouton HQ = suréchantillonnage x2 (46 éch. de latence),
+//   utile pour les cloches très aiguës (15k / 20k) à 44,1/48 kHz.
+// SORTIE : hard-clip invisible à 0 dBFS.
+// ---------------------------------------------------------------------------
+
+slider1:5<0,10,1{-12 dB,-9 dB,-6 dB,-4 dB,-2 dB,0 dB,+2 dB,+4 dB,+6 dB,+9 dB,+12 dB}>-HF Gain
+slider2:3<0,6,1{2.5 kHz,5 kHz,7 kHz,10 kHz,12.5 kHz,15 kHz,20 kHz}>-HF Freq
+slider3:1<0,1,1{Peak,Shelf}>-HF Shape
+slider4:5<0,10,1{-12 dB,-9 dB,-6 dB,-4 dB,-2 dB,0 dB,+2 dB,+4 dB,+6 dB,+9 dB,+12 dB}>-HMF Gain
+slider5:2<0,6,1{800 Hz,1.5 kHz,3 kHz,5 kHz,8 kHz,10 kHz,12.5 kHz}>-HMF Freq
+slider6:5<0,10,1{-12 dB,-9 dB,-6 dB,-4 dB,-2 dB,0 dB,+2 dB,+4 dB,+6 dB,+9 dB,+12 dB}>-LMF Gain
+slider7:3<0,6,1{75 Hz,150 Hz,180 Hz,240 Hz,500 Hz,700 Hz,1 kHz}>-LMF Freq
+slider8:5<0,10,1{-12 dB,-9 dB,-6 dB,-4 dB,-2 dB,0 dB,+2 dB,+4 dB,+6 dB,+9 dB,+12 dB}>-LF Gain
+slider9:3<0,6,1{30 Hz,40 Hz,50 Hz,100 Hz,200 Hz,300 Hz,400 Hz}>-LF Freq
+slider10:1<0,1,1{Peak,Shelf}>-LF Shape
+slider11:1<0,1,1{Out,In}>-EQ In
+slider12:0<-12,12,0.1>-Calib (dB)
+slider13:0<-12,12,0.1>-Output (dB)
+slider14:1<0,4,1{75%,100%,125%,150%,200%}>-Size
+slider15:1<0,1,1{Off,On}>-Color
+slider16:0<0,1,1{Off,On}>-HQ (oversampling x2, 46 samples latency)
+
+in_pin:Left In
+in_pin:Right In
+out_pin:Left Out
+out_pin:Right Out
+
+@init
+// ---- Tables ------------------------------------------------------------------------
+GV = 100;   // crans de gain
+GV[0]=-12; GV[1]=-9; GV[2]=-6; GV[3]=-4; GV[4]=-2; GV[5]=0;
+GV[6]=2;   GV[7]=4;  GV[8]=6;  GV[9]=9;  GV[10]=12;
+FQ = 120;   // fréquences : bande b (0 HF, 1 HMF, 2 LMF, 3 LF) -> FQ[b*8 + i]
+FQ[0]=2500; FQ[1]=5000; FQ[2]=7000; FQ[3]=10000; FQ[4]=12500; FQ[5]=15000; FQ[6]=20000;
+FQ[8]=800;  FQ[9]=1500; FQ[10]=3000; FQ[11]=5000; FQ[12]=8000; FQ[13]=10000; FQ[14]=12500;
+FQ[16]=75;  FQ[17]=150; FQ[18]=180; FQ[19]=240; FQ[20]=500; FQ[21]=700; FQ[22]=1000;
+FQ[24]=30;  FQ[25]=40;  FQ[26]=50;  FQ[27]=100; FQ[28]=200; FQ[29]=300; FQ[30]=400;
+GA = 160;   // angles (degrés, sens horaire depuis le haut) des crans de gain
+GA[0]=-152; GA[1]=-122; GA[2]=-90; GA[3]=-56; GA[4]=-25; GA[5]=0;
+GA[6]=25;   GA[7]=56;   GA[8]=90;  GA[9]=122; GA[10]=152;
+FA = 180;   // angles des 7 positions de fréquence (comme la façade d'origine)
+FA[0]=-108; FA[1]=-148; FA[2]=180; FA[3]=148; FA[4]=112; FA[5]=88; FA[6]=62;
+
+Q0    = 1.1;    // Q de base des cloches (calé sur les courbes d'usine)
+SH_X  = 1.12;   // plateau des shelfs / cran
+SH_K  = 1.05;   // décalage de la cassure des shelfs
+C2K   = 0.0032; // H2 de l'ampli discret (~0,02 % à +4 dBu)
+CL_L  = 2.5;    // écrêtage doux de l'ampli (~+30 dBu)
+KT    = 0.09;   // saturation du flux du transfo
+FT_FC = 30;     // intégration du flux
+HP_T  = 8;      // coupe-bas du transfo
+
+// ---- Mémoire -------------------------------------------------------------------------
+SG = 300; SF = 310; TG = 320; TF = 330;
+C1P = 400; C1S = 410; C2 = 420; C3 = 430; C4P = 440; C4S = 450; CHT = 460;
+HBF = 1400; UXL = 1600; UXR = 1800; DOL = 2000; DOR = 2200; DEL = 2400; DER = 2600;
+NHB = 95; HC0 = 47; LX = 48;
+
+function db2lin(d) ( exp(d*0.11512925464970228); );
+
+// ---- Demi-bande (sinc x Kaiser) -------------------------------------------------
+function bessel_i0(x) local(s, t, k)
+(
+  s = 1; t = 1; k = 1;
+  loop(30, t *= sqr(x/(2*k)); s += t; k += 1;);
+  s;
+);
+function hb_design() local(n, m, w, beta)
+(
+  beta = 8; n = 0;
+  loop(NHB,
+    m = n - HC0;
+    w = bessel_i0(beta*sqrt(max(0, 1 - sqr(m/HC0))))/bessel_i0(beta);
+    HBF[n] = m == 0 ? 0.5 : ((abs(m) % 2) == 0 ? 0 : sin($pi*m*0.5)/($pi*m)*w);
+    n += 1;
+  );
+);
+hb_design();
+function up2(x, buf) instance(p) local(j, s, o)
+(
+  p = (p + 1) % LX;
+  buf[p] = x; buf[p + LX] = x;
+  o = buf + p + LX;
+  s = 0; j = 0;
+  loop(LX, s += HBF[2*j]*o[-j]; j += 1;);
+  up_a = 2*s;
+  up_b = o[-23];
+);
+function down2(va, vb, be, bo) instance(p) local(j, s, o)
+(
+  p = (p + 1) % LX;
+  be[p] = va; be[p + LX] = va;
+  bo[p] = vb; bo[p + LX] = vb;
+  o = bo + p + LX;
+  s = 0; j = 0;
+  loop(LX, s += HBF[2*j]*o[-j]; j += 1;);
+  s + 0.5*be[p + LX - 23];
+);
+
+// ---- Filtres -------------------------------------------------------------------------
+function bq(x, c) instance(z1, z2) local(y)
+(
+  y  = c[0]*x + z1;
+  z1 = c[1]*x - c[3]*y + z2;
+  z2 = c[2]*x - c[4]*y;
+  y;
+);
+function setc(c, b0, b1, b2, a0, a1, a2) ( c[0] = b0/a0; c[1] = b1/a0; c[2] = b2/a0; c[3] = a1/a0; c[4] = a2/a0; );
+function wof(f) ( 2*$pi*min(f, 0.45*fsn)/fsn; );
+// cloche à Q proportionnel : H(s) = (s² + s.K/Q0 + 1)/(s² + s/Q0 + 1), cut = inverse
+function c_pq(c, f, g) local(cc, k, qn, qd)
+(
+  cc = 1/tan(wof(f)*0.5); k = db2lin(abs(g));
+  qn = (g >= 0 ? k : 1)/Q0; qd = (g >= 0 ? 1 : k)/Q0;
+  setc(c, cc*cc + qn*cc + 1, 2*(1 - cc*cc), cc*cc - qn*cc + 1,
+          cc*cc + qd*cc + 1, 2*(1 - cc*cc), cc*cc - qd*cc + 1);
+);
+// shelfs du 1er ordre réciproques
+function c_ls1(c, f, g) local(t, k, a, b)
+(
+  t = tan(wof(f)*0.5); k = db2lin(abs(g));
+  a = g >= 0 ? k : 1; b = g >= 0 ? 1 : k;
+  setc(c, 1 + a*t, a*t - 1, 0, 1 + b*t, b*t - 1, 0);
+);
+function c_hs1(c, f, g) local(t, k, a, b)
+(
+  t = tan(wof(f)*0.5); k = db2lin(abs(g));
+  a = g >= 0 ? k : 1; b = g >= 0 ? 1 : k;
+  setc(c, a + t, t - a, 0, b + t, t - b, 0);
+);
+function c_hp2(c, f, q) local(w, al)
+(
+  w = wof(f); al = sin(w)/(2*q);
+  setc(c, (1 + cos(w))/2, -(1 + cos(w)), (1 + cos(w))/2, 1 + al, -2*cos(w), 1 - al);
+);
+
+// ---- Chaîne d'un canal ------------------------------------------------------------
+function chain(x) instance(h4p, h4s, h3, h2, h1p, h1s, ht, phi) local(e, p, s, y, c)
+(
+  // LF
+  p = h1p.bq(x, C1P); s = h1s.bq(x, C1S); e = p + lfsm*(s - p);
+  // LMF, HMF
+  e = h2.bq(e, C2); e = h3.bq(e, C3);
+  // HF
+  p = h4p.bq(e, C4P); s = h4s.bq(e, C4S); e = p + hfsm*(s - p);
+  y = x + eqm*(e - x);
+  // couleur : ampli discret (H2 + écrêtage doux) puis transfo de sortie
+  c = y + C2K*y*y;
+  c = c/sqrt(sqrt(1 + sqr(sqr(c/CL_L))));
+  c = ht.bq(c, CHT);
+  phi += k_phi*(c - phi);
+  c -= KT*c*phi*phi;
+  y + colm*(c - y);
+);
+
+function update_params() local(b)
+(
+  calib_g = db2lin(min(max(slider12, -12), 12));
+  calib_c = 1/calib_g;
+  out_g   = db2lin(min(max(slider13, -12), 12));
+  eq_on   = slider11 >= 0.5;
+  col_on  = slider15 >= 0.5;
+  hf_sh   = slider3 >= 0.5;
+  lf_sh   = slider10 >= 0.5;
+  TG[0] = GV[min(max(floor(slider1 + 0.5), 0), 10)];
+  TG[1] = GV[min(max(floor(slider4 + 0.5), 0), 10)];
+  TG[2] = GV[min(max(floor(slider6 + 0.5), 0), 10)];
+  TG[3] = GV[min(max(floor(slider8 + 0.5), 0), 10)];
+  TF[0] = log(FQ[0  + min(max(floor(slider2 + 0.5), 0), 6)]);
+  TF[1] = log(FQ[8  + min(max(floor(slider5 + 0.5), 0), 6)]);
+  TF[2] = log(FQ[16 + min(max(floor(slider7 + 0.5), 0), 6)]);
+  TF[3] = log(FQ[24 + min(max(floor(slider9 + 0.5), 0), 6)]);
+);
+
+function calc_coefs() local(f0, f3)
+(
+  f0 = exp(SF[0]); f3 = exp(SF[3]);
+  c_pq(C4P, f0, SG[0]);  c_hs1(C4S, f0*SH_K, SG[0]*SH_X);
+  c_pq(C3, exp(SF[1]), SG[1]);
+  c_pq(C2, exp(SF[2]), SG[2]);
+  c_pq(C1P, f3, SG[3]);  c_ls1(C1S, f3/SH_K, SG[3]*SH_X);
+);
+
+function setup_rate()
+(
+  // HQ : suréchantillonnage x2 (sous 70 kHz) avec latence ; sinon aucune latence
+  os  = (slider16 >= 0.5 && srate < 70000) ? 2 : 1;
+  fsn = srate*os;
+  pdc_delay = os == 2 ? 46 : 0; pdc_bot_ch = 0; pdc_top_ch = 2;
+  c_hp2(CHT, HP_T, 0.55);
+  k_phi = 1 - exp(-2*$pi*FT_FC/fsn);
+  k_fd  = 1 - exp(-1/(0.01*srate));
+  calc_coefs();
+  rate_ok = srate; hq_ok = slider16 >= 0.5;
+);
+
+// ---- Outils graphiques (coordonnées logiques 300 x 1060) -----------------------
+function PX(x) ( ox + x*S; );
+function PY(y) ( oy + y*S; );
+function col(r,g,b) ( gfx_r = r; gfx_g = g; gfx_b = b; gfx_a = 1; );
+function rct(x,y,w,h,f) ( gfx_rect(PX(x), PY(y), ceil(w*S), ceil(h*S), f); );
+function ln(x1,y1,x2,y2) ( gfx_line(PX(x1), PY(y1), PX(x2), PY(y2), 1); );
+function text_c(x,y,str) local(w,h) ( gfx_measurestr(str,w,h); gfx_x = PX(x) - w*0.5; gfx_y = PY(y) - h*0.5; gfx_drawstr(str); );
+function text_l(x,y,str) local(w,h) ( gfx_measurestr(str,w,h); gfx_x = PX(x); gfx_y = PY(y) - h*0.5; gfx_drawstr(str); );
+function thick(x1,y1,x2,y2,w) local(t) ( t = 0; loop(max(1, ceil(w*S)), gfx_line(PX(x1)+t, PY(y1), PX(x2)+t, PY(y2), 1); t += 1;); );
+// point à l'angle a (degrés, horaire depuis le haut)
+function apt(cx,cy,r,a) local(an) ( an = a*$pi/180; kx = cx + r*sin(an); ky = cy - r*cos(an); );
+function tri(x1,y1,x2,y2,x3,y3) ( gfx_triangle(PX(x1),PY(y1),PX(x2),PY(y2),PX(x3),PY(y3)); );
+// ailette (pointeur) en triangle effilé
+function fin(cx,cy,a,r0,r1,w) local(x1,y1,x2,y2)
+(
+  apt(cx,cy,r0,a - w); x1 = kx; y1 = ky;
+  apt(cx,cy,r0,a + w); x2 = kx; y2 = ky;
+  apt(cx,cy,r1,a);
+  tri(x1,y1,x2,y2,kx,ky);
+);
+// bouton concentrique façon 550 : jupe grise à ailettes (gain), anneau bleu + capuchon (fréquence)
+function apiknob(cx,cy,ga,fa) local(i, x1, y1)
+(
+  // ombre
+  col(0.01,0.01,0.015); gfx_circle(PX(cx+2), PY(cy+4), 37*S, 1, 1);
+  // jupe + ailettes
+  col(0.62,0.64,0.66); fin(cx,cy+1,ga,24,51,30); fin(cx,cy+1,ga+180,24,40,34);
+  col(0.86,0.87,0.88); fin(cx,cy,ga,24,50,28); fin(cx,cy,ga+180,24,39,32);
+  col(0.66,0.68,0.70); gfx_circle(PX(cx), PY(cy+1), 34*S, 1, 1);
+  col(0.88,0.89,0.90); gfx_circle(PX(cx), PY(cy), 33*S, 1, 1);
+  col(0.95,0.96,0.96); gfx_circle(PX(cx-6), PY(cy-7), 18*S, 1, 1);
+  col(0.88,0.89,0.90); gfx_circle(PX(cx), PY(cy), 26*S, 1, 1);
+  // repère du gain sur l'ailette
+  col(0.15,0.15,0.16); apt(cx,cy,30,ga); x1 = kx; y1 = ky; apt(cx,cy,47,ga); thick(x1,y1,kx,ky,1.6);
+  // anneau bleu (4 bossages) + languette de fréquence
+  col(0.08,0.40,0.62); fin(cx,cy+1,fa,18,33,26);
+  col(0.13,0.56,0.80); fin(cx,cy,fa,18,32,24);
+  i = 0; loop(4, apt(cx,cy,21,fa + 45 + i*90); gfx_circle(PX(kx), PY(ky), 5*S, 1, 1); i += 1;);
+  col(0.09,0.45,0.68); gfx_circle(PX(cx), PY(cy+1), 23*S, 1, 1);
+  col(0.13,0.56,0.80); gfx_circle(PX(cx), PY(cy), 22*S, 1, 1);
+  // capuchon gris clair
+  col(0.70,0.73,0.74); gfx_circle(PX(cx), PY(cy+1), 16*S, 1, 1);
+  col(0.86,0.89,0.89); gfx_circle(PX(cx), PY(cy), 15.5*S, 1, 1);
+  col(0.92,0.94,0.94); gfx_circle(PX(cx-3), PY(cy-4), 8*S, 1, 1);
+);
+// graduations d'une bande : gains en blanc, fréquences en bleu
+function bandscale(cx,cy,b) local(i, f)
+(
+  gfx_setfont(2); col(0.97,0.97,0.97);
+  apt(cx,cy,60,0); text_c(kx,ky,"0");
+  apt(cx,cy,60,-26); text_c(kx-3,ky,"2"); apt(cx,cy,60,26); text_c(kx+3,ky,"2");
+  apt(cx,cy,49,-14); text_c(kx,ky-2,"-"); apt(cx,cy,49,14); text_c(kx,ky-2,"+");
+  apt(cx,cy,63,-56); text_c(kx,ky,"4"); apt(cx,cy,63,56); text_c(kx,ky,"4");
+  apt(cx,cy,63,-90); text_c(kx,ky,"6"); apt(cx,cy,63,90); text_c(kx,ky,"6");
+  apt(cx,cy,63,-122); text_c(kx,ky,"9"); apt(cx,cy,63,122); text_c(kx,ky,"9");
+  apt(cx,cy,61,-155); text_c(kx-4,ky,"12"); apt(cx,cy,61,155); text_c(kx+4,ky,"12");
+  gfx_setfont(3); col(0.22,0.66,0.95);
+  i = 0;
+  loop(7,
+    f = FQ[b*8 + i];
+    f >= 1000 ? (
+      (f % 1000) == 0 ? sprintf(#s, "%dk", f/1000) : sprintf(#s, "%.1fk", f/1000);
+    ) : sprintf(#s, "%d", f);
+    apt(cx,cy, (FA[i] > 130 || FA[i] < -130) ? 86 : 92, FA[i]); text_c(kx,ky,#s);
+    i += 1;
+  );
+);
+function led(x,y,on,r,g,b)
+(
+  col(0.02,0.02,0.02); gfx_circle(PX(x), PY(y), 7*S, 1, 1);
+  on ? col(r,g,b) : col(r*0.25+0.04,g*0.25+0.03,b*0.25+0.03);
+  gfx_circle(PX(x), PY(y), 5*S, 1, 1);
+  on ? ( col(min(r+0.4,1),min(g+0.5,1),min(b+0.5,1)); gfx_circle(PX(x-1.5), PY(y-1.5), 1.6*S, 1, 1); );
+);
+function screwhole(x,y)
+(
+  col(0.97,0.97,0.97); gfx_circle(PX(x), PY(y), 9*S, 1, 1);
+  col(0.30,0.30,0.30); gfx_circle(PX(x), PY(y), 9*S, 0, 1);
+);
+// symboles : 0 shelf bas, 1 cloche, 2 shelf haut (petits)
+function sym(x,y,typ)
+(
+  col(0.97,0.97,0.97);
+  typ == 1 ? ( thick(x-8,y+4,x,y-5,1.3); thick(x,y-5,x+8,y+4,1.3); ) :
+  typ == 2 ? ( thick(x-9,y+4,x-3,y+4,1.3); thick(x-3,y+4,x+3,y-4,1.3); thick(x+3,y-4,x+9,y-4,1.3); ) :
+             ( thick(x-9,y-4,x-3,y-4,1.3); thick(x-3,y-4,x+3,y+4,1.3); thick(x+3,y+4,x+9,y+4,1.3); );
+);
+// inverseur à levier (up = cloche)
+function toggle(x,y,up)
+(
+  col(0.03,0.03,0.03); gfx_circle(PX(x), PY(y), 10*S, 1, 1);
+  col(0.62,0.63,0.65); gfx_circle(PX(x), PY(y), 8*S, 1, 1);
+  col(0.80,0.81,0.83); gfx_circle(PX(x), PY(y), 5.5*S, 1, 1);
+  col(0.90,0.91,0.92);
+  up ? ( thick(x-2,y,x-2,y-17,4); gfx_circle(PX(x), PY(y-18), 3.5*S, 1, 1); )
+     : ( thick(x-2,y,x-2,y+17,4); gfx_circle(PX(x), PY(y+18), 3.5*S, 1, 1); );
+);
+function draw_btn(x,y,w,h,on,str)
+(
+  on ? col(0.13,0.56,0.80) : col(0.17,0.17,0.19);
+  rct(x,y,w,h,1);
+  col(0.02,0.02,0.02); rct(x,y,w,h,0);
+  on ? col(0.98,0.98,0.98) : col(0.75,0.76,0.78);
+  text_c(x + w*0.5, y + h*0.5, str);
+);
+function draw_knob_s(cx,cy,r,frac) local(x1, y1, t, a)
+(
+  a = -135 + 270*frac;
+  col(0.06,0.06,0.07); gfx_circle(PX(cx), PY(cy), r*S, 1, 1);
+  col(0.35,0.36,0.38); gfx_circle(PX(cx), PY(cy), r*0.86*S, 0, 1);
+  col(0.22,0.66,0.95);
+  apt(cx,cy,r*0.15,a); x1 = kx; y1 = ky; apt(cx,cy,r*0.8,a);
+  t = 0;
+  loop(max(1, ceil(1.5*S)), gfx_line(PX(x1)+t, PY(y1), PX(kx)+t, PY(ky), 1); t += 1;);
+);
+function in_rect(x,y,w,h) ( mx >= x && mx < x+w && my >= y && my < y+h; );
+function dist(cx,cy) ( sqrt(sqr(mx - cx) + sqr(my - cy)); );
+function set_sl(idx, v) ( v != slider(idx) ? ( slider(idx) = v; slider_automate(2^(idx-1)); ); );
+
+update_params();
+b = 0; loop(4, SG[b] = TG[b]; SF[b] = TF[b]; b += 1;);
+eqm = eq_on; colm = col_on; hfsm = hf_sh; lfsm = lf_sh;
+setup_rate();
+
+@slider
+update_params();
+
+@block
+(srate != rate_ok || (slider16 >= 0.5) != hq_ok) ? setup_rate();
+update_params();
+b = 0; chg = 0;
+loop(4,
+  (abs(TG[b] - SG[b]) > 0.001 || abs(TF[b] - SF[b]) > 0.0001) ? (
+    SG[b] += 0.4*(TG[b] - SG[b]); SF[b] += 0.4*(TF[b] - SF[b]);
+    abs(TG[b] - SG[b]) < 0.002 ? SG[b] = TG[b];
+    abs(TF[b] - SF[b]) < 0.0002 ? SF[b] = TF[b];
+    chg = 1;
+  );
+  b += 1;
+);
+chg ? calc_coefs();
+
+@sample
+xl = spl0*calib_g;
+xr = spl1*calib_g;
+eqm  += k_fd*(eq_on - eqm);
+colm += k_fd*(col_on - colm);
+hfsm += k_fd*(hf_sh - hfsm);
+lfsm += k_fd*(lf_sh - lfsm);
+
+os == 2 ? (
+  uL.up2(xl, UXL); a1 = cL.chain(up_a); a2 = cL.chain(up_b); yl = dL.down2(a1, a2, DEL, DOL);
+  uR.up2(xr, UXR); a1 = cR.chain(up_a); a2 = cR.chain(up_b); yr = dR.down2(a1, a2, DER, DOR);
+) : (
+  yl = cL.chain(xl);
+  yr = cR.chain(xr);
+);
+
+spl0 = min(max(yl*calib_c*out_g, -1), 1);
+spl1 = min(max(yr*calib_c*out_g, -1), 1);
+
+@gfx 1240 220
+S = max(0.35, min(3, min(gfx_w/1240, gfx_h/220))); // free resize: the UI follows the window or docker size
+ox = max(0, floor((gfx_w - 1240*S)/2));
+oy = max(0, floor((gfx_h - 220*S)/2));
+mx = (mouse_x - ox)/S;
+my = (mouse_y - oy)/S;
+
+// ---- Rack 19 pouces, 2U ---------------------------------------------------------------------
+function rk_slot(x,y)
+(
+  col(0.17,0.17,0.18); rct(x - 6, y - 6, 12, 13, 1); gfx_circle(PX(x - 6), PY(y), 6*S, 1, 1); gfx_circle(PX(x + 6), PY(y), 6*S, 1, 1);
+  col(0.015,0.015,0.018); rct(x - 6, y - 5, 12, 11, 1); gfx_circle(PX(x - 6), PY(y), 5*S, 1, 1); gfx_circle(PX(x + 6), PY(y), 5*S, 1, 1);
+);
+function rk_face()
+(
+  col(0.025,0.025,0.03); gfx_rect(0, 0, gfx_w, gfx_h);
+  col(0.055,0.055,0.06); rct(0, 1, 1240, 218, 1);
+  col(0.085,0.085,0.092);  rct(0, 1, 34, 218, 1); rct(1206, 1, 34, 218, 1);
+  col(0.17,0.17,0.18);   rct(0, 1, 1240, 2, 1);
+  col(0.0,0.0,0.0);   rct(0, 217, 1240, 2, 1); rct(34, 3, 1, 214, 1); rct(1205, 3, 1, 214, 1);
+  rk_slot(17, 30); rk_slot(17, 190); rk_slot(1223, 30); rk_slot(1223, 190);
+);
+function rk_div(x) ( col(0.0,0.0,0.0); rct(x, 14, 1, 192, 1); col(0.17,0.17,0.18); rct(x + 1, 14, 1, 192, 1); );
+
+gfx_setfont(1, "Arial", max(6, floor(12*S)), 'b');
+gfx_setfont(2, "Arial", max(7, floor(17*S)), 'b');
+gfx_setfont(3, "Arial", max(6, floor(13*S)), 'b');
+gfx_setfont(4, "Arial", max(8, floor(34*S)));
+gfx_setfont(5, "Arial", max(5, floor(10*S)), 'b');
+
+rk_face();
+// marque
+gfx_setfont(2); col(0.97,0.97,0.97); text_l(48, 32, "reno");
+gfx_setfont(5); col(0.90,0.18,0.15); text_l(48, 48, "MELLOW");
+gfx_setfont(2); text_l(100, 40, "RM");
+gfx_setfont(4); col(0.22,0.66,0.95); text_l(47, 170, "550b");
+gfx_setfont(5); col(0.62,0.63,0.66); text_l(48, 196, "4-BAND EQ");
+
+// ---- Bandes : grave a gauche, aigu a droite ---------------------------------------------------
+BX0 = 895; BX1 = 681; BX2 = 467; BX3 = 253; BYR = 110;
+rk_div(362); rk_div(576); rk_div(790); rk_div(1006);
+bandscale(BX0, BYR, 0); apiknob(BX0, BYR, GA[floor(slider1 + 0.5)], FA[floor(slider2 + 0.5)]);
+bandscale(BX1, BYR, 1); apiknob(BX1, BYR, GA[floor(slider4 + 0.5)], FA[floor(slider5 + 0.5)]);
+bandscale(BX2, BYR, 2); apiknob(BX2, BYR, GA[floor(slider6 + 0.5)], FA[floor(slider7 + 0.5)]);
+bandscale(BX3, BYR, 3); apiknob(BX3, BYR, GA[floor(slider8 + 0.5)], FA[floor(slider9 + 0.5)]);
+gfx_setfont(2); col(0.62,0.63,0.66);
+text_c(BX3, 22, "LF"); text_c(BX2, 22, "LMF"); text_c(BX1, 22, "HMF"); text_c(BX0, 22, "HF");
+// inverseurs cloche / shelf
+toggle(BX3 - 82, 62, slider10 < 0.5); sym(BX3 - 82, 29, 1); sym(BX3 - 82, 96, 0);
+toggle(BX0 - 82, 62, slider3 < 0.5);  sym(BX0 - 82, 29, 1); sym(BX0 - 82, 96, 2);
+
+// ---- Sortie -------------------------------------------------------------------------------------
+gfx_setfont(5); col(0.80,0.81,0.84); text_c(1050, 26, "CALIB"); text_c(1118, 26, "OUT");
+draw_knob_s(1050, 56, 18, (slider12 + 12)/24);
+draw_knob_s(1118, 56, 18, (slider13 + 12)/24);
+gfx_setfont(1); col(0.92,0.93,0.95);
+sprintf(#s, "%+.1f", slider12); text_c(1050, 88, #s);
+sprintf(#s, "%+.1f", slider13); text_c(1118, 88, #s);
+// IN
+led(1171, 28, slider11 >= 0.5, 0.95, 0.10, 0.08);
+col(0.02,0.02,0.02); rct(1154, 42, 34, 34, 1);
+slider11 >= 0.5 ? col(0.84,0.84,0.82) : col(0.95,0.95,0.93);
+rct(1156, 44, 30, 30, 1);
+col(0.70,0.70,0.68); rct(1156, 70, 30, 4, 1);
+gfx_setfont(1); col(0.97,0.97,0.97); text_c(1171, 88, "IN");
+draw_btn(1024, 112, 164, 30, slider15 >= 0.5, "COLOR");
+draw_btn(1024, 152, 164, 30, slider16 >= 0.5, "HQ");
+
+// ---- Souris ----------------------------------------------------------------------------------
+
+// ---------- keyboard value entry (ReNo Mellow standard) : double-click a knob or its value, type, Enter ----------
+function kbx_pnum() local(i, n, c, v, frac, dv)
+(
+  n = strlen(#kbx_ed); i = 0; v = 0; frac = 0; dv = 1;
+  kbx_ok = 0; kbx_neg = 0; kbx_kil = 0; kbx_off = 0; kbx_inf = 0; kbx_sec = 0; kbx_pc = 0;
+  loop(n,
+    c = str_getchar(#kbx_ed, i);
+    (c >= 'A' && c <= 'Z') ? c += 32;
+    c == 'i' ? kbx_inf = 1;
+    (c == 's' && kbx_pc != 'm') ? kbx_sec = 1;
+    kbx_pc = c;
+    c == '-' ? kbx_neg = 1;
+    c == 'k' ? kbx_kil = 1;
+    c == 'o' ? kbx_off = 1;
+    (c == '.' || c == ',') ? frac = 1;
+    (c >= '0' && c <= '9') ? (
+      kbx_ok = 1;
+      frac ? ( dv *= 10; v += (c - '0') / dv; ) : ( v = v * 10 + (c - '0'); );
+    );
+    i += 1;
+  );
+  kbx_neg ? -v : v;
+);
+function kbx_setsl(idx, v) ( set_sl(idx, v); );
+function kbx_ic(cx, cy, r) ( sqr(mx - cx) + sqr(my - cy) <= r * r; );
+function kbx_ir(x, y, w, h) ( mx >= x && mx < x + w && my >= y && my < y + h; );
+function kbx_put(idx, v, lo, hi, st)
+(
+  v = min(hi, max(lo, v));
+  st > 0 ? v = lo + floor((v - lo) / st + 0.5) * st;
+  kbx_setsl(idx, min(hi, max(lo, v)));
+);
+function kbx_norm() local(i, n, c)
+(
+  strcpy(#kbx_n, "");
+  n = strlen(#kbx_ed); i = 0;
+  loop(n,
+    c = str_getchar(#kbx_ed, i);
+    (c >= 'A' && c <= 'Z') ? c += 32;
+    c != ' ' ? ( sprintf(#kbx_c1, "%c", c); strcat(#kbx_n, #kbx_c1); );
+    i += 1;
+  );
+);
+function kbx_hit()
+(
+  kbx_ic(BX0, BYR, 23) ? 1 :
+  kbx_ic(BX0, BYR, 52) ? 2 :
+  kbx_ic(BX1, BYR, 23) ? 3 :
+  kbx_ic(BX1, BYR, 52) ? 4 :
+  kbx_ic(BX2, BYR, 23) ? 5 :
+  kbx_ic(BX2, BYR, 52) ? 6 :
+  kbx_ic(BX3, BYR, 23) ? 7 :
+  kbx_ic(BX3, BYR, 52) ? 8 :
+  kbx_ic(1050, 56, 21) ? 9 :
+  kbx_ic(1118, 56, 21) ? 10 :
+  0;
+);
+function kbx_x(i)
+(
+  i == 1 ? BX0 :
+  i == 2 ? BX0 :
+  i == 3 ? BX1 :
+  i == 4 ? BX1 :
+  i == 5 ? BX2 :
+  i == 6 ? BX2 :
+  i == 7 ? BX3 :
+  i == 8 ? BX3 :
+  i == 9 ? 1050 :
+  i == 10 ? 1118 :
+  0;
+);
+function kbx_y(i)
+(
+  i == 1 ? BYR :
+  i == 2 ? BYR :
+  i == 3 ? BYR :
+  i == 4 ? BYR :
+  i == 5 ? BYR :
+  i == 6 ? BYR :
+  i == 7 ? BYR :
+  i == 8 ? BYR :
+  i == 9 ? 56 :
+  i == 10 ? 56 :
+  0;
+);
+function kbx_apply(i) local(v)
+(
+  v = kbx_pnum();
+  i == 1 ? (
+    kbx_norm(); kbx_b = -1; kbx_bd = 1000000000;
+    stricmp(#kbx_n, "2.5khz") == 0 ? kbx_b = 0;
+    stricmp(#kbx_n, "5khz") == 0 ? kbx_b = 1;
+    stricmp(#kbx_n, "7khz") == 0 ? kbx_b = 2;
+    stricmp(#kbx_n, "10khz") == 0 ? kbx_b = 3;
+    stricmp(#kbx_n, "12.5khz") == 0 ? kbx_b = 4;
+    stricmp(#kbx_n, "15khz") == 0 ? kbx_b = 5;
+    stricmp(#kbx_n, "20khz") == 0 ? kbx_b = 6;
+    kbx_b < 0 && kbx_ok ? (
+      min(abs(v - (2500)), abs(v * 1000 - (2500))) < kbx_bd ? ( kbx_bd = min(abs(v - (2500)), abs(v * 1000 - (2500))); kbx_b = 0; );
+      min(abs(v - (5000)), abs(v * 1000 - (5000))) < kbx_bd ? ( kbx_bd = min(abs(v - (5000)), abs(v * 1000 - (5000))); kbx_b = 1; );
+      min(abs(v - (7000)), abs(v * 1000 - (7000))) < kbx_bd ? ( kbx_bd = min(abs(v - (7000)), abs(v * 1000 - (7000))); kbx_b = 2; );
+      min(abs(v - (10000)), abs(v * 1000 - (10000))) < kbx_bd ? ( kbx_bd = min(abs(v - (10000)), abs(v * 1000 - (10000))); kbx_b = 3; );
+      min(abs(v - (12500)), abs(v * 1000 - (12500))) < kbx_bd ? ( kbx_bd = min(abs(v - (12500)), abs(v * 1000 - (12500))); kbx_b = 4; );
+      min(abs(v - (15000)), abs(v * 1000 - (15000))) < kbx_bd ? ( kbx_bd = min(abs(v - (15000)), abs(v * 1000 - (15000))); kbx_b = 5; );
+      min(abs(v - (20000)), abs(v * 1000 - (20000))) < kbx_bd ? ( kbx_bd = min(abs(v - (20000)), abs(v * 1000 - (20000))); kbx_b = 6; );
+    );
+    kbx_b >= 0 ? kbx_setsl(2, kbx_b);
+  );
+  i == 2 ? (
+    kbx_norm(); kbx_b = -1; kbx_bd = 1000000000;
+    stricmp(#kbx_n, "-12db") == 0 ? kbx_b = 0;
+    stricmp(#kbx_n, "-9db") == 0 ? kbx_b = 1;
+    stricmp(#kbx_n, "-6db") == 0 ? kbx_b = 2;
+    stricmp(#kbx_n, "-4db") == 0 ? kbx_b = 3;
+    stricmp(#kbx_n, "-2db") == 0 ? kbx_b = 4;
+    stricmp(#kbx_n, "0db") == 0 ? kbx_b = 5;
+    stricmp(#kbx_n, "+2db") == 0 ? kbx_b = 6;
+    stricmp(#kbx_n, "+4db") == 0 ? kbx_b = 7;
+    stricmp(#kbx_n, "+6db") == 0 ? kbx_b = 8;
+    stricmp(#kbx_n, "+9db") == 0 ? kbx_b = 9;
+    stricmp(#kbx_n, "+12db") == 0 ? kbx_b = 10;
+    kbx_b < 0 && kbx_ok ? (
+      min(abs(v - (-12)), abs(v * 1000 - (-12))) < kbx_bd ? ( kbx_bd = min(abs(v - (-12)), abs(v * 1000 - (-12))); kbx_b = 0; );
+      min(abs(v - (-9)), abs(v * 1000 - (-9))) < kbx_bd ? ( kbx_bd = min(abs(v - (-9)), abs(v * 1000 - (-9))); kbx_b = 1; );
+      min(abs(v - (-6)), abs(v * 1000 - (-6))) < kbx_bd ? ( kbx_bd = min(abs(v - (-6)), abs(v * 1000 - (-6))); kbx_b = 2; );
+      min(abs(v - (-4)), abs(v * 1000 - (-4))) < kbx_bd ? ( kbx_bd = min(abs(v - (-4)), abs(v * 1000 - (-4))); kbx_b = 3; );
+      min(abs(v - (-2)), abs(v * 1000 - (-2))) < kbx_bd ? ( kbx_bd = min(abs(v - (-2)), abs(v * 1000 - (-2))); kbx_b = 4; );
+      min(abs(v - (0)), abs(v * 1000 - (0))) < kbx_bd ? ( kbx_bd = min(abs(v - (0)), abs(v * 1000 - (0))); kbx_b = 5; );
+      min(abs(v - (2)), abs(v * 1000 - (2))) < kbx_bd ? ( kbx_bd = min(abs(v - (2)), abs(v * 1000 - (2))); kbx_b = 6; );
+      min(abs(v - (4)), abs(v * 1000 - (4))) < kbx_bd ? ( kbx_bd = min(abs(v - (4)), abs(v * 1000 - (4))); kbx_b = 7; );
+      min(abs(v - (6)), abs(v * 1000 - (6))) < kbx_bd ? ( kbx_bd = min(abs(v - (6)), abs(v * 1000 - (6))); kbx_b = 8; );
+      min(abs(v - (9)), abs(v * 1000 - (9))) < kbx_bd ? ( kbx_bd = min(abs(v - (9)), abs(v * 1000 - (9))); kbx_b = 9; );
+      min(abs(v - (12)), abs(v * 1000 - (12))) < kbx_bd ? ( kbx_bd = min(abs(v - (12)), abs(v * 1000 - (12))); kbx_b = 10; );
+    );
+    kbx_b >= 0 ? kbx_setsl(1, kbx_b);
+  );
+  i == 3 ? (
+    kbx_norm(); kbx_b = -1; kbx_bd = 1000000000;
+    stricmp(#kbx_n, "800hz") == 0 ? kbx_b = 0;
+    stricmp(#kbx_n, "1.5khz") == 0 ? kbx_b = 1;
+    stricmp(#kbx_n, "3khz") == 0 ? kbx_b = 2;
+    stricmp(#kbx_n, "5khz") == 0 ? kbx_b = 3;
+    stricmp(#kbx_n, "8khz") == 0 ? kbx_b = 4;
+    stricmp(#kbx_n, "10khz") == 0 ? kbx_b = 5;
+    stricmp(#kbx_n, "12.5khz") == 0 ? kbx_b = 6;
+    kbx_b < 0 && kbx_ok ? (
+      min(abs(v - (800)), abs(v * 1000 - (800))) < kbx_bd ? ( kbx_bd = min(abs(v - (800)), abs(v * 1000 - (800))); kbx_b = 0; );
+      min(abs(v - (1500)), abs(v * 1000 - (1500))) < kbx_bd ? ( kbx_bd = min(abs(v - (1500)), abs(v * 1000 - (1500))); kbx_b = 1; );
+      min(abs(v - (3000)), abs(v * 1000 - (3000))) < kbx_bd ? ( kbx_bd = min(abs(v - (3000)), abs(v * 1000 - (3000))); kbx_b = 2; );
+      min(abs(v - (5000)), abs(v * 1000 - (5000))) < kbx_bd ? ( kbx_bd = min(abs(v - (5000)), abs(v * 1000 - (5000))); kbx_b = 3; );
+      min(abs(v - (8000)), abs(v * 1000 - (8000))) < kbx_bd ? ( kbx_bd = min(abs(v - (8000)), abs(v * 1000 - (8000))); kbx_b = 4; );
+      min(abs(v - (10000)), abs(v * 1000 - (10000))) < kbx_bd ? ( kbx_bd = min(abs(v - (10000)), abs(v * 1000 - (10000))); kbx_b = 5; );
+      min(abs(v - (12500)), abs(v * 1000 - (12500))) < kbx_bd ? ( kbx_bd = min(abs(v - (12500)), abs(v * 1000 - (12500))); kbx_b = 6; );
+    );
+    kbx_b >= 0 ? kbx_setsl(5, kbx_b);
+  );
+  i == 4 ? (
+    kbx_norm(); kbx_b = -1; kbx_bd = 1000000000;
+    stricmp(#kbx_n, "-12db") == 0 ? kbx_b = 0;
+    stricmp(#kbx_n, "-9db") == 0 ? kbx_b = 1;
+    stricmp(#kbx_n, "-6db") == 0 ? kbx_b = 2;
+    stricmp(#kbx_n, "-4db") == 0 ? kbx_b = 3;
+    stricmp(#kbx_n, "-2db") == 0 ? kbx_b = 4;
+    stricmp(#kbx_n, "0db") == 0 ? kbx_b = 5;
+    stricmp(#kbx_n, "+2db") == 0 ? kbx_b = 6;
+    stricmp(#kbx_n, "+4db") == 0 ? kbx_b = 7;
+    stricmp(#kbx_n, "+6db") == 0 ? kbx_b = 8;
+    stricmp(#kbx_n, "+9db") == 0 ? kbx_b = 9;
+    stricmp(#kbx_n, "+12db") == 0 ? kbx_b = 10;
+    kbx_b < 0 && kbx_ok ? (
+      min(abs(v - (-12)), abs(v * 1000 - (-12))) < kbx_bd ? ( kbx_bd = min(abs(v - (-12)), abs(v * 1000 - (-12))); kbx_b = 0; );
+      min(abs(v - (-9)), abs(v * 1000 - (-9))) < kbx_bd ? ( kbx_bd = min(abs(v - (-9)), abs(v * 1000 - (-9))); kbx_b = 1; );
+      min(abs(v - (-6)), abs(v * 1000 - (-6))) < kbx_bd ? ( kbx_bd = min(abs(v - (-6)), abs(v * 1000 - (-6))); kbx_b = 2; );
+      min(abs(v - (-4)), abs(v * 1000 - (-4))) < kbx_bd ? ( kbx_bd = min(abs(v - (-4)), abs(v * 1000 - (-4))); kbx_b = 3; );
+      min(abs(v - (-2)), abs(v * 1000 - (-2))) < kbx_bd ? ( kbx_bd = min(abs(v - (-2)), abs(v * 1000 - (-2))); kbx_b = 4; );
+      min(abs(v - (0)), abs(v * 1000 - (0))) < kbx_bd ? ( kbx_bd = min(abs(v - (0)), abs(v * 1000 - (0))); kbx_b = 5; );
+      min(abs(v - (2)), abs(v * 1000 - (2))) < kbx_bd ? ( kbx_bd = min(abs(v - (2)), abs(v * 1000 - (2))); kbx_b = 6; );
+      min(abs(v - (4)), abs(v * 1000 - (4))) < kbx_bd ? ( kbx_bd = min(abs(v - (4)), abs(v * 1000 - (4))); kbx_b = 7; );
+      min(abs(v - (6)), abs(v * 1000 - (6))) < kbx_bd ? ( kbx_bd = min(abs(v - (6)), abs(v * 1000 - (6))); kbx_b = 8; );
+      min(abs(v - (9)), abs(v * 1000 - (9))) < kbx_bd ? ( kbx_bd = min(abs(v - (9)), abs(v * 1000 - (9))); kbx_b = 9; );
+      min(abs(v - (12)), abs(v * 1000 - (12))) < kbx_bd ? ( kbx_bd = min(abs(v - (12)), abs(v * 1000 - (12))); kbx_b = 10; );
+    );
+    kbx_b >= 0 ? kbx_setsl(4, kbx_b);
+  );
+  i == 5 ? (
+    kbx_norm(); kbx_b = -1; kbx_bd = 1000000000;
+    stricmp(#kbx_n, "75hz") == 0 ? kbx_b = 0;
+    stricmp(#kbx_n, "150hz") == 0 ? kbx_b = 1;
+    stricmp(#kbx_n, "180hz") == 0 ? kbx_b = 2;
+    stricmp(#kbx_n, "240hz") == 0 ? kbx_b = 3;
+    stricmp(#kbx_n, "500hz") == 0 ? kbx_b = 4;
+    stricmp(#kbx_n, "700hz") == 0 ? kbx_b = 5;
+    stricmp(#kbx_n, "1khz") == 0 ? kbx_b = 6;
+    kbx_b < 0 && kbx_ok ? (
+      min(abs(v - (75)), abs(v * 1000 - (75))) < kbx_bd ? ( kbx_bd = min(abs(v - (75)), abs(v * 1000 - (75))); kbx_b = 0; );
+      min(abs(v - (150)), abs(v * 1000 - (150))) < kbx_bd ? ( kbx_bd = min(abs(v - (150)), abs(v * 1000 - (150))); kbx_b = 1; );
+      min(abs(v - (180)), abs(v * 1000 - (180))) < kbx_bd ? ( kbx_bd = min(abs(v - (180)), abs(v * 1000 - (180))); kbx_b = 2; );
+      min(abs(v - (240)), abs(v * 1000 - (240))) < kbx_bd ? ( kbx_bd = min(abs(v - (240)), abs(v * 1000 - (240))); kbx_b = 3; );
+      min(abs(v - (500)), abs(v * 1000 - (500))) < kbx_bd ? ( kbx_bd = min(abs(v - (500)), abs(v * 1000 - (500))); kbx_b = 4; );
+      min(abs(v - (700)), abs(v * 1000 - (700))) < kbx_bd ? ( kbx_bd = min(abs(v - (700)), abs(v * 1000 - (700))); kbx_b = 5; );
+      min(abs(v - (1000)), abs(v * 1000 - (1000))) < kbx_bd ? ( kbx_bd = min(abs(v - (1000)), abs(v * 1000 - (1000))); kbx_b = 6; );
+    );
+    kbx_b >= 0 ? kbx_setsl(7, kbx_b);
+  );
+  i == 6 ? (
+    kbx_norm(); kbx_b = -1; kbx_bd = 1000000000;
+    stricmp(#kbx_n, "-12db") == 0 ? kbx_b = 0;
+    stricmp(#kbx_n, "-9db") == 0 ? kbx_b = 1;
+    stricmp(#kbx_n, "-6db") == 0 ? kbx_b = 2;
+    stricmp(#kbx_n, "-4db") == 0 ? kbx_b = 3;
+    stricmp(#kbx_n, "-2db") == 0 ? kbx_b = 4;
+    stricmp(#kbx_n, "0db") == 0 ? kbx_b = 5;
+    stricmp(#kbx_n, "+2db") == 0 ? kbx_b = 6;
+    stricmp(#kbx_n, "+4db") == 0 ? kbx_b = 7;
+    stricmp(#kbx_n, "+6db") == 0 ? kbx_b = 8;
+    stricmp(#kbx_n, "+9db") == 0 ? kbx_b = 9;
+    stricmp(#kbx_n, "+12db") == 0 ? kbx_b = 10;
+    kbx_b < 0 && kbx_ok ? (
+      min(abs(v - (-12)), abs(v * 1000 - (-12))) < kbx_bd ? ( kbx_bd = min(abs(v - (-12)), abs(v * 1000 - (-12))); kbx_b = 0; );
+      min(abs(v - (-9)), abs(v * 1000 - (-9))) < kbx_bd ? ( kbx_bd = min(abs(v - (-9)), abs(v * 1000 - (-9))); kbx_b = 1; );
+      min(abs(v - (-6)), abs(v * 1000 - (-6))) < kbx_bd ? ( kbx_bd = min(abs(v - (-6)), abs(v * 1000 - (-6))); kbx_b = 2; );
+      min(abs(v - (-4)), abs(v * 1000 - (-4))) < kbx_bd ? ( kbx_bd = min(abs(v - (-4)), abs(v * 1000 - (-4))); kbx_b = 3; );
+      min(abs(v - (-2)), abs(v * 1000 - (-2))) < kbx_bd ? ( kbx_bd = min(abs(v - (-2)), abs(v * 1000 - (-2))); kbx_b = 4; );
+      min(abs(v - (0)), abs(v * 1000 - (0))) < kbx_bd ? ( kbx_bd = min(abs(v - (0)), abs(v * 1000 - (0))); kbx_b = 5; );
+      min(abs(v - (2)), abs(v * 1000 - (2))) < kbx_bd ? ( kbx_bd = min(abs(v - (2)), abs(v * 1000 - (2))); kbx_b = 6; );
+      min(abs(v - (4)), abs(v * 1000 - (4))) < kbx_bd ? ( kbx_bd = min(abs(v - (4)), abs(v * 1000 - (4))); kbx_b = 7; );
+      min(abs(v - (6)), abs(v * 1000 - (6))) < kbx_bd ? ( kbx_bd = min(abs(v - (6)), abs(v * 1000 - (6))); kbx_b = 8; );
+      min(abs(v - (9)), abs(v * 1000 - (9))) < kbx_bd ? ( kbx_bd = min(abs(v - (9)), abs(v * 1000 - (9))); kbx_b = 9; );
+      min(abs(v - (12)), abs(v * 1000 - (12))) < kbx_bd ? ( kbx_bd = min(abs(v - (12)), abs(v * 1000 - (12))); kbx_b = 10; );
+    );
+    kbx_b >= 0 ? kbx_setsl(6, kbx_b);
+  );
+  i == 7 ? (
+    kbx_norm(); kbx_b = -1; kbx_bd = 1000000000;
+    stricmp(#kbx_n, "30hz") == 0 ? kbx_b = 0;
+    stricmp(#kbx_n, "40hz") == 0 ? kbx_b = 1;
+    stricmp(#kbx_n, "50hz") == 0 ? kbx_b = 2;
+    stricmp(#kbx_n, "100hz") == 0 ? kbx_b = 3;
+    stricmp(#kbx_n, "200hz") == 0 ? kbx_b = 4;
+    stricmp(#kbx_n, "300hz") == 0 ? kbx_b = 5;
+    stricmp(#kbx_n, "400hz") == 0 ? kbx_b = 6;
+    kbx_b < 0 && kbx_ok ? (
+      min(abs(v - (30)), abs(v * 1000 - (30))) < kbx_bd ? ( kbx_bd = min(abs(v - (30)), abs(v * 1000 - (30))); kbx_b = 0; );
+      min(abs(v - (40)), abs(v * 1000 - (40))) < kbx_bd ? ( kbx_bd = min(abs(v - (40)), abs(v * 1000 - (40))); kbx_b = 1; );
+      min(abs(v - (50)), abs(v * 1000 - (50))) < kbx_bd ? ( kbx_bd = min(abs(v - (50)), abs(v * 1000 - (50))); kbx_b = 2; );
+      min(abs(v - (100)), abs(v * 1000 - (100))) < kbx_bd ? ( kbx_bd = min(abs(v - (100)), abs(v * 1000 - (100))); kbx_b = 3; );
+      min(abs(v - (200)), abs(v * 1000 - (200))) < kbx_bd ? ( kbx_bd = min(abs(v - (200)), abs(v * 1000 - (200))); kbx_b = 4; );
+      min(abs(v - (300)), abs(v * 1000 - (300))) < kbx_bd ? ( kbx_bd = min(abs(v - (300)), abs(v * 1000 - (300))); kbx_b = 5; );
+      min(abs(v - (400)), abs(v * 1000 - (400))) < kbx_bd ? ( kbx_bd = min(abs(v - (400)), abs(v * 1000 - (400))); kbx_b = 6; );
+    );
+    kbx_b >= 0 ? kbx_setsl(9, kbx_b);
+  );
+  i == 8 ? (
+    kbx_norm(); kbx_b = -1; kbx_bd = 1000000000;
+    stricmp(#kbx_n, "-12db") == 0 ? kbx_b = 0;
+    stricmp(#kbx_n, "-9db") == 0 ? kbx_b = 1;
+    stricmp(#kbx_n, "-6db") == 0 ? kbx_b = 2;
+    stricmp(#kbx_n, "-4db") == 0 ? kbx_b = 3;
+    stricmp(#kbx_n, "-2db") == 0 ? kbx_b = 4;
+    stricmp(#kbx_n, "0db") == 0 ? kbx_b = 5;
+    stricmp(#kbx_n, "+2db") == 0 ? kbx_b = 6;
+    stricmp(#kbx_n, "+4db") == 0 ? kbx_b = 7;
+    stricmp(#kbx_n, "+6db") == 0 ? kbx_b = 8;
+    stricmp(#kbx_n, "+9db") == 0 ? kbx_b = 9;
+    stricmp(#kbx_n, "+12db") == 0 ? kbx_b = 10;
+    kbx_b < 0 && kbx_ok ? (
+      min(abs(v - (-12)), abs(v * 1000 - (-12))) < kbx_bd ? ( kbx_bd = min(abs(v - (-12)), abs(v * 1000 - (-12))); kbx_b = 0; );
+      min(abs(v - (-9)), abs(v * 1000 - (-9))) < kbx_bd ? ( kbx_bd = min(abs(v - (-9)), abs(v * 1000 - (-9))); kbx_b = 1; );
+      min(abs(v - (-6)), abs(v * 1000 - (-6))) < kbx_bd ? ( kbx_bd = min(abs(v - (-6)), abs(v * 1000 - (-6))); kbx_b = 2; );
+      min(abs(v - (-4)), abs(v * 1000 - (-4))) < kbx_bd ? ( kbx_bd = min(abs(v - (-4)), abs(v * 1000 - (-4))); kbx_b = 3; );
+      min(abs(v - (-2)), abs(v * 1000 - (-2))) < kbx_bd ? ( kbx_bd = min(abs(v - (-2)), abs(v * 1000 - (-2))); kbx_b = 4; );
+      min(abs(v - (0)), abs(v * 1000 - (0))) < kbx_bd ? ( kbx_bd = min(abs(v - (0)), abs(v * 1000 - (0))); kbx_b = 5; );
+      min(abs(v - (2)), abs(v * 1000 - (2))) < kbx_bd ? ( kbx_bd = min(abs(v - (2)), abs(v * 1000 - (2))); kbx_b = 6; );
+      min(abs(v - (4)), abs(v * 1000 - (4))) < kbx_bd ? ( kbx_bd = min(abs(v - (4)), abs(v * 1000 - (4))); kbx_b = 7; );
+      min(abs(v - (6)), abs(v * 1000 - (6))) < kbx_bd ? ( kbx_bd = min(abs(v - (6)), abs(v * 1000 - (6))); kbx_b = 8; );
+      min(abs(v - (9)), abs(v * 1000 - (9))) < kbx_bd ? ( kbx_bd = min(abs(v - (9)), abs(v * 1000 - (9))); kbx_b = 9; );
+      min(abs(v - (12)), abs(v * 1000 - (12))) < kbx_bd ? ( kbx_bd = min(abs(v - (12)), abs(v * 1000 - (12))); kbx_b = 10; );
+    );
+    kbx_b >= 0 ? kbx_setsl(8, kbx_b);
+  );
+  i == 9 && kbx_ok ? kbx_put(12, v * 1, -12, 12, 0.1);
+  i == 10 && kbx_ok ? kbx_put(13, v * 1, -12, 12, 0.1);
+);
+
+kbx_mb = mouse_cap & 1;
+kbx_sc = PX(1) - PX(0);
+kbx_ed > 0 ? (
+  kbx_c = gfx_getchar();
+  while (kbx_c > 0) (
+    kbx_c == 13 ? ( kbx_apply(kbx_ed); kbx_ed = 0; ) :
+    kbx_c == 27 ? ( kbx_ed = 0; ) :
+    kbx_c == 8 ? ( strlen(#kbx_ed) > 0 ? str_delsub(#kbx_ed, strlen(#kbx_ed) - 1, 1); ) :
+    (kbx_c >= 32 && kbx_c < 127) ? (
+      strlen(#kbx_ed) < 12 ? ( sprintf(#kbx_ch, "%c", kbx_c); strcat(#kbx_ed, #kbx_ch); );
+    );
+    kbx_c = kbx_ed > 0 ? gfx_getchar() : 0;
+  );
+);
+(kbx_mb && !kbx_lmb) ? (
+  kbx_h = kbx_hit();
+  kbx_ed > 0 ? ( kbx_apply(kbx_ed); kbx_ed = 0; );
+  (kbx_h > 0 && kbx_h == kbx_lh && time_precise() - kbx_t < 0.3) ? (
+    kbx_ed = kbx_h; strcpy(#kbx_ed, ""); kbx_t = 0;
+    mouse_cap = 0;
+  ) : (
+    kbx_t = time_precise(); kbx_lh = kbx_h;
+  );
+);
+kbx_lmb = kbx_mb;
+kbx_ed > 0 ? ( mouse_wheel = 0; );
+mb1 = mouse_cap & 1;
+(mb1 && !last_mb) ? (
+  drag = 0; acc = 0;
+  i = 0;
+  loop(4,
+    rk_bx = i == 0 ? BX0 : i == 1 ? BX1 : i == 2 ? BX2 : BX3;
+    d = dist(rk_bx, BYR);
+    d < 23 ? (drag = (i == 0 ? 2 : i == 1 ? 5 : i == 2 ? 7 : 9);) :
+    d < 52 ? (drag = (i == 0 ? 1 : i == 1 ? 4 : i == 2 ? 6 : 8););
+    i += 1;
+  );
+  dist(1050, 56) < 21 ? drag = 12;
+  dist(1118, 56) < 21 ? drag = 13;
+  in_rect(BX0 - 98, 22, 32, 82) ? set_sl(3, slider3 >= 0.5 ? 0 : 1);
+  in_rect(BX3 - 98, 22, 32, 82) ? set_sl(10, slider10 >= 0.5 ? 0 : 1);
+  (in_rect(1154, 42, 34, 34) || dist(1171, 28) < 9) ? set_sl(11, slider11 >= 0.5 ? 0 : 1);
+  in_rect(1024, 112, 164, 30) ? set_sl(15, slider15 >= 0.5 ? 0 : 1);
+  in_rect(1024, 152, 164, 30) ? set_sl(16, slider16 >= 0.5 ? 0 : 1);
+  start = drag > 0 ? slider(drag) : 0;
+  // Ctrl-clic : gain à 0 / trims à 0
+  (drag > 0 && (mouse_cap & 4)) ? (
+    (drag == 1 || drag == 4 || drag == 6 || drag == 8) ? set_sl(drag, 5) :
+    (drag == 12 || drag == 13) ? set_sl(drag, 0);
+    drag = 0;
+  );
+);
+(mb1 && drag > 0) ? (
+  fine = (mouse_cap & 8) ? 0.25 : 1;
+  dy = (last_my - my)*fine;
+  dy != 0 ? (
+    acc += dy;
+    (drag == 1 || drag == 4 || drag == 6 || drag == 8) ? set_sl(drag, min(max(floor(start + acc/16 + 0.5), 0), 10)) :
+    (drag == 2 || drag == 5 || drag == 7 || drag == 9) ? set_sl(drag, min(max(floor(start + acc/22 + 0.5), 0), 6)) :
+    set_sl(drag, floor(min(max(slider(drag) + dy*0.12, -12), 12)*10 + 0.5)/10);
+  );
+);
+!mb1 ? (drag = 0);
+last_mb = mb1;
+last_my = (mouse_y - oy)/S;
+
+// ---------- keyboard value entry : edit box ----------
+kbx_ed > 0 ? (
+  kbx_cx = kbx_x(kbx_ed); kbx_cy = kbx_y(kbx_ed);
+  gfx_setfont(15, "Arial", 15 * kbx_sc, 'b');
+  gfx_set(0.06, 0.065, 0.07, 0.96);
+  gfx_rect(PX(kbx_cx - 42), PY(kbx_cy - 13), 84 * kbx_sc, 26 * kbx_sc);
+  gfx_set(0.92, 0.92, 0.92, 1);
+  gfx_rect(PX(kbx_cx - 42), PY(kbx_cy - 13), 84 * kbx_sc, 26 * kbx_sc, 0);
+  strcpy(#kbx_sh, #kbx_ed);
+  (time_precise() * 2) % 2 < 1 ? strcat(#kbx_sh, "_");
+  gfx_measurestr(#kbx_sh, kbx_tw, kbx_th);
+  gfx_x = PX(kbx_cx) - kbx_tw / 2; gfx_y = PY(kbx_cy) - kbx_th / 2;
+  gfx_drawstr(#kbx_sh);
+);

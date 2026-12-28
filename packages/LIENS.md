@@ -20,6 +20,7 @@ Glisser le fichier dans la fenêtre de REAPER pour l'installer.
 | Dynamics | RM9000JDYN | 1.6 | [RM9000JDYN.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM9000JDYN.ReaperPkg) |
 | Dynamics | RMEL8 | 1.6 | [RMEL8.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMEL8.ReaperPkg) |
 | Dynamics | RMGbuss | 1.7 | [RMGbuss.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMGbuss.ReaperPkg) |
+| Dynamics | RMGbussRack | 1.0 | [RMGbussRack.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMGbussRack.ReaperPkg) |
 | Dynamics | RMMultidyn | 1.4 | [RMMultidyn.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMMultidyn.ReaperPkg) |
 | Dynamics | RMdeRes | 1.2 | [RMdeRes.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMdeRes.ReaperPkg) |
 | Dynamics | RMsidekicker | 1.4 | [RMsidekicker.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMsidekicker.ReaperPkg) |
@@ -30,11 +31,15 @@ Glisser le fichier dans la fenêtre de REAPER pour l'installer.
 | EQ | RM1982Fletcher | 1.8 | [RM1982Fletcher.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982Fletcher.ReaperPkg) |
 | EQ | RM360 | 1.8 | [RM360.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM360.ReaperPkg) |
 | EQ | RM550b | 1.7 | [RM550b.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM550b.ReaperPkg) |
+| EQ | RM550bRack | 1.0 | [RM550bRack.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM550bRack.ReaperPkg) |
 | EQ | RM9000JEQ | 1.11 | [RM9000JEQ.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM9000JEQ.ReaperPkg) |
+| EQ | RM9000JEQRack | 1.0 | [RM9000JEQRack.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM9000JEQRack.ReaperPkg) |
 | EQ | RMcleanEQ | 1.4 | [RMcleanEQ.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMcleanEQ.ReaperPkg) |
 | EQ | RMdeResLive | 1.0 | [RMdeResLive.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMdeResLive.ReaperPkg) |
 | EQ | RMdevilQ | 1.9 | [RMdevilQ.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMdevilQ.ReaperPkg) |
+| EQ | RMdevilQRack | 1.0 | [RMdevilQRack.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMdevilQRack.ReaperPkg) |
 | EQ | RMeq4 | 1.9 | [RMeq4.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMeq4.ReaperPkg) |
+| EQ | RMeq4Rack | 1.0 | [RMeq4Rack.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMeq4Rack.ReaperPkg) |
 | EQ | RMeqp1A | 1.11 | [RMeqp1A.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMeqp1A.ReaperPkg) |
 | EQ | RMtonalGE9 | 1.0 | [RMtonalGE9.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMtonalGE9.ReaperPkg) |
 | EQ | RMtownQ | 1.6 | [RMtownQ.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMtownQ.ReaperPkg) |
