@@ -1,8 +1,7 @@
 desc:RMguitartuner - ReNo Mellow guitar & bass tuner
 //@author ReNo Mellow
-//@version 1.0
-//@changelog
-//  First release.
+//@version 1.1
+//@changelog Sends the note and cents to Board Buddy 1.2 (meter row). Sound and detection unchanged.
 //@about
 //  # RMguitartuner
 //  Simple chromatic tuner for guitar and bass. Zero latency.
@@ -17,6 +16,8 @@ desc:RMguitartuner - ReNo Mellow guitar & bass tuner
 //    and in the mixer (MCP): right-click the FX > Show in track controls / mixer.
 //    A click on the embedded display opens the full window.
 //  ReNo Mellow
+
+options:gmem=RMmeters
 
 slider1:440<430,450,0.1>-Reference A4 (Hz)
 slider2:1<0,2,1{Chromatic,Guitar,Bass}>-Mode
@@ -38,6 +39,7 @@ slider17:33<12,96,1>-Bass string 3
 slider18:38<12,96,1>-Bass string 4
 slider19:43<12,96,1>-Bass string 5
 slider20:48<12,96,1>-Bass string 6
+slider21:1<1,32,1>-Tuner number (automatic, for scripts)
 
 in_pin:left
 in_pin:right
@@ -714,6 +716,27 @@ slider2 >= 1.5 ? ( loop(slider14, y_low = min(y_low, slider(15 + a_i)); a_i += 1
 srate != y_sr ? ( y_sr = srate; setup_rate(); setup_mode(); );
 (slider2 != y_mode || y_low != y_lowp || slider1 != y_refp) ? ( y_lowp = y_low; y_refp = slider1; setup_mode(); );
 y_new >= y_hop ? ( y_new = 0; analyze(); );
+// shared memory for scripts (Board Buddy), namespace RMmeters, base = 59392 + tuner number*32 :
+//   +0 clock  +1 owner  +2 1 = note detected  +3 note (MIDI)  +4 cents  +5 frequency (Hz)  +6 A4
+tn_now = time_precise();
+tn_tok == 0 ? ( tn_tok = floor(rand(1000000000)) + floor((tn_now*1000) % 1000)*1000000000 + 1; );
+tn_n = max(1, min(32, floor(slider21 + 0.5)));
+tn_n != tn_p ? (
+  tn_p > 0 ? ( tn_b = 59392 + tn_p*32; gmem[tn_b + 1] == tn_tok ? ( gmem[tn_b] = 0; gmem[tn_b + 1] = 0; ); );
+  tn_p = tn_n;
+);
+tn_b = 59392 + tn_n*32;
+(gmem[tn_b] != 0 && gmem[tn_b + 1] != tn_tok && abs(tn_now - gmem[tn_b]) < 1) ? (
+  // number already used (new or duplicated tuner): next free one
+  tn_i = 1; tn_f = 0;
+  loop(32, tn_c = 59392 + tn_i*32; (tn_f == 0 && (gmem[tn_c] == 0 || abs(tn_now - gmem[tn_c]) > 1)) ? ( tn_f = tn_i; ); tn_i += 1;);
+  tn_f > 0 ? ( slider21 = tn_f; sliderchange(slider21); tn_p = tn_f; tn_b = 59392 + tn_f*32; ) : ( tn_b = 0; );
+);
+tn_b > 0 ? (
+  gmem[tn_b] = tn_now; gmem[tn_b + 1] = tn_tok; gmem[tn_b + 2] = y_on;
+  tn_c = floor(y_disp + 0.5); gmem[tn_b + 3] = tn_c; gmem[tn_b + 4] = (y_disp - tn_c)*100;
+  gmem[tn_b + 5] = y_hz; gmem[tn_b + 6] = slider1;
+);
 
 @sample
 sm_x = (spl0 + spl1)*0.5;

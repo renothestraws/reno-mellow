@@ -60,7 +60,7 @@ Glisser le fichier dans la fenêtre de REAPER pour l'installer.
 | Utility | RM1982width | 1.4 | [RM1982width.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982width.ReaperPkg) |
 | Utility | RMautomix | 1.0 | [RMautomix.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMautomix.ReaperPkg) |
 | Utility | RMdelta | 1.0 | [RMdelta.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMdelta.ReaperPkg) |
-| Utility | RMguitartuner | 1.0 | [RMguitartuner.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMguitartuner.ReaperPkg) |
+| Utility | RMguitartuner | 1.1 | [RMguitartuner.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMguitartuner.ReaperPkg) |
 | Utility | RMprobe | 1.0 | [RMprobe.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMprobe.ReaperPkg) |
 | Utility | RMstereoencode | 1.4 | [RMstereoencode.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMstereoencode.ReaperPkg) |
 | Utility | RMtimeadjust | 1.2 | [RMtimeadjust.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMtimeadjust.ReaperPkg) |
