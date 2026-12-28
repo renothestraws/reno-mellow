@@ -1,11 +1,11 @@
 desc:RMtrancegate - ReNo Mellow programmable trance gate
 //@author ReNo Mellow
-//@version 1.3
-//@changelog Free resize: the interface now follows the floating window (drag the window corner to zoom in or out); the SIZE buttons are removed
+//@version 1.4
+//@changelog New horizontal interface, made for the bottom docker: the circular editor becomes a step line (same clicks, drags and right-click tools). Sound, settings and saved patterns are unchanged
 //@about
 //  # RMtrancegate
 //  Programmable audio gate synced to the project tempo (inspired by the Kilohearts Trance Gate).
-//  - 8 pattern slots, 1 to 32 steps each, drawn on a circular step editor.
+//  - 8 pattern slots, 1 to 32 steps each, drawn on a horizontal step editor.
 //  - Click a step to switch it on / off, click and drag to tie steps together (one long gate).
 //  - Right-click the editor for tools: clear, fill, invert, shift, reverse, random, copy / paste, factory pattern.
 //  - ADSR envelope applied to every gate, step resolution from 1/2 to 1/64 (with triplets), dry / wet mix.
@@ -155,12 +155,12 @@ spl0 *= d_gain;
 spl1 *= d_gain;
 d_pos += d_inc;
 
-@gfx 360 596
+@gfx 1260 232
 // ---------- layout constants (logical units) ----------
-LW = 360;
-LH = 630;           // incl. 34 for the SIZE strip
-CX = 180; CY = 250; RO = 128; RI = 86;
-KY = 438; KR = 20;
+LW = 1260;
+LH = 232;
+SX = 200; SY = 66; SW = 730; SH = 124;   // step editor
+KR = 26;
 
 function PX(x) ( ox + x * sc; );
 function PY(y) ( oy + y * sc; );
@@ -199,24 +199,6 @@ function theme_set()
     acR = 1.00; acG = 0.58; acB = 0.12;
     alR = 1.00; alG = 0.70; alB = 0.35;
     adR = 0.10; adG = 0.06; adB = 0.02;
-  );
-);
-
-// ring sector from angle a0 to a1 (0 = top, clockwise), radii r0..r1
-function sector(a0, a1, r0, r1) local(n, i, sa, sb, x0, y0, x1, y1, x2, y2, x3, y3, cxp, cyp)
-(
-  cxp = PX(CX); cyp = PY(CY);
-  n = max(1, ceil((a1 - a0) / 0.04));
-  i = 0;
-  loop(n,
-    sa = a0 + (a1 - a0) * i / n;
-    sb = a0 + (a1 - a0) * (i + 1) / n;
-    x0 = cxp + sin(sa) * r0 * sc; y0 = cyp - cos(sa) * r0 * sc;
-    x1 = cxp + sin(sa) * r1 * sc; y1 = cyp - cos(sa) * r1 * sc;
-    x2 = cxp + sin(sb) * r1 * sc; y2 = cyp - cos(sb) * r1 * sc;
-    x3 = cxp + sin(sb) * r0 * sc; y3 = cyp - cos(sb) * r0 * sc;
-    gfx_triangle(x0, y0, x1, y1, x2, y2, x3, y3);
-    i += 1;
   );
 );
 
@@ -272,8 +254,8 @@ function k_default(i)
   i == 4 ? ( slider6 = 15;  sliderchange(slider6); );
   i == 5 ? ( slider7 = 100; sliderchange(slider7); );
 );
-function k_x(i) ( i == 5 ? 300 : 60 + (i - 1) * 80; );
-function k_y(i) ( i == 5 ? 534 : KY; );
+function k_x(i) ( i == 5 ? 1196 : (i & 1) ? 1004 : 1096; );   // ATTACK DECAY / SUSTAIN RELEASE, MIX
+function k_y(i) ( i == 5 ? 116 : i < 3 ? 62 : 170; );
 
 function res_name(i)
 (
@@ -289,8 +271,8 @@ function res_name(i)
 
 // pattern helpers (gp = current pattern, gl = its length)
 function cur_pat() ( gp = max(0, min(7, floor(slider1 + 0.5))); gl = max(1, min(32, pl[gp])); );
-function st(k) ( pm[gp*32 + ((k % gl) + gl) % gl]; );
-function st_set(k, v) ( pm[gp*32 + ((k % gl) + gl) % gl] = v; );
+function st(k) ( pm[gp*32 + (k + 4*gl) % gl]; );
+function st_set(k, v) ( pm[gp*32 + (k + 4*gl) % gl] = v; );
 function edited() ( sliderchange(-1); );
 
 // turn a step off, together with the steps tied to it
@@ -365,35 +347,33 @@ function res_menu() local(r, i)
     i < 7 ? strcat(#mn, "|");
     i += 1;
   );
-  gfx_x = PX(24); gfx_y = PY(542);
+  gfx_x = PX(24); gfx_y = PY(134);
   r = gfx_showmenu(#mn);
   r > 0 ? ( slider2 = r - 1; sliderchange(slider2); );
 );
 
 function set_len(n) ( cur_pat(); pl[gp] = max(1, min(32, n)); edited(); );
 
-// angle -> step under the mouse
-function hit_step() local(a)
-(
-  a = atan2(mx - CX, -(my - CY));
-  a < 0 ? a += 2 * $pi;
-  min(gl - 1, floor(a / (2 * $pi / gl)));
-);
+// step under the mouse (not limited : dragging past an end ties around to the other end)
+function hit_step() ( floor((mx - SX) * gl / SW); );
+function in_steps() ( in_rect(SX, SY - 10, SW, SH + 26); );
+function in_len()   ( in_rect(24, 158, 84, 48); );
+function in_pats()  ( in_rect(270, 16, 394, 28); );
 
 // ---------- frame setup ----------
 theme_set();
 sz = floor(slider8 + 0.5);
-sc = max(0.5, min(3, min(gfx_w/LW, gfx_h/(LH - 34)))); // free resize: the UI follows the window size
+sc = max(0.35, min(3, min(gfx_w/LW, gfx_h/LH))); // free resize: the UI follows the window or docker size
 sc != last_sc ? (
   gfx_setfont(1, "Arial", 13 * sc);
-  gfx_setfont(2, "Arial", 24 * sc, 'b');
+  gfx_setfont(2, "Arial", 23 * sc, 'b');
   gfx_setfont(3, "Arial", 44 * sc);
   gfx_setfont(4, "Arial", 11 * sc);
   gfx_setfont(5, "Arial", 12 * sc, 'b');
   last_sc = sc;
 );
 ox = max(0, floor((gfx_w - LW * sc) / 2));
-oy = max(0, floor((gfx_h - (LH - 34) * sc) / 2));
+oy = max(0, floor((gfx_h - LH * sc) / 2));
 mx = (mouse_x - ox) / sc;
 my = (mouse_y - oy) / sc;
 cur_pat();
@@ -408,61 +388,99 @@ col(0.55, 0.56, 0.58);
 
 // panel
 col(0.115, 0.12, 0.13);
-rct(6, 4, LW - 12, 586);
+rct(3, 3, LW - 6, LH - 6);
 col(0.105, 0.11, 0.12);
-gi = 8;
-while (gi < 588) ( rct(6, gi, LW - 12, 1); gi += 4; );
+gi = 7;
+while (gi < LH - 4) ( rct(3, gi, LW - 6, 1); gi += 4; );
 col(0.20, 0.205, 0.22);
-gfx_circle(PX(16), PY(14), 3.5 * sc, 1, 1);
-gfx_circle(PX(LW - 16), PY(14), 3.5 * sc, 1, 1);
-gfx_circle(PX(16), PY(580), 3.5 * sc, 1, 1);
-gfx_circle(PX(LW - 16), PY(580), 3.5 * sc, 1, 1);
+gfx_circle(PX(12), PY(12), 3.5 * sc, 1, 1);
+gfx_circle(PX(LW - 12), PY(12), 3.5 * sc, 1, 1);
+gfx_circle(PX(12), PY(LH - 12), 3.5 * sc, 1, 1);
+gfx_circle(PX(LW - 12), PY(LH - 12), 3.5 * sc, 1, 1);
+rct(186, 14, 1, LH - 28);
+rct(946, 14, 1, LH - 28);
 
 // title
 gfx_setfont(2);
 acc();
-text_l(26, 30, "RMtrancegate");
+text_l(24, 30, "RMtrancegate");
 gfx_measurestr("RMtrancegate", t_w, t_h);
-th_x0 = 26; th_x1 = 26 + t_w / sc;
+th_x0 = 24; th_x1 = 24 + t_w / sc;
+rct(24, 46, 148, 1);
 gfx_setfont(4);
 col(0.55, 0.56, 0.58);
-text_r(LW - 26, 30, "ReNo Mellow");
-acc();
-rct(26, 46, LW - 52, 1);
-col(0.55, 0.56, 0.58);
-text_l(26, 58, "P R O G R A M M A B L E    G A T E");
+text_l(24, 58, "PROGRAMMABLE GATE");
+text_r(LW - 24, 212, "ReNo Mellow");
+
+// resolution
+col(0.62, 0.63, 0.66);
+text_l(24, 90, "RESOLUTION");
+col(0.085, 0.09, 0.095);
+rct(24, 102, 148, 28);
+in_rect(24, 102, 148, 28) ? acc() : col(0.22, 0.23, 0.25);
+gfx_rect(PX(24), PY(102), 148 * sc, 28 * sc, 0);
+gfx_setfont(1);
+col(0.88, 0.88, 0.89);
+res_name(floor(slider2 + 0.5));
+text_l(36, 116, #rn);
+col(0.62, 0.63, 0.66);
+gfx_triangle(PX(152), PY(112), PX(164), PY(112), PX(158), PY(120));
+
+// length display
+gfx_setfont(4);
+col(0.62, 0.63, 0.66);
+text_l(24, 150, "STEPS");
+gfx_setfont(3);
+col(0.80, 0.81, 0.83);
+sprintf(#lb, "%d", gl);
+text_c(66, 182, #lb);
+in_rect(112, 158, 30, 22) ? acc() : col(0.62, 0.63, 0.66);
+gfx_triangle(PX(127), PY(162), PX(119), PY(175), PX(135), PY(175));
+in_rect(112, 184, 30, 22) ? acc() : col(0.62, 0.63, 0.66);
+gfx_triangle(PX(119), PY(188), PX(135), PY(188), PX(127), PY(201));
 
 // pattern buttons
+gfx_setfont(4);
+col(0.62, 0.63, 0.66);
+text_l(SX, 30, "PATTERN");
 gfx_setfont(5);
 gi = 0;
 loop(8,
-  gx = 22 + gi * 40;
-  gi == gp ? ( acc(); rct(gx, 72, 36, 26); acc_d(); ) : ( col(0.16, 0.165, 0.18); rct(gx, 72, 36, 26); col(0.80, 0.81, 0.83); );
+  gx = 270 + gi * 50;
+  gi == gp ? ( acc(); rct(gx, 16, 44, 28); acc_d(); ) : ( col(0.16, 0.165, 0.18); rct(gx, 16, 44, 28); col(0.80, 0.81, 0.83); );
   sprintf(#lb, "%d", gi + 1);
-  text_c(gx + 18, 85, #lb);
+  text_c(gx + 22, 30, #lb);
   gi += 1;
 );
+gfx_setfont(4);
+col(0.45, 0.46, 0.48);
+text_r(SX + SW, 30, "Click: on/off   Drag: tie   Right-click: tools");
 
-// ---------- circular step editor ----------
+// ---------- step editor (left to right) ----------
 col(0.085, 0.09, 0.095);
-gfx_circle(PX(CX), PY(CY), (RO + 8) * sc, 1, 1);
+rct(SX - 6, SY - 14, SW + 12, SH + 20);
 col(0.16, 0.165, 0.18);
-gfx_circle(PX(CX), PY(CY), (RO + 8) * sc, 0, 1);
+gfx_rect(PX(SX - 6), PY(SY - 14), (SW + 12) * sc, (SH + 20) * sc, 0);
 
-g_seg = 2 * $pi / gl;
-g_gap = 1.6 / RO;
+g_seg = SW / gl;
 gk = 0;
 loop(gl,
   g_v = st(gk);
   g_pv = st(gk - 1);
   g_nv = st(gk + 1);
-  g_a0 = gk * g_seg;
-  g_a1 = (gk + 1) * g_seg;
-  !(g_v == 2 && g_pv != 0) ? g_a0 += g_gap;
-  !(g_nv == 2 && g_v != 0) ? g_a1 -= g_gap;
+  g_a0 = SX + gk * g_seg;
+  g_a1 = g_a0 + g_seg;
+  !(g_v == 2 && g_pv != 0) ? g_a0 += 1.5;
+  !(g_nv == 2 && g_v != 0) ? g_a1 -= 1.5;
   g_v == 0 ? col(0.30, 0.31, 0.33) : acc();
-  gl == 1 ? ( g_a0 = 0; g_a1 = 2 * $pi; );
-  sector(g_a0, g_a1, RI, RO);
+  g_x0 = floor(PX(g_a0) + 0.5); g_x1 = floor(PX(g_a1) + 0.5);   // whole pixels : no seam between tied steps
+  g_v == 0 ? gfx_rect(g_x0, PY(SY + SH - 26), g_x1 - g_x0, 26 * sc)
+           : gfx_rect(g_x0, PY(SY), g_x1 - g_x0, SH * sc);
+  g_v == 2 && g_pv != 0 ? ( acc_d(); gfx_a = 0.35; gfx_rect(g_x0, PY(SY + 8), 1, (SH - 16) * sc); );
+  gfx_setfont((gk % 4) == 0 ? 5 : 4);
+  (gk % 4) == 0 ? col(0.85, 0.85, 0.86) : col(0.45, 0.46, 0.48);
+  sprintf(#lb, "%d", gk + 1);
+  text_c(SX + (gk + 0.5) * g_seg, SY + SH + 18, #lb);
   gk += 1;
 );
 
@@ -471,62 +489,22 @@ d_cnt != g_lastcnt ? ( g_lastcnt = d_cnt; g_seen = time_precise(); );
 time_precise() - g_seen < 0.4 ? (
   g_k = d_step % gl;
   acc_l();
-  sector(g_k * g_seg + g_gap, (g_k + 1) * g_seg - g_gap, RO + 3, RO + 7);
+  rct(SX + g_k * g_seg + 1.5, SY - 9, g_seg - 3, 5);
 );
-col(0.15, 0.155, 0.17);
-gfx_circle(PX(CX), PY(CY), (RI - 4) * sc, 1, 1);
 gfx_set(acR, acG, acB, 0.12 + 0.88 * min(1, max(0, d_g)));
-sector(0, 2 * $pi, RI - 10, RI - 6);
-
-// length display
-gfx_setfont(3);
-col(0.80, 0.81, 0.83);
-sprintf(#lb, "%d", gl);
-text_c(CX - 8, CY - 4, #lb);
-in_rect(CX + 26, CY - 28, 20, 20) ? acc() : col(0.62, 0.63, 0.66);
-gfx_triangle(PX(CX + 36), PY(CY - 24), PX(CX + 29), PY(CY - 12), PX(CX + 43), PY(CY - 12));
-in_rect(CX + 26, CY - 4, 20, 20) ? acc() : col(0.62, 0.63, 0.66);
-gfx_triangle(PX(CX + 29), PY(CY + 2), PX(CX + 43), PY(CY + 2), PX(CX + 36), PY(CY + 14));
-gfx_setfont(4);
-col(0.55, 0.56, 0.58);
-text_c(CX, CY + 34, "STEPS");
-sprintf(#lb, "PATTERN %d", gp + 1);
-text_c(CX, CY - 44, #lb);
+gfx_rect(PX(24), PY(212), 148 * sc, 5 * sc);
 
 // ---------- knobs ----------
 slider3 < 10 ? ( sprintf(#va, "%.1f ms", slider3); ) : ( sprintf(#va, "%d ms", slider3); );
-draw_knob(k_x(1), KY, k_norm(1), "ATTACK", #va);
+draw_knob(k_x(1), k_y(1), k_norm(1), "ATTACK", #va);
 sprintf(#va, "%d ms", slider4);
-draw_knob(k_x(2), KY, k_norm(2), "DECAY", #va);
+draw_knob(k_x(2), k_y(2), k_norm(2), "DECAY", #va);
 sprintf(#va, "%d %%", slider5);
-draw_knob(k_x(3), KY, k_norm(3), "SUSTAIN", #va);
+draw_knob(k_x(3), k_y(3), k_norm(3), "SUSTAIN", #va);
 sprintf(#va, "%d ms", slider6);
-draw_knob(k_x(4), KY, k_norm(4), "RELEASE", #va);
-
-col(0.20, 0.205, 0.22);
-rct(26, 486, LW - 52, 1);
-
-// resolution
-gfx_setfont(4);
-col(0.62, 0.63, 0.66);
-text_l(26, 504, "RESOLUTION");
-col(0.085, 0.09, 0.095);
-rct(24, 516, 180, 28);
-in_rect(24, 516, 180, 28) ? acc() : col(0.22, 0.23, 0.25);
-gfx_rect(PX(24), PY(516), 180 * sc, 28 * sc, 0);
-gfx_setfont(1);
-col(0.88, 0.88, 0.89);
-res_name(floor(slider2 + 0.5));
-text_l(36, 530, #rn);
-col(0.62, 0.63, 0.66);
-gfx_triangle(PX(184), PY(526), PX(196), PY(526), PX(190), PY(534));
-
+draw_knob(k_x(4), k_y(4), k_norm(4), "RELEASE", #va);
 sprintf(#va, "%d %%", slider7);
 draw_knob(k_x(5), k_y(5), k_norm(5), "MIX", #va);
-
-gfx_setfont(4);
-col(0.45, 0.46, 0.48);
-text_l(26, 574, "Click: on/off   Drag: tie   Right-click: tools");
 
 // ---------- mouse ----------
 
@@ -579,36 +557,20 @@ function kbx_norm() local(i, n, c)
 );
 function kbx_hit()
 (
-  kbx_ic(60, 438, 20) ? 1 :
-  kbx_ir(14, 458, 92, 22) ? 1 :
-  kbx_ic(140, 438, 20) ? 2 :
-  kbx_ir(94, 458, 92, 22) ? 2 :
-  kbx_ic(220, 438, 20) ? 3 :
-  kbx_ir(174, 458, 92, 22) ? 3 :
-  kbx_ic(300, 438, 20) ? 4 :
-  kbx_ir(254, 458, 92, 22) ? 4 :
-  kbx_ic(300, 534, 20) ? 5 :
-  kbx_ir(254, 554, 92, 22) ? 5 :
+  kbx_ic(k_x(1), k_y(1), KR) ? 1 :
+  kbx_ir(k_x(1) - 40, k_y(1) + KR, 80, 20) ? 1 :
+  kbx_ic(k_x(2), k_y(2), KR) ? 2 :
+  kbx_ir(k_x(2) - 40, k_y(2) + KR, 80, 20) ? 2 :
+  kbx_ic(k_x(3), k_y(3), KR) ? 3 :
+  kbx_ir(k_x(3) - 40, k_y(3) + KR, 80, 20) ? 3 :
+  kbx_ic(k_x(4), k_y(4), KR) ? 4 :
+  kbx_ir(k_x(4) - 40, k_y(4) + KR, 80, 20) ? 4 :
+  kbx_ic(k_x(5), k_y(5), KR) ? 5 :
+  kbx_ir(k_x(5) - 40, k_y(5) + KR, 80, 20) ? 5 :
   0;
 );
-function kbx_x(i)
-(
-  i == 1 ? 60 :
-  i == 2 ? 140 :
-  i == 3 ? 220 :
-  i == 4 ? 300 :
-  i == 5 ? 300 :
-  0;
-);
-function kbx_y(i)
-(
-  i == 1 ? 469 :
-  i == 2 ? 469 :
-  i == 3 ? 469 :
-  i == 4 ? 469 :
-  i == 5 ? 565 :
-  0;
-);
+function kbx_x(i) ( k_x(i); );
+function kbx_y(i) ( k_y(i) + KR + 11; );
 function kbx_apply(i) local(v)
 (
   v = kbx_pnum();
@@ -669,20 +631,19 @@ m_l && !m_pl ? (
     ) : th_t = time_precise();
   );
   // pattern buttons
-  my >= 72 && my < 98 ? (
+  in_pats() ? (
     gi = 0;
     loop(8,
-      in_rect(22 + gi * 40, 72, 36, 26) ? ( slider1 = gi; sliderchange(slider1); );
+      in_rect(270 + gi * 50, 16, 44, 28) ? ( slider1 = gi; sliderchange(slider1); );
       gi += 1;
     );
   );
-  g_dr = sqrt(sqr(mx - CX) + sqr(my - CY));
-  in_rect(CX + 26, CY - 28, 20, 20) ? set_len(gl + 1) :
-  in_rect(CX + 26, CY - 4, 20, 20) ? set_len(gl - 1) :
-  g_dr < RI - 12 ? ( g_tg = 20; g_y0 = mouse_y; g_v0 = gl; ) :
-  g_dr <= RO + 10 && my < 400 ? (
+  in_rect(112, 158, 30, 22) ? set_len(gl + 1) :
+  in_rect(112, 184, 30, 22) ? set_len(gl - 1) :
+  in_len() ? ( g_tg = 20; g_y0 = mouse_y; g_v0 = gl; ) :
+  in_steps() ? (
     g_tg = 30;
-    g_s0 = hit_step();
+    g_s0 = max(0, min(gl - 1, hit_step()));
     g_mv = 0;
     gk = 0; loop(32, bk[gk] = pm[gp*32 + gk]; gk += 1;);
   );
@@ -698,7 +659,7 @@ m_l && !m_pl ? (
     );
     gi += 1;
   );
-  in_rect(24, 516, 180, 28) ? res_menu();
+  in_rect(24, 102, 148, 28) ? res_menu();
 );
 
 // dragging
@@ -718,8 +679,7 @@ m_l && m_pl ? (
   g_tg == 30 ? (
     g_t = hit_step();
     g_d = g_t - g_s0;
-    g_d > gl / 2 ? g_d -= gl;
-    g_d < -gl / 2 ? g_d += gl;
+    g_d = max(1 - gl, min(gl - 1, g_d));
     g_d != 0 ? g_mv = 1;
     g_mv ? (
       gk = 0; loop(32, pm[gp*32 + gk] = bk[gk]; gk += 1;);
@@ -752,15 +712,15 @@ m_l && m_pl ? (
 
 // right-click tools on the editor
 m_r && !m_pr ? (
-  sqrt(sqr(mx - CX) + sqr(my - CY)) <= RO + 10 ? tools_menu();
+  in_steps() ? tools_menu();
 );
 
 // mouse wheel
 mouse_wheel != 0 ? (
   g_w = mouse_wheel / 120;
-  sqrt(sqr(mx - CX) + sqr(my - CY)) < RI - 12 ? (
+  in_len() ? (
     set_len(gl + (g_w > 0 ? 1 : -1));
-  ) : my >= 72 && my < 98 ? (
+  ) : in_pats() ? (
     slider1 = max(0, min(7, gp + (g_w > 0 ? 1 : -1))); sliderchange(slider1);
   ) : (
     gi = 1;
