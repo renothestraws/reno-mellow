@@ -1,0 +1,515 @@
+desc:RMdelta - ReNo Mellow gain change meter (before / after any FX chain)
+//tags: meter analysis gain reduction compressor gate utility
+//@author ReNo Mellow
+//@version 1.0
+//@changelog First release
+//@about Mesure le gain apporté par un ou plusieurs effets, quels qu'ils soient : une instance IN avant, une instance OUT après (même numéro de paire). Aiguille à zéro central (réduction / augmentation), historique, maxima, make-up avec bouton ZERO, recalage automatique de la latence. Latence nulle, le son n'est pas modifié.
+//
+// ---------------------------------------------------------------------------
+// RMdelta - gain change meter
+//
+// Put one instance (IN) before the FX and one (OUT) after them, on the same
+// track, with the same PAIR number. OUT shows the gain made in between:
+// left of 0 = reduction (compressor, gate), right of 0 = increase (expander).
+//
+// Measure : power of both signals (L + R) over 5 ms, above 25 Hz, the IN signal being delayed
+//           by the latency of the FX in between.
+// MAKE-UP : fixed gain of the chain, removed from the reading. ZERO takes it from
+//           the last 0.4 s: click it while the compressor is not working.
+// LATENCY : AUTO measures the delay between IN and OUT (cross-correlation).
+//
+// Shared memory (for scripts), namespace RMmeters, base = 1024 + PAIR*64 :
+//   +0 IN clock  +1 IN owner   +2 IN write position  +3 OUT clock  +4 OUT owner
+//   +5 gain (dB) +6 max cut    +7 max boost          +8 1 = valid  +9 scale (dB)
+//   +10 latency (samples)      +11 sample rate
+// The reduction is also reported to REAPER (ext_gr_meter).
+// ---------------------------------------------------------------------------
+
+options:gmem=RMmeters
+
+slider1:0<0,1,1{In (before),Out (after)}>-Role
+slider2:1<1,16,1>-Pair
+slider3:0<-60,60,0.1>-Make-up (dB)
+slider4:1<0,2,1{10 dB,20 dB,40 dB}>-Scale
+slider5:1<0,2,1{Fast,Medium,Slow}>-Speed
+slider6:1<0,1,1{Hold,Auto}>-Latency mode
+slider7:0<0,16384,1>-Latency (samples)
+slider8:1<0,1,1{Orange,Green}>-Theme (double-click the plug-in name)
+
+in_pin:left
+in_pin:right
+out_pin:left
+out_pin:right
+
+@init
+ext_noinit = 1;
+gfx_ext_retina = 1;
+ext_gr_meter = 0;
+RN = 28672;                 // length of the shared rings
+RGB = 65536;                // rings: RGB + (pair - 1)*2*RN
+NF = 4096;                  // latency detection: FFT size (signal decimated by 8)
+FB = 65536;                 // FFT buffer (complex)
+DXB = 80000; DYB = 85000;   // decimated IN / OUT
+WNB = 90000;                // window
+HB = 100000; HN = 512;      // history (extreme gain of each step)
+TINY = 0.000000000001;
+t_i = 0; loop(NF, WNB[t_i] = 0.5 - 0.5*cos(2*$pi*t_i/NF); t_i += 1;);
+tok == 0 ? ( tok = floor(rand(1000000000)) + floor((time_precise()*1000) % 1000)*1000000000 + 1; );
+e_sr = 0;
+
+function dbp(x) ( 4.342944819032518*log(max(x, TINY)); );
+function lp_set(f) local(w, a)
+(
+  w = 2*$pi*f/srate; a = sin(w)*0.5/0.541196;
+  l1b = (1 - cos(w))*0.5/(1 + a); l1c = -2*cos(w)/(1 + a); l1d = (1 - a)/(1 + a);
+  a = sin(w)*0.5/1.306563;
+  l2b = (1 - cos(w))*0.5/(1 + a); l2c = -2*cos(w)/(1 + a); l2d = (1 - a)/(1 + a);
+);
+function lp(x) instance(z1, z2, z3, z4) local(y)
+(
+  y = l1b*x + z1; z1 = 2*l1b*x - l1c*y + z2; z2 = l1b*x - l1d*y; x = y;
+  y = l2b*x + z3; z3 = 2*l2b*x - l2c*y + z4; z4 = l2b*x - l2d*y;
+  y;
+);
+// subsonic filter of the measure only (2 x 1st order, 25 Hz)
+function hp(x) instance(a, b) ( a += k_hp*(x - a); x -= a; b += k_hp*(x - b); x - b; );
+function setup()
+(
+  k_hp = 1 - exp(-2*$pi*25/srate);
+  e_sr = srate;
+  k_pw = 1 - exp(-1/(0.005*srate));
+  k_zr = 1 - exp(-1/(0.4*srate));
+  lp_set(srate*0.045);
+  h_len = max(1, floor(srate*0.02/16));      // history step: 20 ms
+);
+
+// ---- latency between IN and OUT: GCC-PHAT on the decimated signals, one stage per block
+function lat_job() local(i, k, p, w, zr, zi, wr, wi, xr, xi, yr, yi, cr, ci, m, mm, q, nb, best, bv, sum, l, a, b, c, d)
+(
+  j_st == 1 ? (
+    i = 0; p = FB; k = dwp;
+    loop(NF,
+      w = WNB[i];
+      p[0] = DXB[k]*w; p[1] = DYB[k]*w;
+      p += 2; i += 1; k += 1; k >= NF ? ( k = 0; );
+    );
+    j_st = 2;
+  ) : j_st == 2 ? (
+    fft(FB, NF); fft_permute(FB, NF); j_st = 3;
+  ) : j_st == 3 ? (
+    mm = 0; k = 1;
+    loop(NF/2 - 1,
+      p = FB + 2*k; q = FB + 2*(NF - k);
+      zr = p[0]; zi = p[1]; wr = q[0]; wi = q[1];
+      xr = zr + wr; xi = zi - wi; yr = zi + wi; yi = wr - zr;
+      cr = yr*xr + yi*xi; ci = yi*xr - yr*xi;
+      p[0] = cr; p[1] = ci; mm = max(mm, cr*cr + ci*ci);
+      k += 1;
+    );
+    j_mm = mm; j_st = 6;
+  ) : j_st == 6 ? (
+    k = 1; nb = 0; mm = j_mm*0.0000000001;          // bins more than 50 dB under the loudest are ignored
+    loop(NF/2 - 1,
+      p = FB + 2*k; q = FB + 2*(NF - k);
+      m = p[0]*p[0] + p[1]*p[1];
+      (m > mm && m > 0 && k < 1500) ? ( m = 1/sqrt(m); nb += 1; ) : ( m = 0; );
+      p[0] *= m; p[1] *= m; q[0] = p[0]; q[1] = -p[1];
+      k += 1;
+    );
+    FB[0] = FB[1] = FB[NF] = FB[NF + 1] = 0;
+    j_nb = nb; j_st = nb > 150 ? 4 : 0;
+  ) : j_st == 4 ? (
+    fft_ipermute(FB, NF); ifft(FB, NF); j_st = 5;
+  ) : j_st == 5 ? (
+    best = 0; bv = 0; sum = 0; k = 0; p = FB;
+    loop(NF, a = abs(p[0]); sum += a*a; (k < 2049 && a > bv) ? ( bv = a; best = k; ); p += 2; k += 1;);
+    j_cf = bv/sqrt(max(sum/NF, TINY));
+    j_cf > 9 ? (
+      l = best;
+      best > 0 ? (
+        a = abs(FB[2*best - 2]); b = bv; c = abs(FB[2*best + 2]); d = a - 2*b + c;
+        d < 0 ? ( l += 0.5*(a - c)/d; );
+      );
+      l = max(0, floor(l*8 + 0.5));
+      // two measures in a row must agree
+      (abs(l - j_prev) <= 8 && abs(l - slider7) > 4 && l < RN - 8300) ? ( slider7 = l; sliderchange(slider7); h_rst = 1; );
+      j_ag = abs(l - slider7) <= 4 ? j_ag + 1 : 0;
+      j_prev = l;
+    );
+    j_st = 0;
+  );
+);
+// ---------------------------------------------------------------- GUI helpers
+function PX(x) ( ox + x*S; );
+function PY(y) ( oy + y*S; );
+function col(r, g, b) ( gfx_r = r; gfx_g = g; gfx_b = b; gfx_a = 1; );
+function acc() ( thm >= 0.5 ? col(0.424, 0.851, 0.780) : col(1.00, 0.58, 0.12); );
+function accd() ( thm >= 0.5 ? col(0.03, 0.09, 0.08) : col(0.10, 0.06, 0.02); );
+function red() ( col(0.95, 0.36, 0.28); );
+function rct(x, y, w, h) ( gfx_rect(floor(PX(x)), floor(PY(y)), max(1, floor(w*S + 0.5)), max(1, floor(h*S + 0.5))); );
+function rcto(x, y, w, h) ( gfx_rect(floor(PX(x)), floor(PY(y)), max(1, floor(w*S + 0.5)), max(1, floor(h*S + 0.5)), 0); );
+function ln(x1, y1, x2, y2) ( gfx_line(PX(x1), PY(y1), PX(x2), PY(y2), 1); );
+function text_c(x, y, str) ( gfx_measurestr(str, t_tw, t_th); gfx_x = floor(PX(x) - t_tw/2); gfx_y = floor(PY(y) - t_th/2); gfx_drawstr(str); );
+function text_l(x, y, str) ( gfx_measurestr(str, t_tw, t_th); gfx_x = floor(PX(x)); gfx_y = floor(PY(y) - t_th/2); gfx_drawstr(str); );
+function text_r(x, y, str) ( gfx_measurestr(str, t_tw, t_th); gfx_x = floor(PX(x) - t_tw); gfx_y = floor(PY(y) - t_th/2); gfx_drawstr(str); );
+function in_rect(x, y, w, h) ( mx >= x && mx < x + w && my >= y && my < y + h; );
+function setsl(i, v) ( slider(i) != v ? ( slider(i) = v; sliderchange(2^(i - 1)); ); );
+function draw_btn(x, y, w, h, on, str)
+(
+  on ? acc() : col(0.17, 0.18, 0.19);
+  rct(x, y, w, h);
+  on ? accd() : col(0.70, 0.71, 0.73);
+  gfx_setfont(4); text_c(x + w/2, y + h/2, str);
+);
+function screen(x, y, w, h)
+(
+  col(0.03, 0.03, 0.035); rct(x - 2, y - 2, w + 4, h + 4);
+  col(0.05, 0.055, 0.063); rct(x, y, w, h);
+);
+function label(x, y, str) ( gfx_setfont(3); col(0.55, 0.56, 0.60); text_l(x, y, str); );
+// value box: shows the text being typed while it is edited
+function vbox(x, y, w, h, id, str)
+(
+  col(0.03, 0.03, 0.035); rct(x, y, w, h);
+  g_ed == id ? (
+    acc(); rcto(x, y, w, h);
+    strcpy(#vb, #ed); (time_precise()*2) % 2 < 1 ? strcat(#vb, "_");
+    col(1, 1, 1); gfx_setfont(4); text_c(x + w/2, y + h/2, #vb);
+  ) : ( col(0.92, 0.93, 0.95); gfx_setfont(4); text_c(x + w/2, y + h/2, str); );
+);
+function ed_open(id) ( g_ed = id; strcpy(#ed, ""); g_drag = 0; );
+function parse_num(str) local(n, i, c, v, neg, dig, dc, sc)
+(
+  n = strlen(str); i = 0; v = 0; neg = 0; dig = 0; dc = 0; sc = 0.1;
+  loop(n,
+    c = str_getchar(str, i);
+    (c >= 48 && c <= 57) ? (
+      dc ? ( v += (c - 48)*sc; sc *= 0.1; ) : ( v = v*10 + (c - 48); );
+      dig = 1;
+    ) : (c == 46 || c == 44) ? ( dc = 1; ) : (c == 45 && !dig) ? ( neg = 1; );
+    i += 1;
+  );
+  dig ? ( neg ? -v : v ) : -100000;
+);
+// one owner per number: a slot (heartbeat, token) is free when its owner has been silent for 1 s
+function claim(b) ( (gmem[b + 1] == tok || gmem[b] == 0 || now - gmem[b] > 1 || gmem[b] - now > 5) ? ( gmem[b] = now; gmem[b + 1] = tok; 1; ) : 0; );
+function frame_begin(w, h)
+(
+  S = max(0.5, min(3, min(gfx_w/w, gfx_h/h)));   // free resize: the UI follows the window size
+  ox = max(0, floor((gfx_w - w*S)/2)); oy = max(0, floor((gfx_h - h*S)/2));
+  mx = (mouse_x - ox)/S; my = (mouse_y - oy)/S;
+  gfx_setfont(1, "Arial", max(6, floor(11*S)));
+  gfx_setfont(2, "Arial", max(10, floor(30*S)), 'b');
+  gfx_setfont(3, "Arial", max(6, floor(10*S)), 'b');
+  gfx_setfont(4, "Arial", max(6, floor(12*S)), 'b');
+  gfx_setfont(5, "Arial", max(8, floor(20*S)), 'b');
+  col(0.07, 0.07, 0.075); gfx_rect(0, 0, gfx_w, gfx_h);
+  col(0.115, 0.12, 0.13); rct(6, 6, w - 12, h - 36);
+  t_i = 0; loop(floor((h - 46)/10), col(0.125, 0.13, 0.14); rct(6, 10 + t_i*10, w - 12, 1); t_i += 1;);
+  col(0.20, 0.21, 0.23); rct(6, 6, w - 12, 2);
+  col(0.04, 0.04, 0.045); rct(6, h - 32, w - 12, 2);
+  col(0.05, 0.05, 0.055);
+  gfx_circle(PX(18), PY(20), 4*S, 1, 1); gfx_circle(PX(18), PY(h - 44), 4*S, 1, 1);
+  gfx_circle(PX(w - 18), PY(20), 4*S, 1, 1); gfx_circle(PX(w - 18), PY(h - 44), 4*S, 1, 1);
+);
+function title(w, name, sub)
+(
+  gfx_setfont(2); acc(); text_l(34, 34, name); g_tw = t_tw/S;
+  gfx_setfont(3); col(0.62, 0.63, 0.66); text_l(34 + g_tw + 14, 38, sub);
+  gfx_setfont(4); col(0.85, 0.86, 0.88); text_r(w - 34, 34, "ReNo Mellow");
+  acc(); rct(34, 56, w - 68, 2);
+);
+function mouse_begin()
+(
+  g_down = mouse_cap & 1; g_click = g_down && !g_last; g_dbl = 0;
+  g_click ? ( t_now = time_precise(); g_dbl = t_now - g_lt < 0.35 && abs(mx - g_lx) < 6 && abs(my - g_lw) < 6; g_lx = mx; g_lw = my; g_lt = g_dbl ? 0 : t_now; );
+);
+function mouse_end() ( !g_down ? ( g_drag = 0; ); g_last = g_down; g_ly = my; mouse_wheel = 0; );
+function dial_ang(v) ( min(max(v/g_rng, -1.06), 1.06)*0.88; );
+function read_state()
+(
+  thm = slider8;
+  g_role = slider1 >= 0.5; g_pair = floor(slider2 + 0.5);
+  g_rng = slider4 < 0.5 ? 10 : slider4 < 1.5 ? 20 : 40;
+  g_pb = 1024 + g_pair*64;
+  g_idle = time_precise() - b_now > 0.6;               // audio engine stopped
+  g_other = g_role ? b_in : (gmem[g_pb + 3] > 0 && abs(b_now - gmem[g_pb + 3]) < 0.6);
+  g_ok = g_role && b_own && b_in && !g_idle;
+  g_v = g_ok && abs(d_g) >= 0.05 ? d_g : 0;
+);
+function draw_embed()
+(
+  gfx_ext_flags = gfx_ext_flags | 512;
+  read_state();
+  col(0.03, 0.033, 0.038); gfx_rect(0, 0, gfx_w, gfx_h);
+  gfx_setfont(6, "Arial", floor(max(8, min(gfx_h*0.55, gfx_w*0.13))), 'b');
+  g_role ? ( g_ok ? sprintf(#s, "%+.1f", g_v) : strcpy(#s, "--"); ) : sprintf(#s, "IN %d", g_pair);
+  gfx_measurestr("-88.8", t_nw, t_th); gfx_measurestr(#s, t_tw, t_th);
+  g_ok || !g_role ? acc() : col(0.45, 0.46, 0.50);
+  gfx_x = 3 + (t_nw - t_tw); gfx_y = floor((gfx_h - t_th)/2); gfx_drawstr(#s);
+  g_role ? (
+    e_x = t_nw + 9; e_w = gfx_w - e_x - 4; e_h = max(4, floor(gfx_h*0.4)); e_y = floor((gfx_h - e_h)/2);
+    col(0.11, 0.115, 0.125); gfx_rect(e_x, e_y, e_w, e_h);
+    t_v = min(max(g_v/g_rng, -1), 1)*e_w/2;
+    acc(); gfx_rect(e_x + e_w/2 + min(t_v, 0), e_y, max(1, abs(t_v)), e_h);
+    col(0.75, 0.76, 0.78); gfx_rect(floor(e_x + e_w/2), e_y - 2, 1, e_h + 4);
+  );
+);
+function apply_entry() local(v)
+(
+  v = parse_num(#ed);
+  v > -99999 ? (
+    g_ed == 1 ? setsl(2, max(1, min(16, floor(v + 0.5)))) :
+    g_ed == 2 ? setsl(3, max(-60, min(60, floor(v*10 + 0.5)/10))) :
+    g_ed == 3 ? ( setsl(6, 0); setsl(7, max(0, min(16384, floor(v*0.001*srate + 0.5)))); );
+  );
+  g_ed = 0;
+);
+function pair_menu() local(i, b, a, c, m)
+(
+  strcpy(#menu, ""); i = 1;
+  loop(16,
+    b = 1024 + i*64; t_now = time_precise();
+    a = t_now - gmem[b] < 1 && gmem[b + 1] != tok; c = t_now - gmem[b + 3] < 1 && gmem[b + 4] != tok;
+    a && c ? strcpy(#mt, "IN + OUT used") : a ? strcpy(#mt, "IN used") : c ? strcpy(#mt, "OUT used") : strcpy(#mt, "free");
+    i > 1 ? strcat(#menu, "|"); i == g_pair ? strcat(#menu, "!");
+    sprintf(#m2, "Pair %d  -  %s", i, #mt); strcat(#menu, #m2);
+    i += 1;
+  );
+  gfx_x = mouse_x; gfx_y = mouse_y;
+  m = gfx_showmenu(#menu);
+  m > 0 ? setsl(2, m);
+);
+
+@slider
+srate != e_sr ? setup();
+
+@block
+srate != e_sr ? setup();
+now = time_precise(); b_now = now;
+role = slider1 >= 0.5; pair = max(1, min(16, floor(slider2 + 0.5)));
+pb = 1024 + pair*64; rsig = RGB + (pair - 1)*2*RN; rpow = rsig + RN;
+(pair != p_pair || role != p_role) ? (
+  // leave the previous number
+  p_pair > 0 ? ( t_o = 1024 + p_pair*64 + p_role*3; gmem[t_o + 1] == tok ? ( gmem[t_o] = 0; gmem[t_o + 1] = 0; ); );
+  p_pair = pair; p_role = role; mx_cut = mx_bst = 0; d_g = 0; j_st = 0; j_prev = -100; j_ag = 0; dn = 0;
+);
+b_own = claim(role ? pb + 3 : pb);
+role ? (
+  b_in = abs(now - gmem[pb]) < 0.6 && gmem[pb + 1] != 0;
+  rpos = gmem[pb + 2] - samplesblock; rpos < 0 ? ( rpos += RN; );
+  lat = max(0, min(RN - 8300, floor(slider7 + 0.5)));
+  dpos = rpos - lat; dpos < 0 ? ( dpos += RN; );
+  k_g = 1 - exp(-16/((slider5 < 0.5 ? 0.008 : slider5 < 1.5 ? 0.05 : 0.25)*srate));
+  mkup = slider3;
+  h_rst ? ( mx_cut = mx_bst = 0; h_rst = 0; );
+  j_st > 0 ? lat_job();
+  !b_in ? ( v_ok = 0; );
+) : ( wpos = gmem[pb + 2]; (wpos < 0 || wpos >= RN) ? ( wpos = 0; ); );
+ext_gr_meter = role ? min(0, b_in ? d_g : 0) : 10000;
+
+@sample
+s_l = hpl.hp(spl0); s_r = hpr.hp(spl1);
+s_p = s_l*s_l + s_r*s_r;
+s_x = s_l + 0.5*s_r;
+role ? (
+  b_in ? (
+    e_i += k_pw*(gmem[rpow + dpos] - e_i); e_o += k_pw*(s_p - e_o);
+    z_i += k_zr*(gmem[rpow + dpos] - z_i); z_o += k_zr*(s_p - z_o);
+    s_a = x_lp.lp(gmem[rsig + rpos]); s_b = y_lp.lp(s_x);
+    s_c += 1;
+    s_c >= 8 ? (
+      s_c = 0;
+      j_st != 1 ? (
+        DXB[dwp] = s_a; DYB[dwp] = s_b; dwp += 1; dwp >= NF ? ( dwp = 0; );
+        dn += 1;
+        (dn >= (j_ag >= 3 ? 16384 : 2048) && j_st == 0) ? ( dn = 0; slider6 >= 0.5 ? ( j_st = 1; ); );
+      );
+    );
+    dpos += 1; dpos >= RN ? ( dpos = 0; );
+    rpos += 1; rpos >= RN ? ( rpos = 0; );
+    s_t += 1;
+    s_t >= 16 ? (
+      s_t = 0;
+      v_ok = e_i > 0.000000001;                 // under -90 dBFS: nothing to measure
+      d_r = v_ok ? max(-60, min(60, dbp(e_o) - dbp(e_i))) : mkup;
+      d_g += k_g*(d_r - mkup - d_g);
+      abs(d_g) < 0.0001 ? ( d_g = 0; );
+      v_ok ? ( mx_cut = min(mx_cut, d_g); mx_bst = max(mx_bst, d_g); );
+      abs(d_g) > abs(h_v) ? ( h_v = d_g; );
+      h_c += 1;
+      h_c >= h_len ? ( HB[hwp] = h_v; hwp = (hwp + 1) % HN; h_v = 0; h_c = 0; );
+    );
+  );
+  b_own ? ( gmem[pb + 5] = d_g; gmem[pb + 6] = mx_cut; gmem[pb + 7] = mx_bst; gmem[pb + 8] = b_in && v_ok;
+            gmem[pb + 10] = lat; );
+) : b_own ? (
+  gmem[rsig + wpos] = s_x; gmem[rpow + wpos] = s_p;
+  wpos += 1; wpos >= RN ? ( wpos = 0; );
+  gmem[pb + 2] = wpos;
+  e_i += k_pw*(s_p - e_i);
+);
+
+@gfx 760 440
+function draw_full()
+(
+  read_state();
+  b_own && g_role ? ( gmem[g_pb + 9] = g_rng; gmem[g_pb + 11] = srate; );
+  frame_begin(760, 440);
+  // ---- keyboard entry
+  g_ed ? (
+    t_ch = gfx_getchar();
+    while (t_ch > 0) (
+      t_ch == 13 ? apply_entry() : t_ch == 27 ? ( g_ed = 0; ) :
+      t_ch == 8 ? ( strlen(#ed) > 0 ? str_setlen(#ed, strlen(#ed) - 1); ) :
+      (t_ch >= 32 && t_ch < 127 && strlen(#ed) < 10) ? ( sprintf(#ch, "%c", t_ch); strcat(#ed, #ch); );
+      t_ch = g_ed ? gfx_getchar() : 0;
+    );
+  );
+  // ---- mouse
+  mouse_begin();
+  g_click ? (
+    g_ed ? apply_entry();
+    in_rect(34, 20, g_tw, 30) ? ( g_dbl ? setsl(8, slider8 >= 0.5 ? 0 : 1); ) :
+    in_rect(34, 352, 50, 28) ? setsl(1, 0) :
+    in_rect(86, 352, 50, 28) ? setsl(1, 1) :
+    in_rect(152, 352, 22, 28) ? setsl(2, max(1, g_pair - 1)) :
+    in_rect(176, 352, 40, 28) ? pair_menu() :
+    in_rect(218, 352, 22, 28) ? setsl(2, min(16, g_pair + 1)) :
+    g_role ? (
+      in_rect(256, 352, 108, 28) ? setsl(4, floor((mx - 256)/36)) :
+      in_rect(380, 352, 138, 28) ? setsl(5, floor((mx - 380)/46)) :
+      in_rect(534, 352, 60, 28) ? (
+        (mouse_cap & 4) ? setsl(3, 0) : g_dbl ? ed_open(2) : ( g_drag = 1; g_dv = slider3; g_dy = my; );
+      ) :
+      in_rect(596, 352, 44, 28) ? (
+        (v_ok && z_i > 0.000000001) ? setsl(3, max(-60, min(60, floor((dbp(z_o) - dbp(z_i))*10 + 0.5)/10)));
+        h_rst = 1;
+      ) :
+      in_rect(656, 352, 70, 14) ? setsl(6, slider6 >= 0.5 ? 0 : 1) :
+      in_rect(656, 366, 70, 14) ? ( g_dbl ? ed_open(3); ) :
+      in_rect(656, 296, 70, 28) ? ( h_rst = 1; );
+    );
+  );
+  (g_drag == 1 && g_down && my != g_dy) ? setsl(3, max(-60, min(60, floor((g_dv + (g_dy - my)*((mouse_cap & 8) ? 0.02 : 0.1))*10 + 0.5)/10)));
+  mouse_wheel != 0 ? (
+    in_rect(534, 352, 60, 28) && g_role ? setsl(3, max(-60, min(60, floor((slider3 + mouse_wheel/120*((mouse_cap & 8) ? 0.1 : 0.5))*10 + 0.5)/10))) :
+    in_rect(152, 352, 88, 28) ? setsl(2, max(1, min(16, g_pair + (mouse_wheel > 0 ? 1 : -1))));
+  );
+  mouse_end();
+  read_state();
+
+  title(760, "RMdelta", "GAIN  CHANGE  METER");
+
+  // ---- dial
+  screen(34, 72, 330, 214);
+  g_role ? (
+    t_px = 199; t_py = 262; t_n = 20; t_i = -t_n;
+    loop(2*t_n + 1,
+      t_a = t_i/t_n*0.88; t_maj = (t_i % 5) == 0;
+      t_i == 0 ? col(0.95, 0.96, 0.98) : t_i < 0 ? acc() : col(0.62, 0.63, 0.66);
+      !t_maj ? ( gfx_a = 0.45; );
+      t_r1 = t_maj ? 158 : 152;
+      ln(t_px + 146*sin(t_a), t_py - 146*cos(t_a), t_px + t_r1*sin(t_a), t_py - t_r1*cos(t_a));
+      t_maj ? (
+        gfx_setfont(4); t_v = t_i/t_n*g_rng;
+        t_v == floor(t_v) ? sprintf(#s, "%d", abs(t_v)) : sprintf(#s, "%.1f", abs(t_v));
+        text_c(t_px + 172*sin(t_a), t_py - 172*cos(t_a), #s);
+      );
+      t_i += 1;
+    );
+    t_a = dial_ang(g_v);
+    // swept arc from 0 to the needle
+    acc(); gfx_a = 0.9; t_i = 0;
+    loop(max(1, floor(4*S)), gfx_arc(PX(t_px), PY(t_py), 138*S + t_i, min(0, t_a), max(0, t_a), 1); t_i += 1;);
+    g_ok ? col(0.95, 0.96, 0.98) : col(0.35, 0.36, 0.40);
+    t_i = 0; t_n = max(2, ceil(2.2*S));
+    loop(t_n,
+      t_o = t_i - (t_n - 1)/2;
+      gfx_line(PX(t_px) + t_o*cos(t_a), PY(t_py) + t_o*sin(t_a), PX(t_px + 144*sin(t_a)) + t_o*0.3, PY(t_py - 144*cos(t_a)), 1);
+      t_i += 1;
+    );
+    col(0.16, 0.17, 0.18); gfx_circle(PX(t_px), PY(t_py), 11*S, 1, 1);
+    gfx_setfont(3); acc(); text_l(46, 274, "REDUCTION"); col(0.62, 0.63, 0.66); text_r(352, 274, "INCREASE");
+  ) : (
+    gfx_setfont(2); acc(); sprintf(#s, "IN  %d", g_pair); text_c(199, 130, #s);
+    gfx_setfont(4); col(0.85, 0.86, 0.88);
+    text_c(199, 170, "Measure point BEFORE the FX");
+    gfx_setfont(1); col(0.62, 0.63, 0.66);
+    text_c(199, 192, "Put a second RMdelta after them, on OUT, with the same pair");
+    t_v = g_idle ? 0 : max(0, min(1, (dbp(e_i*0.5) + 60)/60));
+    col(0.11, 0.115, 0.125); rct(64, 236, 270, 10); acc(); rct(64, 236, max(1, 270*t_v), 10);
+    label(64, 256, "INPUT LEVEL");
+  );
+
+  // ---- history
+  screen(380, 72, 346, 214);
+  g_role ? (
+    t_y0 = 179; t_sc = 100/g_rng;
+    t_i = -2;
+    loop(5,
+      col(0.17, 0.175, 0.19); t_i == 0 ? col(0.36, 0.37, 0.41);
+      rct(380, t_y0 - t_i*50, 346, 1);
+      gfx_setfont(3); col(0.45, 0.46, 0.50);
+      t_v = t_i*g_rng/2; t_v == 0 ? strcpy(#s, "0") : sprintf(#s, "%+d", t_v);
+      text_l(384, t_y0 - t_i*50 + (t_i == 2 ? 8 : t_i == -2 ? -7 : -7), #s);
+      t_i += 1;
+    );
+    t_n = 310; t_i = 0; acc();
+    loop(t_n,
+      t_v = HB[(hwp - t_n + t_i + 2*HN) % HN];
+      t_h = min(abs(t_v)*t_sc, 106);
+      t_h > 0.4 ? ( gfx_a = 0.75; rct(414 + t_i, t_v > 0 ? t_y0 - t_h : t_y0, 1, t_h); );
+      t_i += 1;
+    );
+    gfx_a = 1;
+    label(636, 263, "LAST 6 SECONDS");
+  ) : (
+    label(396, 90, "HOW TO USE");
+    gfx_setfont(4); col(0.80, 0.81, 0.83);
+    text_l(396, 122, "1.  RMdelta  IN");
+    text_l(396, 146, "2.  Your FX: one or several");
+    text_l(396, 170, "3.  RMdelta  OUT, same pair");
+    text_l(396, 194, "4.  FX at rest, then click ZERO on OUT");
+    gfx_setfont(1); col(0.55, 0.56, 0.60);
+    text_l(396, 222, "Both instances on the same track.");
+  );
+
+  // ---- status / values
+  g_role && g_ok ? (
+    label(34, 304, "GAIN"); gfx_setfont(5); acc(); sprintf(#s, "%+.1f dB", g_v); text_l(70, 310, #s);
+    label(210, 304, "MAX CUT"); gfx_setfont(5); col(0.92, 0.93, 0.95); sprintf(#s, "%.1f dB", mx_cut); text_l(268, 310, #s);
+    label(400, 304, "MAX BOOST"); gfx_setfont(5); col(0.92, 0.93, 0.95); sprintf(#s, "%+.1f dB", mx_bst); text_l(472, 310, #s);
+  ) : (
+    gfx_setfont(4);
+    g_idle ? ( col(0.62, 0.63, 0.66); strcpy(#s, "Audio stopped"); ) :
+    !b_own ? ( red(); g_role ? strcpy(#t, "OUT") : strcpy(#t, "IN"); sprintf(#s, "Pair %d already has an %s: choose another pair", g_pair, #t); ) :
+    g_role ? ( red(); sprintf(#s, "No IN on pair %d: put RMdelta before the FX, on IN", g_pair); ) :
+    g_other ? ( acc(); sprintf(#s, "Connected to OUT %d", g_pair); ) :
+    ( col(0.90, 0.75, 0.35); sprintf(#s, "Waiting for OUT %d", g_pair); );
+    text_l(34, 310, #s);
+  );
+  g_role ? draw_btn(656, 296, 70, 28, 0, "RESET");
+
+  // ---- controls
+  label(34, 342, "ROLE");
+  draw_btn(34, 352, 50, 28, !g_role, "IN"); draw_btn(86, 352, 50, 28, g_role, "OUT");
+  label(152, 342, "PAIR");
+  draw_btn(152, 352, 22, 28, 0, "-"); sprintf(#s, "%d", g_pair); vbox(176, 352, 40, 28, 1, #s); draw_btn(218, 352, 22, 28, 0, "+");
+  g_role ? (
+    label(256, 342, "SCALE  dB");
+    draw_btn(256, 352, 35, 28, slider4 < 0.5, "10"); draw_btn(292, 352, 35, 28, slider4 >= 0.5 && slider4 < 1.5, "20"); draw_btn(328, 352, 36, 28, slider4 >= 1.5, "40");
+    label(380, 342, "SPEED");
+    draw_btn(380, 352, 45, 28, slider5 < 0.5, "FAST"); draw_btn(426, 352, 45, 28, slider5 >= 0.5 && slider5 < 1.5, "MED"); draw_btn(472, 352, 46, 28, slider5 >= 1.5, "SLOW");
+    label(534, 342, "MAKE-UP");
+    sprintf(#s, "%+.1f", slider3); vbox(534, 352, 60, 28, 2, #s); draw_btn(596, 352, 44, 28, 0, "ZERO");
+    label(656, 342, "LATENCY");
+    slider6 >= 0.5 ? strcpy(#s, "AUTO") : strcpy(#s, "HOLD"); draw_btn(656, 352, 70, 14, slider6 >= 0.5, #s);
+    sprintf(#s, "%.1f ms", slider7*1000/srate); vbox(656, 366, 70, 14, 3, #s);
+  );
+  gfx_setfont(1); col(0.45, 0.46, 0.50);
+  g_role ? strcpy(#s, "ZERO: click while the FX do nothing    Make-up: drag, wheel, Shift = fine, Ctrl-click = 0, double-click = type")
+         : strcpy(#s, "The sound is not changed, zero latency");
+  text_l(34, 425, #s);
+);
+(gfx_ext_flags & 1) ? draw_embed() : draw_full();
