@@ -1,8 +1,8 @@
 desc:RMautovoxComp - ReNo Mellow Auto Vocal Compressor (19-inch rack)
 //tags: dynamics compressor vocal voice automatic learn upward clipper rack
 //@author ReNo Mellow
-//@version 1.1
-//@changelog Double-click a module name to switch it on or off. The white line of each meter is now a fader: drag it from 0 to twice the default amount (Ctrl-click = default, click the value to type). The next stages keep their own targets. Projects made with 1.0 sound the same; click LEARN once to unlock the module controls
+//@version 1.2
+//@changelog LEARN no longer interrupts the processing: the current settings keep working while a new voice is analyzed, then glide to the new ones in half a second. OUTPUT VOLUME is kept when you learn again. A failed LEARN changes nothing
 //@about Compresseur de voix automatique, façade rack 19 pouces : LEARN écoute la voix (15 s minimum), puis règle seul 6 étages (expandeur type RM9000JDYN, type RM1176, type RM2A, compression upward, compression RMS auto, soft clipper de pics). La crête la plus forte sort au même niveau qu'à l'entrée. LIVE divise la compression par deux. Deux potards : INPUT GAIN et OUTPUT VOLUME. Latence nulle.
 //
 // ---------------------------------------------------------------------------
@@ -271,28 +271,68 @@ function params()
   p_te3 = p_tb ? (slider27 >= 0.5 ? slider21 : 0) : UPW_MAX; p_u3 = p_te3/UPW_MAX;
   p_te4 = p_tb ? (slider28 >= 0.5 ? slider22 : 0) : RMS_MAX; p_u4 = p_te4/RMS_MAX;
   p_te5 = p_tb ? (slider29 >= 0.5 ? slider23 : 0) : CLP_NOM;
-  p_t1 = slider5 + FET_TGT/FT_SLOPE - fet_over(p_te1);
-  p_drv = p_te2 > 0 ? db2lin(p_tb ? 2*slider6 + tb_sum(0) + opt_law(p_te2) - opt_law(OPT_TGT) : 2*slider6) : 0;
-  p_t3 = p_tb ? min(TB[4] + tb_sum(1) + 2*p_te3 + 1, TB[5] + tb_sum(2)) : slider7;
-  p_t4 = slider9 + (p_tb ? tb_sum(3) : 0) + 2*(RMS_MAX - p_te4);
-  p_flo  = slider8 + slider1;              // le bruit de fond suit INPUT GAIN
+  p_d1 = slider5 + FET_TGT/FT_SLOPE - fet_over(p_te1);
+  p_dv = 2*slider6 + (p_tb ? tb_sum(0) + opt_law(p_te2) - opt_law(OPT_TGT) : 0);
+  p_d3 = p_tb ? min(TB[4] + tb_sum(1) + 2*p_te3 + 1, TB[5] + tb_sum(2)) : slider7;
+  p_d4 = slider9 + (p_tb ? tb_sum(3) : 0) + 2*(RMS_MAX - p_te4);
+  p_fl   = slider8 + slider1;              // le bruit de fond suit INPUT GAIN
   p_thx  = EX_THR + (p_lv ? EX_LIVE : 0) + slider1 - slider14;    // le seuil EXP aussi
   p_cd = (p_lv ? slider11 : slider10) + (p_tb ? tb_sum(p_lv ? 5 : 4) : 0) + (p_te5 > 0.04 ? CLP_NOM - p_te5 : 24);
-  p_ceil = db2lin(p_cd);
   // INPUT GAIN est compensé en sortie : plus d'entrée = plus de compression
   // (la perte de volume due à la compression en plus est mesurée par LEARN)
   p_d = slider1 - slider14;
   p_d *= (p_d < 0 ? slider15 : slider16)*(p_lv ? 0.5 : 1);
   p_d *= min((p_te1 + p_te2)/(FET_TGT + OPT_TGT), 1.25);
   // crête la plus forte = niveau d'entrée, avec les réglages actuels des modules
-  p_mk = p_tb ? TB[1] + slider14 - lin2db(sclip(tube(db2lin(p_lv ? TB[3] + tb_sum(7) : TB[2] + tb_sum(6))), p_ceil))
+  p_mk = p_tb ? TB[1] + slider14 - lin2db(sclip(tube(db2lin(p_lv ? TB[3] + tb_sum(7) : TB[2] + tb_sum(6))), db2lin(p_cd)))
               : (p_lv ? slider13 : slider12);
-  p_post = db2lin(p_mk + p_d - slider1 + slider2);
-  p_wet  = (p_on && lrn == 0) ? 1 : 0;
+  p_pd = p_mk + p_d - slider1 + slider2;
+  p_nd = slider1;
+  // après un nouveau LEARN : glissement (en dB) des anciens réglages vers les nouveaux
+  gl < 1 ? (
+    p_nd = o_nd + gl*(p_nd - o_nd); p_pd = o_pd + gl*(p_pd - o_pd); p_cd = o_cd + gl*(p_cd - o_cd);
+    p_d1 = o_d1 + gl*(p_d1 - o_d1); p_dv = o_dv + gl*(p_dv - o_dv); p_d3 = o_d3 + gl*(p_d3 - o_d3);
+    p_d4 = o_d4 + gl*(p_d4 - o_d4); p_fl = o_fl + gl*(p_fl - o_fl); p_thx = o_tx + gl*(p_thx - o_tx);
+  );
+  p_t1 = p_d1; p_t3 = p_d3; p_t4 = p_d4; p_flo = p_fl;
+  p_drv = p_te2 > 0 ? db2lin(p_dv) : 0;
+  p_in = db2lin(p_nd); p_post = db2lin(p_pd); p_ceil = db2lin(p_cd);
+  p_wet  = p_on ? 1 : 0;                   // un LEARN en cours ne coupe pas le traitement
   p_dry  = (lrn > 0 || p_on) ? 1 : p_in*p_out;
   p_scl  = p_lv ? 0.5 : 1;
 );
 
+// Fin de LEARN : tous les nouveaux réglages d'un coup, entre deux blocs audio
+function sv_commit()
+(
+  slider15 = sv_s1; slider16 = sv_s2;
+  slider1 = sv_in; slider14 = sv_in;
+  slider5 = sv_t1; slider6 = sv_dr; slider7 = sv_t3; slider8 = sv_fl; slider9 = sv_t4;
+  slider10 = sv_c1; slider11 = sv_c2;
+  slider12 = sv_m1; slider13 = sv_m2;
+  slider4 = 1;
+  sliderchange(slider4); sliderchange(slider5); sliderchange(slider6); sliderchange(slider7);
+  sliderchange(slider8); sliderchange(slider9); sliderchange(slider10); sliderchange(slider11);
+  sliderchange(slider12); sliderchange(slider13); sliderchange(slider14);
+  sliderchange(slider15); sliderchange(slider16);
+  slider_automate(slider1); slider_automate(slider2);
+  lr_go = 0; lrn = 0; lr_msg = 3; lr_mt = now;
+);
+function sv_end() local(k, i)
+(
+  // premier LEARN : OUTPUT VOLUME à 0 dB ; ensuite, la correction faite à la main est gardée
+  p_on ? (
+    o_nd = p_nd; o_pd = p_pd; o_cd = p_cd; o_d1 = p_d1; o_dv = p_dv; o_d3 = p_d3; o_d4 = p_d4; o_fl = p_fl; o_tx = p_thx; gl = 0;
+  ) : ( slider2 = 0; );
+  SW[24] = -SW[32];                       // OPTO à 0 : prolonge l'écart mesuré au double
+  k = 1;
+  loop(8, i = 0; loop(8, TB[8 + k*8 + i] = SW[k*8 + i] - SW[i]; i += 1;); k += 1;);
+  TB[1] = lin2db(sv_pi); TB[2] = SW[6]; TB[3] = SW[7]; TB[4] = SW[1]; TB[5] = SW[2];
+  sv_dr = sv_kd; sv_t1 = sv_k1; sv_t3 = sv_k3; sv_t4 = sv_k4;
+  sv_c1 = sv_k5; sv_c2 = sv_k6; sv_m1 = sv_k7; sv_m2 = sv_k8;
+  TB[0] = TB_VER; sv_commit();
+);
+gl = 1; lr_go = 0;
 lrn = 0;                    // 0 = repos, 1 = écoute, 2 = calcul
 lr_msg = 0;
 setup_rate();
@@ -302,6 +342,101 @@ s_e0 = p_te0; s_t1 = p_t1; s_dv = p_drv; s_t3 = p_t3; s_e3 = p_te3; s_t4 = p_t4;
 a_ex.exp_rst(); a_op.opt_rst(); a_up.upw_rst(); a_rm.rms_rst();
 env = 0;
 
+// ---- copies pour @gfx : l'analyse tourne pendant que le son est traité, les deux ne
+// doivent partager ni paramètres ni variables locales de fonctions
+function db2lin_g(d) ( exp(d*0.11512925464970228); );
+function lin2db_g(x) ( 8.685889638065035*log(max(x,0.0000000001)); );
+function pw2db_g(x) ( 4.3429448190325175*log(max(x,0.00000000000001)); );
+function tanh__g(x) local(e) ( x = min(max(x,-20),20); e = exp(2*x); (e-1)/(e+1); );
+function tube_g(x) ( (tanh__g(TB_K*(x + TB_B)) - tb_t0)*tb_norm; );
+function tcoef_g(t, rate) ( exp(-1/(t*rate)); );
+function fet_over_g(tg_) ( tg_/FT_SLOPE >= 0.5*FT_KNEE ? tg_/FT_SLOPE : sqrt(2*FT_KNEE*tg_/FT_SLOPE) - 0.5*FT_KNEE; );
+function opt_law_g(tg_) ( tg_ = db2lin_g(max(tg_, 0.02)); pw2db_g((tg_ - 1)*tg_*tg_); );
+function exp_set_g(rate) instance(ce,cr,hn,rt) ( ce = tcoef_g(EX_ENV, rate); cr = tcoef_g(EX_REL, rate); hn = floor(EX_HOLD*rate); rt = EX_RATE/rate; );
+function exp_rst_g() instance(ev,hc,gg) ( ev = hc = 0; gg = 0; );
+function exp_run_g(pk_, thx, rng_) instance(ce,cr,hn,rt,ev,hc,gg) local(lvl, tg)
+(
+  ev = pk_ > ev ? pk_ : pk_ + ce*(ev - pk_);
+  lvl = lin2db_g(ev) + EX_OFS;
+  lvl > thx ? ( hc = hn; ) : hc > 0 ? ( hc -= 1; );
+  tg = (lvl > thx || hc > 0) ? 0 : min(thx - lvl, rng_);
+  gg = tg < gg ? max(tg, gg - rt) : tg + cr*(gg - tg);
+  gg;
+);
+function fet_gr_g(evdb, thr) local(o)
+(
+  o = evdb - thr;
+  min(o <= -0.5*FT_KNEE ? 0 : o < 0.5*FT_KNEE ? FT_SLOPE*sqr(o + 0.5*FT_KNEE)/(2*FT_KNEE) : FT_SLOPE*o, 40);
+);
+function opt_set_g(rate) instance(crms,catt,crel,cup,cdn,rt)
+(
+  rt = rate;
+  crms = tcoef_g(0.005, rate); catt = tcoef_g(0.010, rate); crel = tcoef_g(0.030, rate);
+  cup = tcoef_g(2, rate); cdn = tcoef_g(4, rate);
+);
+function opt_rst_g() instance(pp,gf,gs,mem,ga) ( pp = gf = gs = mem = ga = 0; );
+function opt_run_g(pw, drv) instance(crms,catt,crel,cup,cdn,rt,pp,gf,gs,mem,ga,gr) local(gt, cs, mt)
+(
+  pw *= drv/sqr(1 + ga);                          // feedback
+  pp = pw + crms*(pp - pw);
+  gt = K_CELL*pp;
+  gf = gt + (gt > gf ? catt : crel)*(gf - gt);
+  cs = gt > gs ? catt : exp(-1/((0.5 + 4.5*mem)*rt));
+  gs = gt + cs*(gs - gt);
+  ga = min(W_FAST*gf + (1 - W_FAST)*gs, G_MAX);
+  gr = lin2db_g(1 + ga);
+  mt = min(gr/MEM_GR, 1);
+  mem = mt + (mt > mem ? cup : cdn)*(mem - mt);
+  gr;
+);
+function upw_set_g(rate) instance(cu,cd,ga,gb)
+(
+  cu = tcoef_g(0.008, rate); cd = tcoef_g(0.040, rate); ga = tcoef_g(0.010, rate); gb = tcoef_g(0.080, rate);
+);
+function upw_rst_g() instance(lv,up) ( lv = up = 0; );
+function upw_run_g(pw, thr, flo, mx_) instance(cu,cd,ga,gb,lv,ld,up) local(t)
+(
+  lv = pw + (pw > lv ? cu : cd)*(lv - pw);
+  ld = pw2db_g(lv);
+  t = min(max((thr - ld)*0.5, 0), mx_)*min(max((ld - flo)/6, 0), 1);
+  up = t + (t < up ? ga : gb)*(up - t);
+  up;
+);
+function rms_set_g(rate) instance(cw,af,rf,ats,rs)
+(
+  cw = tcoef_g(0.050, rate); af = tcoef_g(0.010, rate); rf = tcoef_g(0.120, rate);
+  ats = tcoef_g(0.400, rate); rs = tcoef_g(1.200, rate);
+);
+function rms_rst_g() instance(lv,f,sl) ( lv = f = sl = 0; );
+function rms_run_g(pw, thr, mx_) instance(cw,af,rf,ats,rs,lv,ld,f,sl) local(o, t)
+(
+  lv = pw + cw*(lv - pw);
+  ld = pw2db_g(lv);
+  o = ld - thr;
+  t = min(o <= -3 ? 0 : o < 3 ? 0.5*sqr(o + 3)/12 : 0.5*o, mx_);
+  f  = t + (t > f ? af : rf)*(f - t);
+  sl = t + (t > sl ? ats : rs)*(sl - t);
+  max(f, sl);
+);
+function sclip_g(x, c) local(a, t)
+(
+  a = abs(x); t = c*0.6309573444801932;
+  a > t ? ( a = t + (c - t)*tanh__g((a - t)/(c - t)); );
+  x < 0 ? -a : a;
+);
+function hst_clr_g() ( memset(HB, 0, 2*HN); hs_n = 0; hs_b = HB; );
+function hst_add_g(db) local(i)
+(
+  i = min(max(floor((db + 130)*10 + 0.5), 0), HN - 1) + hs_b;
+  i[0] += 1; hs_n += 1;
+);
+function hst_pct_g(p) local(i, cum, lim)
+(
+  i = 0; cum = hs_b[0]; lim = p*hs_n;
+  while (cum < lim && i < HN - 1) ( i += 1; cum += hs_b[i]; );
+  i*0.1 - 130;
+);
+
 @slider
 params();
 
@@ -310,7 +445,9 @@ srate != sr_last ? (
   setup_rate();
   lrn == 1 ? ( lrn = 0; lr_msg = 1; );
 );
+lr_go ? sv_end();
 params();
+gl < 1 ? ( gl = min(1, gl + samplesblock/(0.5*srate)); );
 
 @sample
 xl = spl0; xr = spl1;
@@ -422,12 +559,12 @@ now = time_precise();
 // Une trame : fait avancer les étages demandés. zst = dernier étage actif.
 function sv_start()
 (
-  sv_i = 0; sv_lv = 0; hst_clr();
-  o_ex.exp_set(fr_rate); o_ex.exp_rst(); o_el.exp_set(fr_rate); o_el.exp_rst();
-  o_op.opt_set(fr_rate); o_op.opt_rst();
-  o_up.upw_set(fr_rate); o_up.upw_rst();
-  o_rm.rms_set(fr_rate); o_rm.rms_rst();
-  sv_c = tcoef(0.050, fr_rate);
+  sv_i = 0; sv_lv = 0; hst_clr_g();
+  o_ex.exp_set_g(fr_rate); o_ex.exp_rst_g(); o_el.exp_set_g(fr_rate); o_el.exp_rst_g();
+  o_op.opt_set_g(fr_rate); o_op.opt_rst_g();
+  o_up.upw_set_g(fr_rate); o_up.upw_rst_g();
+  o_rm.rms_set_g(fr_rate); o_rm.rms_rst_g();
+  sv_c = tcoef_g(0.050, fr_rate);
   sv_pi = sv_ps = sv_pl = 0;
   sv_a = sv_b = sv_ks = sv_kl = 0;
 );
@@ -437,32 +574,32 @@ function sv_pass(zst) local(r, pw, vo, e, za, zb, zc, zd, zx, zl, gs_, gl_)
     loop(2000, sv_i < lr_fr ? (
       r = RB + sv_i*6; pw = r[0];
       sv_lv = pw + sv_c*(sv_lv - pw);
-      e = pw2db(sv_lv);
+      e = pw2db_g(sv_lv);
       vo = e > sv_gate;
-      zst == 0 ? ( e > -90 ? hst_add(e); ) :
-      zst == 1 ? ( vo ? ( sv_a += pw; sv_b += 1; hst_add(lin2db(r[1])); ); ) :
+      zst == 0 ? ( e > -90 ? hst_add_g(e); ) :
+      zst == 1 ? ( vo ? ( sv_a += pw; sv_b += 1; hst_add_g(lin2db_g(r[1])); ); ) :
       (
-        zx = o_ex.exp_run(r[4]*sv_gi, sv_tx, EX_RNG);
-        zl = o_el.exp_run(r[4]*sv_gi, sv_tx + EX_LIVE, EX_RNG);          // seuil LIVE
-        pw *= sv_gi2*db2lin(-2*zx);
-        za = fet_gr(lin2db(r[1]) + sv_in - zx, sv_t1);
-        pw *= db2lin(-2*za);
-        zb = o_op.opt_run(pw, sv_dr2);
-        zst == 2 ? ( vo ? hst_add(zb); ) : (
-          pw *= db2lin(-2*zb);
-          zc = o_up.upw_run(pw, sv_t3, sv_fl + sv_in, sv_g3);
-          zst == 3 ? ( vo ? hst_add(o_up.ld); ) : (
-            pw *= db2lin(2*zc);
-            zd = o_rm.rms_run(pw, sv_t4, sv_g4);
-            zst == 4 ? ( vo ? hst_add(o_rm.ld); ) : (
-              gs_ = db2lin(sv_in - zx + zc - za - zb - zd);
-              gl_ = db2lin(sv_in - zl + 0.5*(zc - za - zb - zd));
+        zx = o_ex.exp_run_g(r[4]*sv_gi, sv_tx, EX_RNG);
+        zl = o_el.exp_run_g(r[4]*sv_gi, sv_tx + EX_LIVE, EX_RNG);          // seuil LIVE
+        pw *= sv_gi2*db2lin_g(-2*zx);
+        za = fet_gr_g(lin2db_g(r[1]) + sv_in - zx, sv_t1);
+        pw *= db2lin_g(-2*za);
+        zb = o_op.opt_run_g(pw, sv_dr2);
+        zst == 2 ? ( vo ? hst_add_g(zb); ) : (
+          pw *= db2lin_g(-2*zb);
+          zc = o_up.upw_run_g(pw, sv_t3, sv_fl + sv_in, sv_g3);
+          zst == 3 ? ( vo ? hst_add_g(o_up.ld); ) : (
+            pw *= db2lin_g(2*zc);
+            zd = o_rm.rms_run_g(pw, sv_t4, sv_g4);
+            zst == 4 ? ( vo ? hst_add_g(o_rm.ld); ) : (
+              gs_ = db2lin_g(sv_in - zx + zc - za - zb - zd);
+              gl_ = db2lin_g(sv_in - zl + 0.5*(zc - za - zb - zd));
               // crête la plus forte : à l'entrée, puis avant le clipper (normal / LIVE)
               sv_pi = max(sv_pi, r[2]);
-              zd = za - fet_gr(lin2db(r[5]) + sv_in - zx, sv_t1);   // réduction FET à l'instant exact
-              sv_ps = max(sv_ps, r[2]*gs_*db2lin(zd)); sv_pl = max(sv_pl, r[2]*gl_*db2lin(0.5*zd));
+              zd = za - fet_gr_g(lin2db_g(r[5]) + sv_in - zx, sv_t1);   // réduction FET à l'instant exact
+              sv_ps = max(sv_ps, r[2]*gs_*db2lin_g(zd)); sv_pl = max(sv_pl, r[2]*gl_*db2lin_g(0.5*zd));
               vo ? (
-                hst_add(lin2db(r[4]*gs_)); hs_b = HB + HN; hst_add(lin2db(r[4]*gl_)); hs_b = HB; hs_n -= 1;
+                hst_add_g(lin2db_g(r[4]*gs_)); hs_b = HB + HN; hst_add_g(lin2db_g(r[4]*gl_)); hs_b = HB; hs_n -= 1;
               );
               e > sv_hi - 14 ? ( sv_a += r[3]; sv_ks += r[3]*gs_*gs_; sv_kl += r[3]*gl_*gl_; );
             );
@@ -485,39 +622,14 @@ function sv_scen() local(z)
   sv_g2 = z == 3 ? 0 : z == 4 ? 2*OPT_TGT : OPT_TGT;
   sv_g3 = z == 5 ? 0 : z == 6 ? 2*UPW_MAX : UPW_MAX;
   sv_g4 = z == 7 ? 0 : z == 8 ? 2*RMS_MAX : RMS_MAX;
-  sv_t1 = sv_a1 - fet_over(sv_g1);
+  sv_t1 = sv_a1 - fet_over_g(sv_g1);
   sv_w = SW + z*8; z = 0; loop(8, sv_w[z] = SW[z]; z += 1;);
-  sv_dl = 2*sv_dr + opt_law(sv_g2) - opt_law(OPT_TGT); sv_dr2 = sv_g2 > 0 ? db2lin(sv_dl) : 0;
+  sv_dl = 2*sv_dr + opt_law_g(sv_g2) - opt_law_g(OPT_TGT); sv_dr2 = sv_g2 > 0 ? db2lin_g(sv_dl) : 0;
   sv_t3 = min(sv_w[1] + 2*sv_g3 + 1, sv_w[2]); sv_t4 = sv_w[3] - 2*sv_g4;
   sv_it = 0;
   sv_ph = sv_sc == 3 ? 3 : sv_sc <= 4 ? 8 : sv_sc <= 6 ? 4 : 5;
   sv_ph == 3 || sv_ph == 8 ? ( sv_t3 = -200; ) : sv_ph == 4 ? ( sv_t4 = 100; );
   sv_start();
-);
-function sv_commit()
-(
-  slider15 = sv_s1; slider16 = sv_s2;
-  slider1 = sv_in; slider14 = sv_in; slider2 = 0;
-  slider5 = sv_t1; slider6 = sv_dr; slider7 = sv_t3; slider8 = sv_fl; slider9 = sv_t4;
-  slider10 = sv_c1; slider11 = sv_c2;
-  slider12 = sv_m1; slider13 = sv_m2;
-  slider4 = 1;
-  sliderchange(slider4); sliderchange(slider5); sliderchange(slider6); sliderchange(slider7);
-  sliderchange(slider8); sliderchange(slider9); sliderchange(slider10); sliderchange(slider11);
-  sliderchange(slider12); sliderchange(slider13); sliderchange(slider14);
-  sliderchange(slider15); sliderchange(slider16);
-  slider_automate(slider1); slider_automate(slider2);
-  lrn = 0; lr_msg = 3; lr_mt = now;
-);
-function sv_end() local(k, i)
-(
-  SW[24] = -SW[32];                       // OPTO à 0 : prolonge l'écart mesuré au double
-  k = 1;
-  loop(8, i = 0; loop(8, TB[8 + k*8 + i] = SW[k*8 + i] - SW[i]; i += 1;); k += 1;);
-  TB[1] = lin2db(sv_pi); TB[2] = SW[6]; TB[3] = SW[7]; TB[4] = SW[1]; TB[5] = SW[2];
-  sv_dr = sv_kd; sv_t1 = sv_k1; sv_t3 = sv_k3; sv_t4 = sv_k4;
-  sv_c1 = sv_k5; sv_c2 = sv_k6; sv_m1 = sv_k7; sv_m2 = sv_k8;
-  TB[0] = TB_VER; sv_commit();
 );
 function sv_step()
 (
@@ -526,7 +638,7 @@ function sv_step()
     sv_pass(0) ? (
       hs_n*20 < lr_fr ? sv_fail(2) : (
         // bruit de fond = niveaux les plus bas de l'analyse, voix = ce qui dépasse
-        sv_nf = hst_pct(0.03); sv_hi = hst_pct(0.95);
+        sv_nf = hst_pct_g(0.03); sv_hi = hst_pct_g(0.95);
         sv_fl = min(sv_nf + 6, sv_hi - 12);
         sv_gate = max(sv_fl, max(sv_hi - 30, -75));
         sv_hi < -65 ? sv_fail(2) : ( sv_ph = 1; sv_start(); );
@@ -536,9 +648,9 @@ function sv_step()
   sv_ph == 1 ? (
     sv_pass(1) ? (
       sv_b/fr_rate < MIN_VOICE ? sv_fail(2) : (
-        sv_in = min(max(floor((IN_REF - pw2db(sv_a/sv_b))*10 + 0.5)*0.1, -36), 36);
-        sv_gi2 = db2lin(2*sv_in); sv_gi = db2lin(sv_in); sv_tx = EX_THR;
-        sv_t1 = hst_pct(0.99) + sv_in - FET_TGT/FT_SLOPE;
+        sv_in = min(max(floor((IN_REF - pw2db_g(sv_a/sv_b))*10 + 0.5)*0.1, -36), 36);
+        sv_gi2 = db2lin_g(2*sv_in); sv_gi = db2lin_g(sv_in); sv_tx = EX_THR;
+        sv_t1 = hst_pct_g(0.99) + sv_in - FET_TGT/FT_SLOPE;
         sv_g3 = UPW_MAX; sv_g4 = RMS_MAX; sv_lo = -40; sv_up = 40; sv_it = 0; sv_dr = 0; sv_dr2 = 1;
         sv_ph = 2; sv_start();
       );
@@ -547,69 +659,70 @@ function sv_step()
   sv_ph == 2 ? (
     // dichotomie sur le gain de side-chain de la cellule
     sv_pass(2) ? (
-      sv_v = hst_pct(0.99);
+      sv_v = hst_pct_g(0.99);
       sv_v > OPT_TGT ? ( sv_up = sv_dr; ) : ( sv_lo = sv_dr; );
       sv_it += 1;
-      sv_it >= 11 ? ( sv_ph = 3; ) : ( sv_dr = 0.5*(sv_lo + sv_up); sv_dr2 = db2lin(2*sv_dr); );
+      sv_it >= 11 ? ( sv_ph = 3; ) : ( sv_dr = 0.5*(sv_lo + sv_up); sv_dr2 = db2lin_g(2*sv_dr); );
       sv_t3 = -200;
       sv_start();
     );
   ) :
   sv_ph == 3 ? (
     sv_pass(3) ? (
-      sv_w[1] = hst_pct(0.20); sv_w[2] = hst_pct(0.60);
+      sv_w[1] = hst_pct_g(0.20); sv_w[2] = hst_pct_g(0.60);
       sv_t3 = min(sv_w[1] + 2*sv_g3 + 1, sv_w[2]);
       sv_t4 = 100; sv_ph = 4; sv_start();
     );
   ) :
   sv_ph == 4 ? (
-    sv_pass(4) ? ( sv_w[3] = hst_pct(0.90); sv_t4 = sv_w[3] - 2*sv_g4; sv_ph = 5; sv_start(); );
+    sv_pass(4) ? ( sv_w[3] = hst_pct_g(0.90); sv_t4 = sv_w[3] - 2*sv_g4; sv_ph = 5; sv_start(); );
   ) :
   sv_ph == 5 ? (
     sv_pass(5) ? (
-      sv_c1 = hst_pct(CLP_PCT) + CLP_UP;
-      hs_b = HB + HN; sv_c2 = hst_pct(CLP_PCT) + CLP_UP; hs_b = HB;
+      sv_c1 = hst_pct_g(CLP_PCT) + CLP_UP;
+      hs_b = HB + HN; sv_c2 = hst_pct_g(CLP_PCT) + CLP_UP; hs_b = HB;
       // la crête la plus forte sort au même niveau qu'elle est entrée, clipper compris
       // (INPUT GAIN est déjà compensé dans p_post)
-      sv_m1 = lin2db(sv_pi) - lin2db(sclip(tube(sv_ps), db2lin(sv_c1))) + sv_in;
-      sv_m2 = lin2db(sv_pi) - lin2db(sclip(tube(sv_pl), db2lin(sv_c2))) + sv_in;
-      sv_l1 = pw2db(sv_a) - pw2db(sv_ks) + sv_in;              // volume perçu, pour INPUT GAIN
-      sv_p1 = lin2db(sv_ps); sv_p2 = lin2db(sv_pl);
+      sv_m1 = lin2db_g(sv_pi) - lin2db_g(sclip_g(tube_g(sv_ps), db2lin_g(sv_c1))) + sv_in;
+      sv_m2 = lin2db_g(sv_pi) - lin2db_g(sclip_g(tube_g(sv_pl), db2lin_g(sv_c2))) + sv_in;
+      sv_l1 = pw2db_g(sv_a) - pw2db_g(sv_ks) + sv_in;              // volume perçu, pour INPUT GAIN
+      sv_p1 = lin2db_g(sv_ps); sv_p2 = lin2db_g(sv_pl);
       sv_sc == 0 ? (
-        sv_in -= 6; sv_tx -= 6; sv_gi2 = db2lin(2*sv_in); sv_gi = db2lin(sv_in); sv_ph = 6; sv_start();
+        sv_in -= 6; sv_tx -= 6; sv_gi2 = db2lin_g(2*sv_in); sv_gi = db2lin_g(sv_in); sv_ph = 6; sv_start();
       ) : (
         sv_w[4] = sv_c1; sv_w[5] = sv_c2; sv_w[6] = sv_p1; sv_w[7] = sv_p2;
-        sv_sc < 8 ? ( sv_sc += 1; sv_scen(); ) : sv_end();
+        sv_sc < 8 ? ( sv_sc += 1; sv_scen(); ) : ( lr_go = 1; lr_gt = now; );
       );
     );
   ) :
   sv_ph == 8 ? (
     sv_pass(2) ? (
-      sv_dl += opt_law(sv_g2) - opt_law(hst_pct(0.99));
-      sv_dr2 = db2lin(sv_dl); sv_it += 1;
-      sv_it >= 3 ? ( sv_w[0] = sv_dl - 2*sv_dr - opt_law(sv_g2) + opt_law(OPT_TGT); sv_ph = 3; );
+      sv_dl += opt_law_g(sv_g2) - opt_law_g(hst_pct_g(0.99));
+      sv_dr2 = db2lin_g(sv_dl); sv_it += 1;
+      sv_it >= 3 ? ( sv_w[0] = sv_dl - 2*sv_dr - opt_law_g(sv_g2) + opt_law_g(OPT_TGT); sv_ph = 3; );
       sv_t3 = -200; sv_start();
     );
   ) :
   sv_ph == 6 ? (
     // INPUT GAIN 6 dB plus bas, puis 6 dB plus haut : volume à rattraper
     sv_pass(5) ? (
-      sv_s1 = (sv_l1 - (pw2db(sv_a) - pw2db(sv_ks) + sv_in))/6;
-      sv_in += 12; sv_tx += 12; sv_gi2 = db2lin(2*sv_in); sv_gi = db2lin(sv_in); sv_ph = 7; sv_start();
+      sv_s1 = (sv_l1 - (pw2db_g(sv_a) - pw2db_g(sv_ks) + sv_in))/6;
+      sv_in += 12; sv_tx += 12; sv_gi2 = db2lin_g(2*sv_in); sv_gi = db2lin_g(sv_in); sv_ph = 7; sv_start();
     );
   ) : (
     sv_pass(5) ? (
-      sv_s2 = (pw2db(sv_a) - pw2db(sv_ks) + sv_in - sv_l1)/6;
+      sv_s2 = (pw2db_g(sv_a) - pw2db_g(sv_ks) + sv_in - sv_l1)/6;
       sv_in -= 6;
       // réglages par défaut trouvés ; ensuite, l'influence de chaque module
       sv_kd = sv_dr; sv_k1 = sv_t1; sv_k3 = sv_t3; sv_k4 = sv_t4; sv_k5 = sv_c1; sv_k6 = sv_c2; sv_k7 = sv_m1; sv_k8 = sv_m2; sv_a1 = sv_t1 + FET_TGT/FT_SLOPE;
       SW[4] = sv_c1; SW[5] = sv_c2; SW[6] = sv_p1; SW[7] = sv_p2; SW[0] = 0;
-      sv_tx = EX_THR; sv_gi2 = db2lin(2*sv_in); sv_gi = db2lin(sv_in);
+      sv_tx = EX_THR; sv_gi2 = db2lin_g(2*sv_in); sv_gi = db2lin_g(sv_in);
       sv_sc = 1; sv_scen();
     );
   );
 );
-lrn == 2 ? sv_step();
+(lrn == 2 && !lr_go) ? sv_step();
+(lr_go && now - lr_gt > 0.5) ? ( sv_end(); params(); );      // moteur audio arrêté
 
 // ================================== DESSIN ==================================
 function PX(x) ( ox + x*S; );
@@ -752,7 +865,7 @@ function bar(i, name, scl) instance(b, h) local(w, x, y, act, kd_, hv)
   text_l(450, y, name);
   col(0.035,0.035,0.04); rct(RBX, y - 6, RBW, 12, 1);
   w = RBW*min(b/scl, 1);
-  act = act && p_on && lrn == 0;
+  act = act && p_on;
   w > 0.5 && act ? ( (kd_ & 1) ? acc(0.62) : acc(1); rct(RBX, y - 6, w, 12, 1); );
   // trait blanc = fader de la cible
   RO[i*4] > 0 ? (
@@ -776,7 +889,7 @@ function bar(i, name, scl) instance(b, h) local(w, x, y, act, kd_, hv)
 // survol : hrow = rangée + 1, hzone = 1 nom, 2 barre, 3 valeur
 hrow = (mx >= 444 && mx < 872 && my >= 58 && my < 202) ? floor((my - 58)/24) + 1 : 0;
 hzone = hrow == 0 ? 0 : mx < RBX - 6 ? 1 : mx < RBX + RBW + 6 ? 2 : 3;
-g_c = m_pa > 0.000001 ? max(0, lin2db(m_pa) - lin2db(m_pb)) : 0;
+g_c = m_pa > 0.000001 ? max(0, lin2db_g(m_pa) - lin2db_g(m_pb)) : 0;
 g_c < 0.05 ? ( g_c = 0; );
 b0.mtr(m_0); b1.mtr(m_1); b2.mtr(m_2); b3.mtr(m_3); b4.mtr(m_4); b5.mtr(g_c);
 m_0 = m_1 = m_2 = m_3 = m_4 = 0; m_pa = m_pb = 0;
