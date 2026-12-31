@@ -89,7 +89,7 @@ Glisser le fichier dans la fenêtre de REAPER pour l'installer.
 | Instruments | RMsamaraDrums Samples 1 | 1.3 | [RMsamaraDrums Samples 1.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMsamaraDrums%20Samples%201.ReaperPkg) |
 | Instruments | RMsamaraDrums Samples 2 | 1.3 | [RMsamaraDrums Samples 2.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMsamaraDrums%20Samples%202.ReaperPkg) |
 | Instruments | RMsamaraDrums Samples 3 | 1.3 | [RMsamaraDrums Samples 3.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMsamaraDrums%20Samples%203.ReaperPkg) |
-| Instruments | RMsynth | 2.0 | [RMsynth.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMsynth.ReaperPkg) |
+| Instruments | RMsynth | 2.1 | [RMsynth.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMsynth.ReaperPkg) |
 | Reverb | RM1982Delay | 1.3 | [RM1982Delay.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982Delay.ReaperPkg) |
 | Reverb | RM1982Verb | 1.7 | [RM1982Verb.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM1982Verb.ReaperPkg) |
 | Reverb | RM90X | 1.7 | [RM90X.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RM90X.ReaperPkg) |

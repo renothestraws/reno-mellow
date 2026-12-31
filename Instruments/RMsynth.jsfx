@@ -1,8 +1,8 @@
 desc:RMsynth - ReNo Mellow Hybrid Synth (wavetable + multisample, presets by category)
 //tags: synth synthesizer wavetable sampler multisample hybrid instrument arpeggiator chord unison filter lfo matrix
 //@author ReNo Mellow
-//@version 2.0
-//@changelog Version 2 "hybrid" (inspired by Slate Digital ANA 2): SAMPLE layer (multisample, up to 64 zones, drag and drop WAV files, root key from the file name or detected, key and velocity ranges, loop with crossfade), drawable G-ENV envelope (8 points, loop, tempo sync; LOOP + SYNC follows the song position, for trance gates and ducking) as a modulation source, ARP page (arpeggiator: 7 modes, 1-4 octaves, gate, swing, latch, 16-step pattern with a level fader per step, 0 = rest) and CHORD memory (chord types or custom intervals, strum), 4 new filters (FORMANT, COMB +, COMB -, SCREAM: saturated self-oscillating filter for dubstep), 4 new modulation destinations (sample pitch, level, pan, start), RANDOM button (random patch generator), keyboard entry of every value (click the value or double-click a knob), 42 new factory presets (BASS 26 incl. two 808, two trance and two dubstep basses, LEAD 22 and PAD 22 incl. trance arps and dreamy pads, other categories 20). Factory presets keep your SAMPLE layer settings; user presets save them (the WAV files themselves are saved with the project and in REAPER presets).
+//@version 2.1
+//@changelog Fix: clicks from the SUB oscillator when changing notes. The SUB phase is no longer reset while a voice is still sounding (Mono, voice stealing), and the SUB level now follows the amp envelope smoothly (about 5 ms). Oscillators A/B, SAMPLE, NOISE and presets are unchanged.
 //@about Synthétiseur hybride (tables d'onde + multisample) dans l'esprit de Serum (Xfer Records) et d'ANA 2 (Slate Digital), façade ReNo Mellow. Oscillateurs A/B à tables d'onde générées (BASIC, PWM, SYNC, HARMO, VOWEL, ORGAN, FM, FOLD, GLASS, SPECTRAL) sans aliasing (mip-maps), 14 modes de warp, unisson jusqu'à 8 voix, sub, bruit coloré. Couche SAMPLE : multisample jusqu'à 64 zones (glisser-déposer de fichiers WAV, note racine lue dans le nom ou détectée, plages de notes et de vélocité, boucle avec fondu). Filtre (LP/HP/BP 12-24, ladder, notch, peak, formant, comb +/-, scream), 3 enveloppes AHDSR + enveloppe dessinable G-ENV, 2 LFO, matrice de modulation 8 slots, arpégiateur, mémoire d'accords (strum), mono/legato/glide, effets (distorsion, chorus, delay, reverb, compresseur, EQ). Presets rangés par type : BASS, LEAD, PAD, ANALOG, PLUCK, KEYS, BELL, FX (20 à 26 presets d'usine + 8 emplacements utilisateur par catégorie).
 //
 // ---------------------------------------------------------------------------
@@ -724,7 +724,7 @@ function chord_build() local(t, i, j, x)
 );
 function read_par() local(i)
 (
-  dtc = CR/srate;
+  dtc = CR/srate; sb_k = 1 - exp(-1/(0.0012*srate));
   a_on = slider1; a_wt = slider2; a_pos = slider3; a_wm = slider4; a_wa = slider5;
   a_tr = slider6*12 + slider7 + slider8/100; a_uni = slider9; a_det = slider10; a_bld = slider11;
   a_phs = slider12; a_rnd = slider13; a_lvl = slider14; a_pan = slider15; a_flt = slider16;
@@ -1223,7 +1223,8 @@ function voice_start(v, nt, vel, retrig) local(vb, u, k, was)
       (PHS + v*16)[8 + u] = frac_(b_phs + b_rnd*rand(1));
       u += 1;
     );
-    vb[63] = 0;
+    // SUB : la phase repart de 0 seulement sur une voix silencieuse (sinon saut de l'onde = clic)
+    !was ? ( vb[63] = 0; );
   );
   ctrl_voice(v);
 );
@@ -2106,6 +2107,9 @@ loop(NV,
            s_sh == 2 ? 2*p_ - 1 - blep(p_, dt_) :
            s_sh == 3 ? ( (p_ < 0.5 ? 1 : -1) + blep(p_, dt_) - blep(frac_(p_ + 0.5), dt_); ) :
                        ( (p_ < 0.25 ? 1 : -1) + blep(p_, dt_) - blep(frac_(p_ + 0.75), dt_) - 0.5; );
+      // anti-clic : le niveau du SUB suit l'ampli de la voix en douceur (2 pôles, env. 5 ms), gain borné à x4
+      vb[158] += (amp - vb[158])*sb_k; vb[159] += (vb[158] - vb[159])*sb_k;
+      s_ *= amp > 0.00001 ? min(vb[159]/amp, 4) : 1;
       s_dir ? ( dL += s_*vb[65]; dR += s_*vb[66]; ) : ( flL += s_*vb[65]; flR += s_*vb[66]; );
     );
     // SAMPLE
