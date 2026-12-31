@@ -1,0 +1,1109 @@
+desc:RMautobassDyn - ReNo Mellow Auto Bass Dynamics (19-inch rack)
+//tags: dynamics compressor bass guitar synth automatic learn expander opto sidechain tape clipper rack
+//@author ReNo Mellow
+//@version 1.0
+//@changelog First release
+//@about Dynamique de basse automatique, façade rack 19 pouces, modes INSTRUMENT et SYNTH : LEARN écoute la basse (15 s minimum, dont 2 à 3 s sans jouer), puis règle seul 6 modules : expandeur contre le bruit de fond (INSTRUMENT) ou grave en mono sous 80 Hz (SYNTH), adoucisseur de médiator (INSTRUMENT) ou ducking calé sur le tempo (SYNTH), compresseur opto type RMEL8, traitement en deux zones autour de 220 Hz (compresseur RMS dans le grave ; au-dessus, saturation de bande en INSTRUMENT ou attaques adoucies en SYNTH), sidechain du kick dans le grave (canaux 3/4), soft clipper. Le volume perçu en sortie est celui de l'entrée. LIVE divise la compression par deux. Deux potards : INPUT GAIN et OUTPUT VOLUME. Latence nulle.
+//
+// ---------------------------------------------------------------------------
+// RMautobassDyn - dynamique de basse automatique, modes INSTRUMENT et SYNTH
+//
+// MODE INSTRUMENT
+//
+//   1   EXPANDER   RM1982Gate : 2:1, range 18 dB, 0,01 / 250 / 5 ms. La fermeture est 3 dB
+//                  au-dessus du bruit mesuré, l'ouverture jusqu'à 24 dB plus haut mais
+//                  toujours sous la note la plus douce
+//   2   PICKGUARD  RM1982Transient : attack -36 %, sustain +16 %, speed 6 ms
+//   3   OPTO       RMEL8 10:1 Opto, attack 10, release 10, Dist 2 : 2,5 dB au niveau nominal
+//   --- crossover Linkwitz-Riley 24 dB/oct à 220 Hz ---
+//   4   DUAL BAND  un seul réglage pour les deux zones
+//       grave      RM1982comp : 4:1, knee 16 dB, feedback, RMS 50 ms, 0,1 / 150 ms auto :
+//                  4,5 dB au niveau nominal
+//       aigu       saturation de la bande 2" du RM1982REC : 1 dB sur la crête la plus forte
+//   5   SIDECHAIN  kick sur 3/4, sous 220 Hz : 4,5 dB, jamais plus ; attack 1 ms, auto-release
+//   6   CLIP       RM1982clip, knee 100 % : 2 dB sur l'attaque la plus forte, note tenue intacte
+//
+// MODE SYNTH : idem, sauf
+//   1   BASS CENTER  le side est coupé sous 80 Hz (48 dB/oct) : grave en mono, centre intact
+//   2   SIDEKICK   éteint par défaut. RMsidekicker : SYNC, AUTO, courbe SOFT, release 25, 100 %, au 1/2, 1/4 ou 1/8.
+//                  Son gain est appliqué après les compresseurs (avant CLIP) : ils ne comblent
+//                  pas le creux, et leurs réductions ne dépendent pas du tempo. Entier en LIVE
+//   4   DUAL BAND  aigu : le transient designer de PICKGUARD (6 ms), attaque renforcée,
+//                  à la place de la bande ; le fader le règle avec le grave, de 0 au double
+//
+// Nominal = médiane du niveau pendant que la basse joue (silences exclus).
+// LIVE applique la moitié (en dB) de OPTO, DUAL BAND (grave) et SIDECHAIN.
+// LEARN garde l'audio et le rejoue dans les vrais étages ; il mesure aussi l'influence de
+// chaque module sur les suivants (à 0 et au double), le code interpole.
+// ---------------------------------------------------------------------------
+
+slider1:0<-36,36,0.1>-Input Gain (dB)
+slider2:0<-24,24,0.1>-Output Volume (dB)
+slider3:0<0,1,1{Off,On}>-Live
+slider4:18<0,36,0.1>-Expander amount (dB)
+slider5:2.5<0,5,0.1>-Opto amount (dB)
+slider6:4.5<0,9,0.1>-Dual Band amount (dB)
+slider8:4.5<0,9,0.1>-Sidechain amount (dB)
+slider9:2<0,4,0.1>-Clip amount (dB)
+slider10:1<0,1,1{Off,On}>-Expander
+slider11:1<0,1,1{Off,On}>-Pickguard
+slider12:1<0,1,1{Off,On}>-Opto
+slider13:1<0,1,1{Off,On}>-Dual Band
+slider15:1<0,1,1{Off,On}>-Sidechain
+slider16:1<0,1,1{Off,On}>-Clip
+slider17:1<0,1,1{Orange,Green}>-Theme (double-click the plug-in name)
+slider18:0<0,1,1{Instrument,Synth}>-Mode
+slider19:1<0,2,1{1/2,1/4,1/8}>-Sidekick rate
+slider20:0<0,1,1{Off,On}>-Sidekick
+slider22:2.5<0,5,0.1>-Synth Opto amount (dB)
+slider23:4.5<0,9,0.1>-Synth Dual Band amount (dB)
+slider24:4.5<0,9,0.1>-Synth Sidechain amount (dB)
+slider25:2<0,4,0.1>-Synth Clip amount (dB)
+slider26:1<0,1,1{Off,On}>-Synth Bass Center
+slider27:1<0,1,1{Off,On}>-Synth Opto
+slider28:1<0,1,1{Off,On}>-Synth Dual Band
+slider29:1<0,1,1{Off,On}>-Synth Sidechain
+slider30:1<0,1,1{Off,On}>-Synth Clip
+
+in_pin:Left In
+in_pin:Right In
+in_pin:Kick Left (sidechain)
+in_pin:Kick Right (sidechain)
+out_pin:Left Out
+out_pin:Right Out
+
+@init
+ext_noinit = 1;             // LEARN survit au démarrage de la lecture
+
+OPT_D = 2.5; LOW_D = 4.5; CLP_D = 2;     // cibles par défaut (dB)
+IN_REF = -9;                // crête la plus forte (dBFS) après INPUT GAIN
+MIN_LEARN = 15;             // durée minimale d'analyse (s)
+MIN_PLAY = 3;               // durée jouée minimale (s)
+EX_GAP = 3; EX_HYS = 24;    // EXPANDER : fermeture au-dessus du bruit, écart maximal avec l'ouverture
+XO = 220; XC = 80;          // Hz : DUAL BAND, BASS CENTER
+CL_OF = 1.4;                // CLIP : plafond toujours au-dessus des crêtes tenues (dB)
+TP_B = 0.07;                // asymétrie de la bande (harmoniques paires)
+
+// ---- Mémoire -----------------------------------------------------------------
+RO = 0;                     // description des 6 rangées de la façade
+TI = 100; TY = 300; TP_VER = 2; TY_VER = 3;   // valeurs apprises, INSTRUMENT et SYNTH (80 + INPUT et OUTPUT). TP = celles du mode en cours
+SW = 200;                   // LEARN : idem, en cours de calcul
+OT = 1000;                  // courbe 10:1 Opto du RMEL8 (1002 valeurs)
+HB = 5000; HN = 1700;       // histogramme
+WA = 7000;                  // crête par fenêtre de 50 ms (son brut)
+KH = 12000; KMAX = 4000;    // coups de kick
+RB = 20000; SMAX = 7000000; // son gardé par LEARN : gauche, droite (21 bits) et kick (9 bits) dans une seule case
+FB = 7020000;               // trames de 0,5 ms : puissance, puissance sous 220 Hz, crête au-dessus
+RL = 8000000; RG = 8020000; // fenêtres RMS de 50 ms (son, analyse)
+
+function ro_row(i, a, b, c, d) ( i = RO + i*4; i[0] = a; i[1] = b; i[2] = c; i[3] = d; );
+// cible par défaut (0 = pas de fader), slider cible, slider on/off, kind (1 sombre, 2 divisé par LIVE)
+function ro_mode(m) ( m ? (
+    ro_row(0, 0, 0, 26, 0); ro_row(1, 0, 0, 20, 0); ro_row(2, OPT_D, 22, 27, 2); ro_row(3, LOW_D, 23, 28, 2);
+    ro_row(4, 4.5, 24, 29, 3); ro_row(5, CLP_D, 25, 30, 0);
+  ) : (
+    ro_row(0, 18, 4, 10, 1); ro_row(1, 0, 0, 11, 0); ro_row(2, OPT_D, 5, 12, 2); ro_row(3, LOW_D, 6, 13, 2);
+    ro_row(4, 4.5, 8, 15, 3); ro_row(5, CLP_D, 9, 16, 0);
+  );
+);
+
+// ---- Etages (mêmes fonctions pour le son et pour l'analyse) ----------------------
+function db2lin(d) ( exp(d*0.11512925464970228); );
+function lin2db(x) ( 8.685889638065035*log(max(x,0.0000000001)); );
+function pw2db(x) ( 4.3429448190325175*log(max(x,0.00000000000001)); );
+function tcoef(t, rate) ( exp(-1/(t*rate)); );
+function tanh_(x) local(e) ( x = min(max(x,-20),20); e = exp(2*x); (e-1)/(e+1); );
+function bq(x) instance(b0,b1,b2,a1,a2,z1,z2,y)
+(
+  y = b0*x + z1; z1 = b1*x - a1*y + z2; z2 = b2*x - a2*y; y;
+);
+// 1 : EXPANDER (RM1982Gate). opn_ / cls_ = seuils d'ouverture et de fermeture ; rend la réduction (dB)
+function exd_rst() instance(ev,opn,hc,gg) ( ev = opn = hc = gg = 0; );
+function exd_run(v, opn_, cls_, rng) instance(ev,opn,hc,gg,lv,te,tg)
+(
+  ev = max(v, ev*ex_k);
+  lv = lin2db(ev);
+  te = opn ? cls_ : opn_;
+  opn = lv >= te;
+  opn ? ( hc = ex_h; );
+  tg = hc > 0 ? 0 : min(max(opn_ - lv, 0), rng);
+  hc > 0 ? ( hc -= 1; );
+  gg = tg + (tg < gg ? ex_a : ex_r)*(gg - tg);
+  gg;
+);
+// 2 : PICKGUARD (RM1982Transient). v = crête, rend le gain (dB)
+function trn_rst() instance(ef,es,e1,e2,gs) ( ef = es = e1 = e2 = gs = 0; );
+function trn_run(v) instance(ef,es,e1,e2,gs,lv)
+(
+  ef = v + (v > ef ? tn_f : tn_r)*(ef - v);
+  es = v + (v > es ? tn_s : tn_r)*(es - v);
+  e1 = v + (v > e1 ? tn_e : tn_h)*(e1 - v);
+  e2 = v + (v > e2 ? tn_e : tn_l)*(e2 - v);
+  lv = lin2db(e2 + 0.00000001);
+  lv = PK_ATT*max(0, lin2db(ef + 0.00000001) - lin2db(es + 0.00000001))
+     + PK_SUS*max(0, lv - lin2db(e1 + 0.00000001))*min(max((lv + 70)/12, 0), 1);
+  lv = min(max(lv, -24), 18);
+  gs = lv + tn_g*(gs - lv);
+  gs;
+);
+// 4, aigu en SYNTH : crête tenue pendant une période d'une note grave (26 ms), pour que chaque
+// cycle de la forme d'onde ne passe pas pour une attaque
+function hpk_rst() instance(p,c) ( p = c = 0; );
+function hpk_run(v) instance(p,c) ( v >= p ? ( p = v; c = hh_n; ) : c > 0 ? ( c -= 1; ) : ( p = v + hh_k*(p - v); ); p; );
+// 3 : OPTO (RMEL8 10:1). pw = puissance, drv = INPUT (dB) ; rend la réduction (dB)
+function opd_set(rate_) instance(rt,cw,ca,cf,cu,cd)
+(
+  rt = rate_; cw = tcoef(0.005, rt); ca = tcoef(0.010, rt); cf = tcoef(0.240, rt); cu = tcoef(2, rt); cd = tcoef(4, rt);
+);
+function opd_rst() instance(pp,gf,gs,me,gr) ( pp = gf = gs = me = gr = 0; );
+function opd_run(pw, drv) instance(rt,cw,ca,cf,cu,cd,pp,gf,gs,me,gr,x,i)
+(
+  pp = pw + cw*(pp - pw);
+  x = (pw2db(pp) + drv + 56)*10;                       // seuil du mode Opto : -16 dBFS RMS
+  x = x <= 0 ? 0 : x >= 1000 ? OT[1000] + (x - 1000)*0.1*OT[1001] : ( i = floor(x); OT[i] + (x - i)*(OT[i+1] - OT[i]); );
+  gf = x + (x > gf ? ca : cf)*(gf - x);
+  gs = x + (x > gs ? ca : exp(-1/((2 + 18*me)*rt)))*(gs - x);
+  gr = 0.6*gf + 0.4*gs;
+  x = min(gr/12, 1); me = x + (x > me ? cu : cd)*(me - x);
+  gr;
+);
+// 4a : LOW (RM1982comp en feedback). sq = puissance, ofs = correction du niveau (dB), rb = fenêtre RMS
+function lwc_set(rate_) instance(n,ta,tr,ks)
+(
+  n = floor(0.050*rate_ + 0.5); ta = 1 - exp(-1/(0.0001*rate_)); tr = 0.150*rate_; ks = 1 - exp(-1/(1.2*rate_));
+);
+function lwc_rst(rb) instance(n,p,sm,g,gs) ( memset(rb, 0, n + 1); p = sm = g = gs = 0; );
+function lwc_run(sq, ofs, thx, rb) instance(n,p,sm,g,gs,ta,tr,ks,d,c,er)
+(
+  sm = max(sm + sq - rb[p], 0); rb[p] = sq; p += 1; p >= n ? ( p = 0; );
+  d = pw2db(sm/n) + ofs - g - thx;
+  c = d >= 8 ? 3 : d <= -8 ? 0 : 3*(d + 8)/16;
+  er = (d <= -8 ? 0 : d >= 8 ? 3*d : 3*sqr(d + 8)/32) - g;
+  c = 1/(1 + c);
+  g += er > 0 ? min(er*ta*sqrt(c), er*c) : -min(-er/(tr*(1 + 3*min(gs/(g + 0.1), 1)))*sqrt(c), -er*c);
+  gs += ks*(g - gs);
+  g;
+);
+// 4b : TAPE (bande 2" du RM1982REC). q = crête de référence, k = dosage
+function tape(x, q, k) ( q*(tanh_(k*x/q + TP_B) - tp_t)*tp_n/k; );
+// gauche et droite (+-3,9) et kick (0..511) dans un seul nombre
+function pack2(l, r, k) ( floor(min(max(l, -3.9), 3.9)*262144 + 0.5)*1073741824 + (floor(min(max(r, -3.9), 3.9)*262144 + 0.5) + 1048576)*512 + k; );
+// 6 : CLIP (RM1982clip, knee 100 %), c = plafond
+function clipc(x, c) local(u)
+(
+  u = abs(x)/c;
+  u <= 0.25 ? x : ( u = c*(0.25 + 0.75*tanh_((u - 0.25)/0.75)); x < 0 ? -u : u; );
+);
+tp_t = tanh_(TP_B); tp_n = 1/(1 - tp_t*tp_t);
+// courbe du RMEL8 en 10:1 Opto : genou 6 dB, ratio 10 -> 14
+function op_tab() local(i, o, a, g_)
+(
+  i = g_ = 0;
+  loop(1001,
+    o = -40 + i*0.1;
+    a = o < -3 ? 0 : o < 3 ? 0.9*(o + 3)/6 : 1 - 1/(14 - 4*exp(-(o - 3)*0.3/4));
+    OT[i] = g_; g_ += a*0.1; i += 1;
+  );
+  OT[1001] = a;
+);
+op_tab();
+function bq_lp(f) instance(b0,b1,b2,a1,a2) local(w, cw, al, a0)
+(
+  w = 2*$pi*f/srate; cw = cos(w); al = sin(w)*0.7071067811865476; a0 = 1 + al;
+  b0 = (1 - cw)/(2*a0); b1 = 2*b0; b2 = b0; a1 = -2*cw/a0; a2 = (1 - al)/a0;
+);
+function bq_hp(f) instance(b0,b1,b2,a1,a2) local(w, cw, al, a0)
+(
+  w = 2*$pi*f/srate; cw = cos(w); al = sin(w)*0.7071067811865476; a0 = 1 + al;
+  b0 = (1 + cw)/(2*a0); b1 = -2*b0; b2 = b0; a1 = -2*cw/a0; a2 = (1 - al)/a0;
+);
+function bq_hq(f, q) instance(b0,b1,b2,a1,a2) local(w, cw, al, a0)
+(
+  w = 2*$pi*f/srate; cw = cos(w); al = sin(w)/(2*q); a0 = 1 + al;
+  b0 = (1 + cw)/(2*a0); b1 = -2*b0; b2 = b0; a1 = -2*cw/a0; a2 = (1 - al)/a0;
+);
+function setup_rate()
+(
+  sr_last = srate;
+  ex_k = tcoef(0.008, srate); ex_h = floor(0.250*srate); ex_a = tcoef(0.00001, srate); ex_r = tcoef(0.005, srate);
+  tn_f = tcoef(0.0002, srate); tn_s = tcoef(0.006, srate); tn_e = tcoef(0.001, srate); tn_h = tcoef(0.009, srate); tn_r = tcoef(0.018, srate); hh_n = floor(0.026*srate); hh_k = tcoef(0.005, srate); tn_l = tcoef(0.250, srate); tn_g = tcoef(0.0006, srate);
+  l1.bq_lp(XO); l2.bq_lp(XO); r1.bq_lp(XO); r2.bq_lp(XO); l3.bq_hp(XO); l4.bq_hp(XO); r3.bq_hp(XO); r4.bq_hp(XO);
+  o1.bq_lp(XO); o2.bq_lp(XO); o3.bq_hp(XO); o4.bq_hp(XO); o5.bq_lp(XO); o6.bq_lp(XO); o7.bq_hp(XO); o8.bq_hp(XO);
+  c1.bq_hq(XC, 0.541196); c2.bq_hq(XC, 1.306563); c3.bq_hq(XC, 0.541196); c4.bq_hq(XC, 1.306563);
+  e1.bq_hq(XC, 0.541196); e2.bq_hq(XC, 1.306563); e3.bq_hq(XC, 0.541196); e4.bq_hq(XC, 1.306563); c5.bq_lp(XC); c6.bq_lp(XC);
+  a_op.opd_set(srate); a_lw.lwc_set(srate); a_lw.lwc_rst(RL);
+  fr_n = max(1, floor(srate*0.0005 + 0.5)); fr_rate = srate/fr_n;
+  c_sm = tcoef(0.010, srate); c_sk = 1 - tcoef(0.0015, srate); dc_c = exp(-2*$pi*5/srate);
+  sc_k = tcoef(0.015, srate); sc_a = tcoef(0.001, srate); sc_s = 1 - tcoef(1.2, srate);
+  k_dc = tcoef(0.3, srate);
+  bw_g = tan($pi*158.5/srate); bw_a = 1/(1 + bw_g); bw_b = (1 - bw_g)*bw_a;      // volume perçu : passe-haut 6 dB/oct (pondération B)
+);
+
+SY_AT = 2.4;                // SYNTH, aigu du DUAL BAND : mêmes 6 ms que PICKGUARD, 4 dB de moins sur l'attaque
+PK_ATT = -0.36*0.6*pow(10/6, 0.25); PK_SUS = 0.16*0.6;
+// changement de mode : chaque mode garde ce qu'il a appris et ses réglages
+function set_mode()
+(
+  p_md = slider18 >= 0.5 ? 1 : 0; ro_mode(p_md); TP = p_md ? TY : TI;
+  p_ver = p_md ? TY_VER : TP_VER;
+  lrn > 0 ? ( lrn = 0; lr_go = 0; );
+  lr_msg = 0; gl = 1; ked = fdrag = drag = 0;
+);
+// SIDEKICK (RMsidekicker) : courbe SOFT, release 25. t = position dans le cycle ; 1 = silence
+function sk_shape(t) ( t < 0.012 ? t/0.012 : ( t = min((t - 0.012)/0.29, 1); 1 - t*t*(3 - 2*t); ); );
+function rst_all() ( a_ex.exd_rst(); a_pk.trn_rst(); a_hp.hpk_rst(); a_op.opd_rst(); a_lw.lwc_rst(RL); );
+
+// interpolation : effet mesuré à 0 (a) et au double (b) de la cible ; u = cible/défaut
+function quad(u, a, b) ( 0.5*(u - 1)*((u - 2)*a + u*b); );
+// courbe apprise k : k[0] points, k[1..11] abscisse, k[12..22] réduction médiane
+function cinv(k, t) local(n, i, a, b)
+(
+  n = k[0]; i = 0; while (i < n - 2 && t > k[13 + i]) ( i += 1; );
+  a = k[12 + i]; b = k[13 + i];
+  k[1 + i] + (k[2 + i] - k[1 + i])*(b - a > 0.00001 ? min(max((t - a)/(b - a), 0), 1) : 0);
+);
+// TP : 1 correction LIVE du volume, 2 INPUT appris, 3 / 4 ouverture et fermeture, 5 / 6 effet de PICKGUARD sur
+// le nominal et la crête, 7 bruit (-200 = non entendu), 8 nominal, 9..11 nominal du grave (OPTO à 0, défaut,
+// double), 12..14 crête de l'aigu, 15 seuil du kick (100 = absent), 16 pente, 17 volume perdu dans la chaîne, 18 crête tenue,
+// 19 crête, 20..23 et 24..27 leurs écarts (OPTO 0 / double, LOW 0 / double), 28 / 29 corrections LIVE,
+// 30 courbe OPTO, 53 courbe LOW, 76..79 écarts de volume (comme 20..23)
+// CLIP : rapport crête / plafond qui donne la réduction r (dB)
+function clp_u(r) local(a, b, u)
+(
+  a = 0.25; b = 12; r = db2lin(-r);
+  loop(20, u = 0.5*(a + b); clipc(u, 1)/u > r ? ( a = u; ) : ( b = u; ););
+  u;
+);
+clp_r = -1;
+// réglage effectif d'une rangée (0 = éteint)
+function row_val(i) ( i = RO + i*4; slider(i[2]) >= 0.5 && slider(i[1]) > 0.04 ? slider(i[1]) : 0; );
+function params() local(uo, ul, k, d, pn, pp_, kk)
+(
+  p_on = TP[0] == p_ver;
+  p_lv = slider3 >= 0.5; k = p_lv ? 0.5 : 1;
+  p_ex = p_md ? 0 : row_val(0); p_ce = p_md && slider26 >= 0.5; p_pk = !p_md && slider11 >= 0.5; p_sd = p_md && slider20 >= 0.5;
+  p_ot = row_val(2); p_lt = row_val(3);
+  p_tt = p_lt/LOW_D; p_st = row_val(4); p_ct = row_val(5);
+  uo = p_ot/OPT_D; ul = p_lt/LOW_D;
+  pn = p_pk ? 0 : TP[5]; pp_ = p_pk ? 0 : TP[6];     // SYNTH : 0
+  d = slider1 - TP[2];
+  p_nd = TP[2]; p_dd = d; p_op = TP[3]; p_cs = TP[4]; p_sk = TP[15];
+  p_dv = p_ot > 0 ? cinv(TP + 30, p_ot) - 16 - TP[8] + pn : -200;
+  p_tl = p_lt > 0 ? TP[10] + quad(uo, TP[9] - TP[10], TP[11] - TP[10]) - pn - cinv(TP + 53, p_lt) : 100;
+  p_hd = TP[13] + quad(uo*k, TP[12] - TP[13], TP[14] - TP[13]) - pp_;
+  kk = TP[18] + quad(uo*k, TP[20], TP[21]) + quad(ul*k, TP[22], TP[23]) + (p_lv ? TP[28] : 0) - pn;
+  pp_ = TP[19] + quad(uo*k, TP[24], TP[25]) + quad(ul*k, TP[26], TP[27]) + (p_lv ? TP[29] : 0) - pp_;
+  p_ct != clp_r ? ( clp_r = p_ct; clp_o = lin2db(clp_u(p_ct)); );
+  p_cd = p_ct > 0 ? max(pp_ - clp_o, kk + CL_OF) : pp_ + 60;
+  // volume perçu en sortie = volume perçu en entrée, quels que soient INPUT GAIN et les modules
+  p_pd = TP[17] - quad(uo*k, TP[76], TP[77]) - quad(ul*k, TP[78], TP[79]) - (p_lv ? TP[1] : 0) + pn + slider2 - d*(1 - k*(1 - TP[16]));
+  // après un nouveau LEARN : glissement (en dB) des anciens réglages vers les nouveaux
+  gl < 1 ? (
+    p_nd = o_nd + gl*(p_nd - o_nd); p_dd = o_dd + gl*(p_dd - o_dd); p_op = o_op + gl*(p_op - o_op); p_cs = o_cs + gl*(p_cs - o_cs);
+    p_dv = o_dv + gl*(p_dv - o_dv); p_tl = o_tl + gl*(p_tl - o_tl); p_hd = o_hd + gl*(p_hd - o_hd); p_cd = o_cd + gl*(p_cd - o_cd); p_pd = o_pd + gl*(p_pd - o_pd);
+  );
+  p_nrm = db2lin(p_nd); p_drv = db2lin(p_dd); p_hq = db2lin(p_hd); p_cl = db2lin(p_cd); p_post = db2lin(p_pd);
+  d = 1 - db2lin(-p_tt); p_tk = max(sqrt(3*d)*(1 + 0.6*d), 0.001);      // tanh(k)/k = réduction visée sur la crête
+  p_wet = p_on ? 1 : 0;                    // un LEARN en cours ne coupe pas le traitement
+  p_dry = (lrn > 0 || p_on) ? 1 : db2lin(slider1 + slider2);
+  p_scl = k;
+);
+// Fin de LEARN : tous les nouveaux réglages d'un coup, entre deux blocs audio
+function sv_end() local(k)
+(
+  // premier LEARN : OUTPUT VOLUME à 0 dB ; ensuite, la correction faite à la main est gardée
+  p_on ? (
+    o_nd = p_nd; o_dd = p_dd; o_op = p_op; o_cs = p_cs; o_dv = p_dv; o_tl = p_tl; o_hd = p_hd; o_cd = p_cd; o_pd = p_pd; gl = 0;
+  ) : ( slider2 = 0; );
+  k = 0; loop(80, TP[k] = SW[k]; k += 1;);
+  slider1 = TP[2]; slider_automate(slider1); slider_automate(slider2);
+  lr_go = 0; lrn = 0; lr_msg = 3; lr_mt = now;
+);
+gl = 1; lr_go = 0;
+lrn = 0;                    // 0 = repos, 1 = écoute, 2 = calcul
+lr_msg = 0; kc_t = 0;
+set_mode(); sk_ph = sk_e = 0; s_sd = p_sd = p_md && slider20 >= 0.5; s_ce = p_md && slider26 >= 0.5; s_tt = 1;
+setup_rate(); params();
+rst_all();
+s_nrm = p_nrm; s_drv = p_drv; s_post = p_post; s_cl = p_cl; s_scl = p_scl; s_wet = p_wet; s_dry = p_dry; s_pk = p_pk;
+s_ex = p_ex; s_dv = p_dv; s_tl = p_tl; s_hq = p_hq; s_tk = p_tk; s_st = p_st;
+
+function bq_rst_g() instance(z1,z2) ( z1 = z2 = 0; );
+// ---- copies pour @gfx : l'analyse tourne pendant que le son est traité, les deux ne
+// doivent partager ni paramètres ni variables locales de fonctions
+function db2lin_g(d) ( exp(d*0.11512925464970228); );
+function lin2db_g(x) ( 8.685889638065035*log(max(x,0.0000000001)); );
+function pw2db_g(x) ( 4.3429448190325175*log(max(x,0.00000000000001)); );
+function tcoef_g(t, rate) ( exp(-1/(t*rate)); );
+function tanh__g(x) local(e) ( x = min(max(x,-20),20); e = exp(2*x); (e-1)/(e+1); );
+function bq_g(x) instance(b0,b1,b2,a1,a2,z1,z2,y)
+(
+  y = b0*x + z1; z1 = b1*x - a1*y + z2; z2 = b2*x - a2*y; y;
+);
+function exd_rst_g() instance(ev,opn,hc,gg) ( ev = opn = hc = gg = 0; );
+function exd_run_g(v, opn_, cls_, rng) instance(ev,opn,hc,gg,lv,te,tg)
+(
+  ev = max(v, ev*ex_k);
+  lv = lin2db_g(ev);
+  te = opn ? cls_ : opn_;
+  opn = lv >= te;
+  opn ? ( hc = ex_h; );
+  tg = hc > 0 ? 0 : min(max(opn_ - lv, 0), rng);
+  hc > 0 ? ( hc -= 1; );
+  gg = tg + (tg < gg ? ex_a : ex_r)*(gg - tg);
+  gg;
+);
+function trn_rst_g() instance(ef,es,e1,e2,gs) ( ef = es = e1 = e2 = gs = 0; );
+function trn_run_g(v) instance(ef,es,e1,e2,gs,lv)
+(
+  ef = v + (v > ef ? tn_f : tn_r)*(ef - v);
+  es = v + (v > es ? tn_s : tn_r)*(es - v);
+  e1 = v + (v > e1 ? tn_e : tn_h)*(e1 - v);
+  e2 = v + (v > e2 ? tn_e : tn_l)*(e2 - v);
+  lv = lin2db_g(e2 + 0.00000001);
+  lv = PK_ATT*max(0, lin2db_g(ef + 0.00000001) - lin2db_g(es + 0.00000001))
+     + PK_SUS*max(0, lv - lin2db_g(e1 + 0.00000001))*min(max((lv + 70)/12, 0), 1);
+  lv = min(max(lv, -24), 18);
+  gs = lv + tn_g*(gs - lv);
+  gs;
+);
+function hpk_rst_g() instance(p,c) ( p = c = 0; );
+function hpk_run_g(v) instance(p,c) ( v >= p ? ( p = v; c = hh_n; ) : c > 0 ? ( c -= 1; ) : ( p = v + hh_k*(p - v); ); p; );
+function opd_set_g(rate_) instance(rt,cw,ca,cf,cu,cd)
+(
+  rt = rate_; cw = tcoef_g(0.005, rt); ca = tcoef_g(0.010, rt); cf = tcoef_g(0.240, rt); cu = tcoef_g(2, rt); cd = tcoef_g(4, rt);
+);
+function opd_rst_g() instance(pp,gf,gs,me,gr) ( pp = gf = gs = me = gr = 0; );
+function opd_run_g(pw, drv) instance(rt,cw,ca,cf,cu,cd,pp,gf,gs,me,gr,x,i)
+(
+  pp = pw + cw*(pp - pw);
+  x = (pw2db_g(pp) + drv + 56)*10;                       // seuil du mode Opto : -16 dBFS RMS
+  x = x <= 0 ? 0 : x >= 1000 ? OT[1000] + (x - 1000)*0.1*OT[1001] : ( i = floor(x); OT[i] + (x - i)*(OT[i+1] - OT[i]); );
+  gf = x + (x > gf ? ca : cf)*(gf - x);
+  gs = x + (x > gs ? ca : exp(-1/((2 + 18*me)*rt)))*(gs - x);
+  gr = 0.6*gf + 0.4*gs;
+  x = min(gr/12, 1); me = x + (x > me ? cu : cd)*(me - x);
+  gr;
+);
+function lwc_set_g(rate_) instance(n,ta,tr,ks)
+(
+  n = floor(0.050*rate_ + 0.5); ta = 1 - exp(-1/(0.0001*rate_)); tr = 0.150*rate_; ks = 1 - exp(-1/(1.2*rate_));
+);
+function lwc_rst_g(rb) instance(n,p,sm,g,gs) ( memset(rb, 0, n + 1); p = sm = g = gs = 0; );
+function lwc_run_g(sq, ofs, thx, rb) instance(n,p,sm,g,gs,ta,tr,ks,d,c,er)
+(
+  sm = max(sm + sq - rb[p], 0); rb[p] = sq; p += 1; p >= n ? ( p = 0; );
+  d = pw2db_g(sm/n) + ofs - g - thx;
+  c = d >= 8 ? 3 : d <= -8 ? 0 : 3*(d + 8)/16;
+  er = (d <= -8 ? 0 : d >= 8 ? 3*d : 3*sqr(d + 8)/32) - g;
+  c = 1/(1 + c);
+  g += er > 0 ? min(er*ta*sqrt(c), er*c) : -min(-er/(tr*(1 + 3*min(gs/(g + 0.1), 1)))*sqrt(c), -er*c);
+  gs += ks*(g - gs);
+  g;
+);
+function tape_g(x, q, k) ( q*(tanh__g(k*x/q + TP_B) - tp_t)*tp_n/k; );
+function pack2_g(l, r, k) ( floor(min(max(l, -3.9), 3.9)*262144 + 0.5)*1073741824 + (floor(min(max(r, -3.9), 3.9)*262144 + 0.5) + 1048576)*512 + k; );
+function clipc_g(x, c) local(u)
+(
+  u = abs(x)/c;
+  u <= 0.25 ? x : ( u = c*(0.25 + 0.75*tanh__g((u - 0.25)/0.75)); x < 0 ? -u : u; );
+);
+function quad_g(u, a, b) ( 0.5*(u - 1)*((u - 2)*a + u*b); );
+
+@slider
+params();
+
+@block
+srate != sr_last ? (
+  setup_rate();
+  lrn == 1 ? ( lrn = 0; lr_msg = 1; );
+);
+(slider18 >= 0.5) != p_md ? (
+  set_mode(); rst_all(); s_wet = 0;
+  slider1 = TP[80]; slider2 = TP[81]; sliderchange(slider1); sliderchange(slider2);
+);
+lr_go ? sv_end();
+TP[80] = slider1; TP[81] = slider2;
+// SIDEKICK : calé sur le projet pendant la lecture, tourne seul à l'arrêt
+sk_b = slider19 < 0.5 ? 2 : slider19 < 1.5 ? 1 : 0.5;
+sk_i = max(tempo, 1)/(60*sk_b*srate);
+(play_state & 1) ? ( sk_ph = beat_position/sk_b; );
+params();
+gl < 1 ? ( gl = min(1, gl + samplesblock/(0.5*srate)); );
+kc_t = max(0, kc_t - samplesblock);
+
+@sample
+sk_ph -= floor(sk_ph); sk_e += c_sk*(sk_shape(sk_ph) - sk_e); sk_ph += sk_i;
+kv = max(abs(spl2), abs(spl3));
+kv > 0.0003 ? ( kc_t = 3*srate; );
+lrn == 1 ? (
+  lr_req ? ( lr_req = 0; lr_cnt = 0; lr_fr = 0; lr_pi = 0; );
+  lr_fr < SMAX ? (
+    lr_pi = max(lr_pi, max(abs(spl0), abs(spl1)));
+    RB[lr_fr] = pack2(spl0, spl1, floor(min(max((lin2db(kv) + 90)*5, 0), 511)));   // kick : 0,2 dB par pas
+    lr_fr += 1;
+  );
+  lr_cnt += 1;
+);
+// ---- réglages lissés -------------------------------------------------------------------
+s_nrm = p_nrm + c_sm*(s_nrm - p_nrm); s_drv = p_drv + c_sm*(s_drv - p_drv); s_post = p_post + c_sm*(s_post - p_post);
+s_cl = p_cl + c_sm*(s_cl - p_cl); s_scl = p_scl + c_sm*(s_scl - p_scl); s_wet = p_wet + c_sm*(s_wet - p_wet); s_dry = p_dry + c_sm*(s_dry - p_dry);
+s_pk = p_pk + c_sm*(s_pk - p_pk); s_ex = p_ex + c_sm*(s_ex - p_ex); s_dv = p_dv + c_sm*(s_dv - p_dv); s_tl = p_tl + c_sm*(s_tl - p_tl);
+s_hq = p_hq + c_sm*(s_hq - p_hq); s_tk = p_tk + c_sm*(s_tk - p_tk); s_st = p_st + c_sm*(s_st - p_st); s_sd = p_sd + c_sm*(s_sd - p_sd);
+
+(p_wet > 0 || s_wet > 0.0001) ? (
+  xl = spl0*s_nrm; xr = spl1*s_nrm;
+  // ---- 1 : EXPANDER
+  p_md ? (
+    // ---- 1 de SYNTH : BASS CENTER. Passe-haut sur le side, le centre n'est pas touché
+    g0 = 0;
+    q = 0.5*(xl + xr); g = 0.5*(xl - xr);
+    m_cs = max(m_cs, abs(c5.bq(g))); m_cm = max(m_cm, abs(c6.bq(q)));
+    s_ce = p_ce + c_sm*(s_ce - p_ce);
+    g += s_ce*(c4.bq(c3.bq(c2.bq(c1.bq(g)))) - g);
+    xl = q + g; xr = q - g;
+  ) : (
+    g0 = a_ex.exd_run(max(abs(xl), abs(xr)), p_op, p_cs, s_ex);
+    g = db2lin(-g0); xl *= g; xr *= g;
+  );
+  // ---- 2 : PICKGUARD
+  g1 = p_md ? 0 : a_pk.trn_run(max(abs(xl), abs(xr)))*s_pk;
+  g = db2lin(g1)*s_drv; xl *= g; xr *= g;
+  // ---- 3 : OPTO + Dist 2 (H2 qui augmente avec la compression)
+  g2 = a_op.opd_run(max(xl*xl, xr*xr), s_dv);
+  g = db2lin(-g2*s_scl); xl *= g; xr *= g;
+  s_dv > -120 ? (
+    g = (0.02 + 0.1286*min(g2*s_scl/12, 1))*db2lin(s_dv);
+    xl += g*xl*xl; xr += g*xr*xr;
+  );
+  g = xl; xl = xl - dl_ + dc_c*dl; dl_ = g; dl = xl;
+  g = xr; xr = xr - dr_ + dc_c*dr; dr_ = g; dr = xr;
+  // ---- crossover 220 Hz
+  bl = l2.bq(l1.bq(xl)); br = r2.bq(r1.bq(xr)); hl = l4.bq(l3.bq(xl)); hr = r4.bq(r3.bq(xr));
+  // ---- 4, grave. En LIVE, le détecteur entend toujours l'OPTO entier
+  g3 = a_lw.lwc_run(max(bl*bl, br*br), -g2*(1 - s_scl), s_tl, RL);
+  // ---- 5 : SIDECHAIN, seulement sous 220 Hz : plein effet 3 dB au-dessus du seuil, jamais plus
+  kc_e = max(kv, kc_e*sc_k);
+  q = s_st*min(max((lin2db(kc_e) - p_sk)/3, 0), 1);
+  g5 = q + (q > g5 ? sc_a : exp(-1/((0.080 + 0.160*min(sc_m/(g5 + 0.1), 1))*srate)))*(g5 - q);
+  sc_m += sc_s*(g5 - sc_m);
+  g = db2lin(-s_scl*(g3 + g5)); bl *= g; br *= g;
+  // ---- 4, aigu : bande, ou transient designer en SYNTH
+  p_md ? (
+    s_tt = p_tt + c_sm*(s_tt - p_tt);
+    g1 = a_pk.trn_run(a_hp.hpk_run(max(abs(hl), abs(hr)))); g = db2lin(g1*(g1 < 0 ? SY_AT : 1)*s_tt); hl *= g; hr *= g;
+  ) : (
+  hl = tape(hl, s_hq, s_tk); hr = tape(hr, s_hq, s_tk);
+  hc0 += (1 - k_dc)*(hl - hc0); hl -= hc0; hc1 += (1 - k_dc)*(hr - hc1); hr -= hc1;
+  );
+  // ---- 2 de SYNTH : SIDEKICK
+  g = 1 - s_sd*sk_e;
+  xl = (bl + hl)*g; xr = (br + hr)*g;
+  // ---- 6 : CLIP
+  pk = max(abs(xl), abs(xr));
+  xl = clipc(xl, s_cl); xr = clipc(xr, s_cl);
+  pk > m_ca ? ( m_ca = pk; m_cb = max(abs(xl), abs(xr)); );
+  m_0 = max(m_0, g0); m_1 = max(m_1, -g1); m_2 = max(m_2, g2*s_scl); m_3 = max(m_3, g3*s_scl); m_5 = max(m_5, g5*s_scl);
+  // ---- sortie + hard-clip 0 dBFS (permanent, invisible)
+  yl = min(max(xl*s_post, -1), 1); yr = min(max(xr*s_post, -1), 1);
+  spl0 = spl0*s_dry + s_wet*(yl - spl0*s_dry);
+  spl1 = spl1*s_dry + s_wet*(yr - spl1*s_dry);
+) : ( spl0 *= s_dry; spl1 *= s_dry; );
+
+@serialize
+file_avail(0) < 0 ? ( ts_v = TI[0]; ) : ( ts_v = 0; );
+file_var(0, ts_v);
+file_mem(0, TI, 80);
+file_avail(0) >= 0 && ts_v != TP_VER ? ( TI[0] = 0; );
+file_avail(0) < 0 ? ( ts_v = TY[0]; ) : ( ts_v = 0; );
+file_var(0, ts_v);
+file_mem(0, TY, 80);
+file_avail(0) >= 0 && ts_v != TY_VER ? ( TY[0] = 0; );
+file_mem(0, TI + 80, 2); file_mem(0, TY + 80, 2);
+
+@gfx 1200 220
+slider17 >= 0.5 ? (
+  thr = 0.424; thg = 0.851; thb = 0.780;
+) : (
+  thr = 1.00; thg = 0.58; thb = 0.12;
+);
+S = max(0.35, min(3, min(gfx_w/1200, gfx_h/220)));
+ox = max(0, floor((gfx_w - 1200*S)/2));
+oy = max(0, floor((gfx_h - 220*S)/2));
+mx = (mouse_x - ox)/S;
+my = (mouse_y - oy)/S;
+now = time_precise();
+
+// ============================ LEARN : calcul des réglages ============================
+// Passe 0 : crêtes par 50 ms et coups de kick ; 1 : EXPANDER et PICKGUARD écrits sur place, trames ;
+// 2 : courbe de l'OPTO ; 3 : niveaux après OPTO ; 4 : courbe de LOW ; 5 : chaîne complète, 7 scénarios
+function sv_fail(m) ( lrn = 0; lr_msg = m; lr_mt = now; );
+function hs_clr() ( memset(HB, 0, HN); hs_n = 0; );
+function hs_add(i) ( i = min(max(floor(i + 0.5), 0), HN - 1) + HB; i[0] += 1; hs_n += 1; );
+function hs_pct(p) local(i, c) ( i = 0; c = HB[0]; while (c < p*hs_n && i < HN - 1) ( i += 1; c += HB[i]; ); i; );
+function hs_db(p) ( hs_pct(p)*0.1 - 130; );
+function sv_get()
+(
+  gv_ = RB[sv_i]; gv_l = floor(gv_/1073741824); gv_ -= gv_l*1073741824; gv_r = floor(gv_/512); gv_k = gv_ - gv_r*512;
+  gv_l /= 262144; gv_r = (gv_r - 1048576)/262144;
+);
+function sv_more(n) ( sv_i < n && time_precise() - now < 0.025; );
+function sv_begin()
+(
+  lr_pi < 0.001 ? sv_fail(2) : (
+    sv_in = min(max(floor((IN_REF - lin2db_g(lr_pi))*10 + 0.5)*0.1, -36), 36); sv_gi = db2lin_g(sv_in);
+    memset(SW, 0, 80); SW[0] = p_ver; SW[2] = sv_in;
+    sv_i = sv_ph = sv_done = 0; sv_all = 35; wn = ww = wp = 0; w_n = floor(0.050*srate);
+    kn = kq = ke = kp = 0; k_n = floor(0.030*srate); k_e = tcoef_g(0.060, srate);
+    lrn = 2;
+  );
+);
+function sv_scan() local(n_)
+(
+  while (
+    n_ = 0;
+    while (n_ < 4000 && sv_i < lr_fr) (
+      sv_get(); gv_k = gv_k > 0 ? db2lin_g(gv_k*0.2 - 90) : 0;
+      wp = max(wp, max(abs(gv_l), abs(gv_r))); ww += 1;
+      ww >= w_n ? ( WA[wn] = lin2db_g(wp*sv_gi); wn += 1; ww = wp = 0; );
+      // coup de kick : la crête double l'enveloppe ; niveau = crête des 30 ms qui suivent
+      kq == 0 && gv_k > 2*ke && gv_k > 0.002 && kn < KMAX ? ( kq = 3*k_n; kp = 0; );
+      kq > 0 ? ( kq > 2*k_n ? ( kp = max(kp, gv_k); ); kq -= 1; kq == 2*k_n ? ( KH[kn] = lin2db_g(kp); kn += 1; ); );
+      ke = max(gv_k, ke*k_e);
+      sv_i += 1; n_ += 1;
+    );
+    sv_more(lr_fr);
+  );
+  sv_i >= lr_fr;
+);
+// bruit de fond : demi-secondes stables, nettement sous le jeu, au voisinage de la plus calme
+function sv_seg(i) local(j, b)
+(
+  sg_a = -200; b = 200; j = 0; loop(10, sg_a = max(sg_a, WA[i+j]); b = min(b, WA[i+j]); j += 1;);
+  sg_a < sg_t - 25 && (sg_a - b < 5 || sg_a < -95);
+);
+function sv_noise() local(i, a, top, lo, soft)
+(
+  hs_clr(); i = 0; loop(wn, hs_add((WA[i] + 130)*10); i += 1;); top = sg_t = hs_db(0.95);
+  lo = 200; SW[7] = -200;
+  i = 0; loop(max(wn - 9, 0), sv_seg(i) ? ( lo = min(lo, sg_a); ); i += 1;);
+  lo < 100 ? ( SW[7] = -190; i = 0; loop(max(wn - 9, 0), sv_seg(i) && sg_a < lo + 8 ? ( SW[7] = max(SW[7], sg_a); ); i += 1;); );
+  // aucun silence : fermeture sous tout ce qui a été joué
+  SW[4] = lo > 100 ? min(hs_db(0.01) - 3, top - 40) : max(SW[7] + EX_GAP, top - 80);
+  // note la plus douce : départ = +6 dB en 100 ms, niveau dans les 150 ms qui suivent
+  hs_clr(); i = 2;
+  while (i < wn - 3) (
+    a = max(WA[i], max(WA[i+1], WA[i+2]));
+    a > WA[i-2] + 6 && a > SW[4] + 6 && a > top - 40 ? ( hs_add((a + 130)*10); i += 3; ) : ( i += 1; );
+  );
+  soft = hs_n > 3 ? hs_db(0.03) : top - 12;
+  SW[3] = max(min(SW[4] + EX_HYS, soft - 3), SW[4] + 3);
+);
+// seuil du kick : dans le plus grand vide sous les vrais coups (repisse en dessous), sinon 9 dB sous le coup médian
+function sv_kick() local(i, j, top, t, up, dn, bw)
+(
+  top = -200; i = 0; loop(kn, top = max(top, KH[i]); i += 1;);
+  hs_clr(); i = 0; loop(kn, KH[i] > top - 10 ? hs_add((KH[i] + 130)*10); i += 1;);
+  (kn < 4 || hs_n < 4 || top < -50) ? ( SW[15] = 100; ) : (
+    t = hs_db(0.5); SW[15] = t - 9; bw = 4; j = 5;
+    loop(26,
+      up = 200; dn = -200;
+      i = 0; loop(kn, KH[i] > t - j ? ( up = min(up, KH[i]); ) : ( dn = max(dn, KH[i]); ); i += 1;);
+      dn > -100 && up - dn > bw ? ( bw = up - dn; SW[15] = max(min(dn + 1.5, up - 3), t - 20); );
+      j += 0.5;
+    );
+  );
+);
+function sv_flt() ( o1.bq_rst_g(); o2.bq_rst_g(); o3.bq_rst_g(); o4.bq_rst_g(); o5.bq_rst_g(); o6.bq_rst_g(); o7.bq_rst_g(); o8.bq_rst_g(); );
+// volume perçu, deux canaux
+function bw_run(l, r) ( bw_y = bw_a*(l - bw_x) + bw_b*bw_y; bw_x = l; bw_v = bw_a*(r - bw_u) + bw_b*bw_v; bw_u = r; bw_y*bw_y + bw_v*bw_v; );
+function mx2(l, r) ( max(abs(l), abs(r)); );
+function sv_pre()
+(
+  o_ex.exd_rst_g(); o_pk.trn_rst_g(); sv_flt(); e1.bq_rst_g(); e2.bq_rst_g(); e3.bq_rst_g(); e4.bq_rst_g(); sv_i = fa_i = fr_c = 0; fa_x = fa_b = fa_h = fa_r = 0;
+  sv_p0 = sv_p1 = 0; memset(HB, 0, HN); hs_n = 0; sv_r0 = sv_r1 = 0; bw_x = bw_y = bw_u = bw_v = sv_li = 0;
+);
+function sv_render() local(n_, x, y, z, w_)
+(
+  while (
+    n_ = 0;
+    while (n_ < 3000 && sv_i < lr_fr) (
+      sv_get(); x = gv_l*sv_gi; z = gv_r*sv_gi;
+      sv_li += bw_run(x, z);
+      p_md ? (
+        y = e4.bq_g(e3.bq_g(e2.bq_g(e1.bq_g(0.5*(x - z))))); z = 0.5*(x + z); x = z + y; z -= y;
+        y = mx2(x, z); sv_p0 = sv_p1 = max(sv_p1, y); fa_r += y*y;
+      ) : (
+        y = db2lin_g(-o_ex.exd_run_g(mx2(x, z), SW[3], SW[4], 18)); x *= y; z *= y;
+        y = mx2(x, z); sv_p0 = max(sv_p0, y); fa_r += y*y;
+        y = db2lin_g(o_pk.trn_run_g(y)); x *= y; z *= y; y = mx2(x, z); sv_p1 = max(sv_p1, y);
+      );
+      RB[sv_i] = pack2_g(x, z, 0);
+      fa_x += y*y; y = mx2(o2.bq_g(o1.bq_g(x)), o6.bq_g(o5.bq_g(z))); fa_b += y*y; fa_h = max(fa_h, mx2(o4.bq_g(o3.bq_g(x)), o8.bq_g(o7.bq_g(z))));
+      fa_i += 1;
+      fa_i >= fr_n ? (
+        w_ = FB + fr_c*3; w_[0] = fa_x/fr_n; w_[1] = fa_b/fr_n; w_[2] = fa_h; fr_c += 1;
+        sv_r0 += fa_r; sv_r1 += fa_x;
+        fa_i = fa_x = fa_b = fa_h = fa_r = 0;
+      );
+      sv_i += 1; n_ += 1;
+    );
+    sv_more(lr_fr);
+  );
+  sv_i >= lr_fr;
+);
+// Passe sur les trames. sm_ : niveau sur 50 ms ; "joue" = à moins de 20 dB du haut
+function fr_start() ( sv_i = 0; sm_a = sm_b = 0; hs_clr(); sv_mx = 0; o_op.opd_set_g(fr_rate); o_op.opd_rst_g(); o_lw.lwc_set_g(fr_rate); o_lw.lwc_rst_g(RG); fr_k = tcoef_g(0.050, fr_rate); );
+function fr_pass() local(n_, w_, a, g_)
+(
+  while (
+    n_ = 0;
+    while (n_ < 3000 && sv_i < fr_c) (
+      w_ = FB + sv_i*3;
+      sm_a = w_[0] + fr_k*(sm_a - w_[0]); a = pw2db_g(sm_a);
+      sv_ph == 2 ? ( a > pl_t ? hs_add((a + 130)*10); ) :
+      sv_ph == 3 ? ( g_ = o_op.opd_run_g(w_[0], sv_dv); a > pl_t && sv_i > fr_rate ? hs_add(g_*50); ) :
+      sv_ph == 4 ? (
+        g_ = sv_dv > -120 ? db2lin_g(-o_op.opd_run_g(w_[0], sv_dv)) : 1;
+        sv_mx = max(sv_mx, w_[2]*g_); g_ *= g_*w_[1]; sm_b = g_ + fr_k*(sm_b - g_); a > pl_t ? hs_add((pw2db_g(sm_b) + 130)*10);
+      ) : (
+        g_ = db2lin_g(-2*o_op.opd_run_g(w_[0], sv_dv));
+        g_ = o_lw.lwc_run_g(w_[1]*g_, 0, sv_tl, RG); a > pl_t ? hs_add(g_*50);
+      );
+      sv_i += 1; n_ += 1;
+    );
+    sv_more(fr_c);
+  );
+  sv_i >= fr_c;
+);
+function sv_put(k, x, y) local(n) ( n = k[0]; k[1 + n] = x; k[12 + n] = y; k[0] = n + 1; );
+function cinv_g(k, t) local(n, i, a, b)
+(
+  n = k[0]; i = 0; while (i < n - 2 && t > k[13 + i]) ( i += 1; );
+  a = k[12 + i]; b = k[13 + i];
+  k[1 + i] + (k[2 + i] - k[1 + i])*(b - a > 0.00001 ? min(max((t - a)/(b - a), 0), 1) : 0);
+);
+function sv_ox(i) ( i < 9 ? i - 4 : i == 9 ? 6 : 9; );             // INPUT de l'OPTO, autour du seuil
+function sv_lx(i) ( i < 9 ? 2*i - 6 : i == 9 ? 14 : 18; );        // nominal au-dessus du seuil de LOW
+// Scénarios de la chaîne complète : 0 défaut, 1 / 2 OPTO 0 / double, 3 / 4 LOW 0 / double, 5 / 6 INPUT -6 / +6, 7 LIVE
+function sc_start() local(o, l, u)
+(
+  o = sv_sc == 1 ? 0 : sv_sc == 2 ? 2 : 1; l = sv_sc == 3 ? 0 : sv_sc == 4 ? 2 : 1;
+  sv_dv = o > 0 ? cinv_g(SW + 30, o*OPT_D) - 16 - SW[8] : -200;
+  sv_tl = l > 0 ? SW[9 + o] - cinv_g(SW + 53, l*LOW_D) : 100;
+  sv_hq = db2lin_g(SW[12 + o]); sv_tt = l; o_pk.trn_rst_g(); o_hp.hpk_rst_g(); sv_tk = l == 0 ? 0.001 : l == 1 ? 0.6092 : 0.8829; sv_dg = db2lin_g(sv_sc == 5 ? -6 : sv_sc == 6 ? 6 : 0); sv_kl = sv_sc == 7 ? 0.5 : 1;
+  o_op.opd_set_g(srate); o_op.opd_rst_g(); o_lw.lwc_set_g(srate); o_lw.lwc_rst_g(RG); sv_flt();
+  sv_i = 0; sv_mx = sv_pw = wp = ww = wq = 0; hs_clr(); hd_c = od_x = od_y = hd_d = od_u = od_v = bw_x = bw_y = bw_u = bw_v = 0;
+);
+function sc_pass() local(n_, x, z, y, g_, b_, c_, h_, k_)
+(
+  while (
+    n_ = 0;
+    while (n_ < 3000 && sv_i < lr_fr) (
+      sv_get(); x = gv_l; z = gv_r; y = mx2(x, z); wq += y*y; x *= sv_dg; z *= sv_dg;
+      y *= sv_dg; g_ = o_op.opd_run_g(y*y, sv_dv); y = db2lin_g(-g_*sv_kl); x *= y; z *= y;
+      sv_dv > -120 ? ( y = (0.02 + 0.1286*min(g_*sv_kl/12, 1))*sc_dl; x += y*x*x; z += y*z*z; );
+      y = x; x = x - od_x + dc_c*od_y; od_x = y; od_y = x; y = z; z = z - od_u + dc_c*od_v; od_u = y; od_v = z;
+      b_ = o2.bq_g(o1.bq_g(x)); h_ = o4.bq_g(o3.bq_g(x)); c_ = o6.bq_g(o5.bq_g(z)); k_ = o8.bq_g(o7.bq_g(z));
+      y = db2lin_g(-sv_kl*o_lw.lwc_run_g(max(b_*b_, c_*c_), -g_*(1 - sv_kl), sv_tl, RG));
+      p_md ? ( x = o_pk.trn_run_g(o_hp.hpk_run_g(mx2(h_, k_))); x = db2lin_g(x*(x < 0 ? SY_AT : 1)*sv_tt); h_ *= x; k_ *= x; ) :
+      ( h_ = tape_g(h_, sv_hq, sv_tk); hd_c += (1 - k_dc)*(h_ - hd_c); k_ = tape_g(k_, sv_hq, sv_tk); hd_d += (1 - k_dc)*(k_ - hd_d); );
+      x = b_*y + h_ - hd_c; z = c_*y + k_ - hd_d;
+      wp = max(wp, mx2(x, z)); ww += 1;
+      ww >= w_n ? ( pw2db_g(wq/w_n) > pl_t ? hs_add((lin2db_g(wp) + 130)*10); sv_mx = max(sv_mx, wp); ww = wp = wq = 0; );
+      sv_pw += bw_run(x, z);
+      sv_i += 1; n_ += 1;
+    );
+    sv_more(lr_fr);
+  );
+  sv_i >= lr_fr;
+);
+function sv_step() local(a, b)
+(
+  sv_ph == 0 ? ( sv_scan() ? ( sv_noise(); sv_kick(); sv_pre(); sv_ph = 1; sv_done += 3; ); ) :
+  sv_ph == 1 ? ( sv_render() ? (
+    SW[5] = pw2db_g(sv_r1) - pw2db_g(sv_r0); SW[6] = lin2db_g(sv_p1) - lin2db_g(sv_p0);
+    pl_t = -200; sv_ph = 2; sv_done += 3; fr_start(); sv_k = 0;
+  ); ) :
+  sv_ph == 2 ? ( fr_pass() ? (
+    // deux tours : le haut du jeu, puis la médiane de ce qui est joué
+    sv_done += 0.5;
+    sv_k == 0 ? ( pl_t = hs_db(0.95) - 20; sv_k = 1; fr_start(); ) :
+    hs_n/fr_rate < MIN_PLAY || hs_db(0.5) < -60 ? sv_fail(2) : ( SW[8] = hs_db(0.5); sv_ph = 3; sv_k = 0; sv_dv = sv_ox(0) - 16 - SW[8]; fr_start(); );
+  ); ) :
+  sv_ph == 3 ? ( fr_pass() ? (
+    sv_done += 0.5; sv_put(SW + 30, sv_ox(sv_k), hs_pct(0.5)*0.02); sv_k += 1;
+    sv_k < 11 ? ( sv_dv = sv_ox(sv_k) - 16 - SW[8]; ) : ( sv_ph = 4; sv_k = 0; sv_dv = -200; );
+    fr_start();
+  ); ) :
+  sv_ph == 4 ? ( fr_pass() ? (
+    sv_done += 0.5; SW[9 + sv_k] = hs_db(0.5); SW[12 + sv_k] = lin2db_g(sv_mx); sv_k += 1;
+    sv_dv = cinv_g(SW + 30, (sv_k < 3 ? sv_k : 1)*OPT_D) - 16 - SW[8];
+    sv_k == 3 ? ( sv_ph = 5; sv_k = 0; sv_tl = SW[10] - sv_lx(0); );
+    fr_start();
+  ); ) :
+  sv_ph == 5 ? ( fr_pass() ? (
+    sv_done += 0.5; sv_put(SW + 53, sv_lx(sv_k), hs_pct(0.5)*0.02); sv_k += 1;
+    sv_k < 11 ? ( sv_tl = SW[10] - sv_lx(sv_k); fr_start(); ) : ( sv_ph = 6; sv_sc = 0; sc_start(); sc_dl = db2lin_g(sv_dv); );
+  ); ) :
+  sc_pass() ? (
+    sv_done += 2; a = hs_db(0.5); b = lin2db_g(sv_mx); sv_pw = pw2db_g(sv_pw);
+    sv_sc == 0 ? ( SW[18] = a; SW[19] = b; sv_l0 = sv_pw; SW[17] = pw2db_g(sv_li) - sv_pw - SW[2]; ) :
+    sv_sc <= 4 ? ( SW[19 + sv_sc] = a - SW[18]; SW[23 + sv_sc] = b - SW[19]; SW[75 + sv_sc] = sv_pw - sv_l0; ) :
+    sv_sc == 7 ? (
+      // LIVE : ce que l'interpolation à mi-course ne prédit pas
+      SW[28] = a - SW[18] - quad_g(0.5, SW[20], SW[21]) - quad_g(0.5, SW[22], SW[23]);
+      SW[29] = b - SW[19] - quad_g(0.5, SW[24], SW[25]) - quad_g(0.5, SW[26], SW[27]);
+      SW[1] = sv_pw - sv_l0 - quad_g(0.5, SW[76], SW[77]) - quad_g(0.5, SW[78], SW[79]);
+      lr_go = 1; lr_gt = now;
+    ) : sv_sc == 5 ? ( SW[16] = sv_pw; ) :
+    // volume gagné par dB d'INPUT GAIN, au-dessous et au-dessus du réglage appris (moyenne des deux côtés)
+    ( SW[16] = (sv_pw - SW[16])/12; );
+    sv_sc < 7 ? ( sv_sc += 1; sc_start(); sc_dl = db2lin_g(sv_dv); );
+  );
+);
+(lrn == 2 && !lr_go) ? sv_step();
+(lr_go && now - lr_gt > 0.5) ? ( sv_end(); params(); );      // moteur audio arrêté
+
+// ================================== DESSIN ==================================
+function PX(x) ( ox + x*S; );
+function PY(y) ( oy + y*S; );
+function col(r,g,b) ( gfx_r = r; gfx_g = g; gfx_b = b; gfx_a = 1; );
+function acc(k) ( gfx_r = thr*k; gfx_g = thg*k; gfx_b = thb*k; gfx_a = 1; );
+function rct(x,y,w,h,f) ( gfx_rect(PX(x), PY(y), ceil(w*S), ceil(h*S), f); );
+function text_c(x,y,s) local(w,h) ( gfx_measurestr(s,w,h); gfx_x = PX(x) - w*0.5; gfx_y = PY(y) - h*0.5; gfx_drawstr(s); );
+function text_l(x,y,s) local(w,h) ( gfx_measurestr(s,w,h); gfx_x = PX(x); gfx_y = PY(y) - h*0.5; gfx_drawstr(s); );
+function text_r(x,y,s) local(w,h) ( gfx_measurestr(s,w,h); gfx_x = PX(x) - w; gfx_y = PY(y) - h*0.5; gfx_drawstr(s); );
+function in_rect(x,y,w,h) ( mx >= x && mx < x+w && my >= y && my < y+h; );
+function in_circ(cx,cy,r) ( sqr(mx - cx) + sqr(my - cy) <= r*r; );
+function ang_pt(cx,cy,rad,deg) local(a) ( a = (90 - deg)*$pi/180; kx = cx + rad*cos(a); ky = cy - rad*sin(a); );
+function rk_slot(x,y)
+(
+  col(0.34,0.34,0.35); rct(x - 6, y - 6, 12, 13, 1); gfx_circle(PX(x - 6), PY(y), 6*S, 1, 1); gfx_circle(PX(x + 6), PY(y), 6*S, 1, 1);
+  col(0.015,0.015,0.018); rct(x - 6, y - 5, 12, 11, 1); gfx_circle(PX(x - 6), PY(y), 5*S, 1, 1); gfx_circle(PX(x + 6), PY(y), 5*S, 1, 1);
+);
+function rk_div(x) ( col(0.05,0.05,0.055); rct(x, 58, 1, 146, 1); col(0.24,0.24,0.25); rct(x + 1, 58, 1, 146, 1); );
+function knob(cx,cy,r,v,vmax) local(i, x1, y1, t, d)
+(
+  // couronne : 0 dB en haut, l'arc accent part du centre
+  i = -135;
+  while (
+    ang_pt(cx,cy,r+6,i); x1 = kx; y1 = ky; ang_pt(cx,cy,r+(i % 45 ? 9 : 12),i);
+    d = 135*v/vmax;
+    ((i > 0 && i <= d + 0.01) || (i < 0 && i >= d - 0.01) || i == 0) ? acc(1) : col(0.38,0.38,0.40);
+    t = 0; loop(max(1, ceil(1.3*S)), gfx_line(PX(x1)+t, PY(y1), PX(kx)+t, PY(ky), 1); t += 1;);
+    i += 9;
+    i <= 135;
+  );
+  col(0.04,0.04,0.045); gfx_circle(PX(cx), PY(cy+2), (r+2)*S, 1, 1);
+  col(0.17,0.17,0.185); gfx_circle(PX(cx), PY(cy), r*S, 1, 1);
+  col(0.23,0.23,0.25); gfx_circle(PX(cx), PY(cy), r*0.80*S, 1, 1);
+  col(0.36,0.36,0.38); gfx_circle(PX(cx), PY(cy), r*S, 0, 1);
+  acc(1);
+  ang_pt(cx,cy,r*0.35,d); x1 = kx; y1 = ky; ang_pt(cx,cy,r*0.92,d);
+  t = -max(1, ceil(1.2*S));
+  loop(2*max(1, ceil(1.2*S)) + 1,
+    gfx_line(PX(x1)+t, PY(y1), PX(kx)+t, PY(ky), 1);
+    gfx_line(PX(x1), PY(y1)+t, PX(kx), PY(ky)+t, 1);
+    t += 1;
+  );
+);
+
+gfx_setfont(1, "Arial", max(6, floor(12*S)), 'b');
+gfx_setfont(2, "Arial", max(9, floor(22*S)), 'b');
+gfx_setfont(3, "Arial", max(6, floor(13*S)));
+gfx_setfont(4, "Arial", max(6, floor(15*S)), 'b');
+gfx_setfont(5, "Arial", max(8, floor(24*S)), 'b');
+
+// ---- rack ------------------------------------------------------------------------------
+col(0.025,0.025,0.03); gfx_rect(0, 0, gfx_w, gfx_h);
+col(0.115,0.12,0.13); rct(0, 1, 1200, 218, 1);
+col(0.15,0.15,0.16); rct(0, 1, 34, 218, 1); rct(1166, 1, 34, 218, 1);
+col(0.30,0.30,0.31); rct(0, 1, 1200, 2, 1);
+col(0.05,0.05,0.055); rct(0, 217, 1200, 2, 1); rct(34, 3, 1, 214, 1); rct(1165, 3, 1, 214, 1);
+rk_slot(17, 30); rk_slot(17, 190); rk_slot(1183, 30); rk_slot(1183, 190);
+
+gfx_setfont(2); acc(1); text_l(56, 26, "RMautobassDyn");
+th_x1 = gfx_x; th_y0 = gfx_y; gfx_measurestr("RMautobassDyn", th_w, th_h); th_x0 = th_x1 - th_w;
+gfx_setfont(3); col(0.62,0.62,0.64);
+gfx_x = th_x1 + 14*S; gfx_y = PY(20); gfx_drawstr("AUTOMATIC BASS DYNAMICS");
+text_r(1146, 27, "ReNo Mellow");
+col(0.45,0.45,0.47); text_c(658, 209, "Double-click a name: on / off  -  Drag a white line: amount");
+function md_btn(x, m, s)
+(
+  p_md == m ? acc(1) : col(0.19,0.19,0.205); rct(x, 14, 110, 22, 1);
+  p_md == m ? acc(1) : col(0.04,0.04,0.045); rct(x, 14, 110, 22, 0);
+  gfx_setfont(4); p_md == m ? col(0.04,0.05,0.05) : col(0.70,0.70,0.72); text_c(x + 55, 25, s);
+);
+md_btn(800, 0, "INSTRUMENT"); md_btn(914, 1, "SYNTH");
+acc(0.55); rct(56, 44, 1090, 1, 1);
+
+rk_div(262); rk_div(430); rk_div(880); rk_div(1048);
+
+// ---- LEARN -------------------------------------------------------------------------------
+secs = lrn == 1 && !lr_req ? lr_cnt/srate : 0;
+blk = now*1.6 - floor(now*1.6) < 0.5;
+lrn == 1 ? ( secs >= MIN_LEARN ? acc(1) : acc(0.55); ) :
+(!p_on && lrn == 0) ? ( blk ? acc(1) : acc(0.35); ) : col(0.19,0.19,0.205);
+rct(62, 70, 178, 66, 1);
+(lrn == 0 && p_on) ? acc(0.8) : col(0.04,0.04,0.045); rct(62, 70, 178, 66, 0);
+gfx_setfont(5);
+(lrn == 1 || (!p_on && lrn == 0 && blk)) ? col(0.04,0.05,0.05) : (lrn == 0 && !p_on) ? col(0.85,0.85,0.85) : acc(1);
+lrn == 1 ? strcpy(#lb, "STOP") : lrn == 2 ? strcpy(#lb, "...") : strcpy(#lb, "LEARN");
+text_c(151, 103, #lb);
+
+lr_msg == 3 && now - lr_mt > 4 ? ( lr_msg = 0; );
+(lr_msg == 1 || lr_msg == 2 || lr_msg == 4) && now - lr_mt > 7 ? ( lr_msg = 0; );
+strcpy(#l1, ""); strcpy(#l2, "");
+lrn == 1 ? (
+  sprintf(#l1, "%d:%02d", floor(secs/60), floor(secs % 60));
+  secs < MIN_LEARN ? ( p_md ? strcpy(#l2, "Keep going: 15 s minimum") : strcpy(#l2, "Play, and leave 3 s of silence"); ) : strcpy(#l2, "Ready: click STOP when done");
+) : lrn == 2 ? (
+  sprintf(#l1, "ANALYZING %d%%", floor(100*sv_done/sv_all)); strcpy(#l2, "Setting the 6 modules");
+) : lr_msg == 1 ? (
+  strcpy(#l1, "TOO SHORT"); p_on ? strcpy(#l2, "Previous settings kept") : strcpy(#l2, "15 s minimum");
+) : lr_msg == 2 ? (
+  strcpy(#l1, "NOT ENOUGH BASS"); p_on ? strcpy(#l2, "Previous settings kept") : strcpy(#l2, "3 s of playing minimum");
+) : lr_msg == 4 ? (
+  strcpy(#l1, "LEARN FIRST"); strcpy(#l2, "Needed for the module controls");
+) : lr_msg == 3 ? (
+  strcpy(#l1, "DONE"); strcpy(#l2, "The 6 modules are set");
+) : p_on ? (
+  strcpy(#l1, "LEARNED");
+  p_md ? sprintf(#l2, "Nominal level %.1f dBFS", TP[8] - TP[2]) : TP[7] < -195 ? strcpy(#l2, "No silence heard: learn again") : TP[7] < -100 ? strcpy(#l2, "No background noise") : sprintf(#l2, "Background noise %.1f dBFS", TP[7] - TP[2]);
+) : (
+  strcpy(#l1, "NOT ACTIVE YET"); p_md ? strcpy(#l2, "Click, then play the synth bass") : strcpy(#l2, "Play, and leave 3 s of silence");
+);
+gfx_setfont(4); (lr_msg == 1 || lr_msg == 2) ? col(0.95,0.45,0.35) : lrn == 1 ? acc(1) : col(0.88,0.88,0.89);
+text_c(151, 160, #l1);
+gfx_setfont(3); col(0.62,0.62,0.64); text_c(151, 182, #l2);
+
+// ---- potards -----------------------------------------------------------------------------
+KIX = 347; KOX = 965; KNY = 112; KNR = 34;
+knob(KIX, KNY, KNR, slider1, 36);
+knob(KOX, KNY, KNR, slider2, 24);
+gfx_setfont(1); col(0.88,0.88,0.89);
+text_c(KIX, 175, "INPUT GAIN"); text_c(KOX, 175, "OUTPUT VOLUME");
+gfx_setfont(4); acc(1);
+sprintf(#s, "%+.1f dB", slider1); text_c(KIX, 195, #s);
+sprintf(#s, "%+.1f dB", slider2); text_c(KOX, 195, #s);
+
+// ---- 6 barres ------------------------------------------------------------------------------
+// balistique : montée immédiate, descente douce ; valeur = maximum tenu 1,5 s
+function mtr(v) instance(b, h, t)
+(
+  b = max(v, b + (v - b)*(1 - exp(-(now - g_last)/0.15)));
+  (v >= h || now - t > 1.5) ? ( h = v; t = now; );
+);
+// Rangées : RO[i*4] = cible par défaut (0 = pas de fader), +1 = slider cible, +2 = slider on/off,
+// +3 = kind : bit 0 couleur sombre, bit 1 divisé par LIVE, bit 2 gain (+)
+RBX = 548; RBW = 248;
+function row_y(i) ( 70 + 24*i; );
+function row_t(i) ( slider(RO[i*4+1]); );
+function row_def(i) ( RO[i*4]; );
+function row_on(i) ( slider(RO[i*4+2]) >= 0.5; );
+function sl_auto(n) ( slider_automate(2^(n - 1)); );
+function row_tg(i) ( slider(RO[i*4+2]) = row_on(i) ? 0 : 1; sl_auto(RO[i*4+2]); );
+function row_lv(i) ( (p_lv && (RO[i*4+3] & 2)) ? 0.5 : 1; );
+function row_x(i) ( RBX + RBW*row_t(i)/(2*RO[i*4])*row_lv(i); );
+// scl = pleine échelle d'une rangée sans fader
+function bar(i, name, scl) instance(b, h) local(w, x, y, act, kd_, hv)
+(
+  y = row_y(i); kd_ = RO[i*4+3]; act = row_on(i);
+  RO[i*4] > 0 ? ( scl = 2*RO[i*4]; );
+  hv = hrow == i + 1;
+  gfx_setfont(1);
+  act ? ( hv && hzone == 1 ? acc(1) : col(0.88,0.88,0.89); ) : ( hv && hzone == 1 ? col(0.60,0.60,0.62) : col(0.38,0.38,0.40); );
+  text_l(450, y, name);
+  col(0.035,0.035,0.04); rct(RBX, y - 6, RBW, 12, 1);
+  w = RBW*min(b/scl, 1);
+  act = act && p_on;
+  w > 0.5 && act ? ( (kd_ & 1) ? acc(0.62) : acc(1); rct(RBX, y - 6, w, 12, 1); );
+  // trait blanc = fader de la cible
+  RO[i*4] > 0 ? (
+    x = row_x(i);
+    fdrag == i + 1 || (hv && hzone == 2) ? ( col(1,1,1); rct(x - 2, y - 8, 4, 16, 1); ) :
+    ( row_on(i) ? col(0.92,0.92,0.93) : col(0.36,0.36,0.38); rct(x - 1, y - 8, 2, 16, 1); );
+  );
+  gfx_setfont(1);
+  (fdrag == i + 1 || (hv && hzone >= 2 && RO[i*4] > 0)) ? (
+    // réglage en cours : valeur visée
+    col(0.95,0.95,0.96); sprintf(#s, "%.1f dB", row_t(i)*row_lv(i));
+  ) : !row_on(i) ? (
+    col(0.45,0.45,0.47); strcpy(#s, "OFF");
+  ) : (
+    act ? acc(1) : col(0.40,0.40,0.42);
+    x = act ? h : 0;
+    (i == 4 && act && kc_t <= 0) ? ( col(0.45,0.45,0.47); strcpy(#s, "NO INPUT"); ) :
+    (i == 4 && act && TP[15] > 99) ? ( col(0.95,0.45,0.35); strcpy(#s, "LEARN"); ) :
+    x < 0.05 ? sprintf(#s, "0.0 dB") : (kd_ & 4) ? sprintf(#s, "+%.1f dB", x) : sprintf(#s, "-%.1f dB", x);
+  );
+  text_r(866, y, #s);
+);
+// BASS CENTER : part de stéréo sous 80 Hz, rendue mono
+function center_row() local(y, v, on, hv)
+(
+  y = row_y(0); on = row_on(0); hv = hrow == 1 && hzone == 1; gfx_setfont(1);
+  on ? ( hv ? acc(1) : col(0.88,0.88,0.89); ) : ( hv ? col(0.60,0.60,0.62) : col(0.38,0.38,0.40); );
+  text_l(450, y, "1   BASS CENTER");
+  v = m_cs > 0.0001 ? m_cs/(m_cs + m_cm) : 0; b0.mtr(100*v);
+  col(0.035,0.035,0.04); rct(RBX, y - 6, RBW, 12, 1);
+  v = RBW*min(b0.b*0.01, 1); on && p_on && v > 0.5 ? ( acc(1); rct(RBX, y - 6, v, 12, 1); );
+  !on ? ( col(0.45,0.45,0.47); strcpy(#s, "OFF"); ) : !p_on ? ( col(0.40,0.40,0.42); strcpy(#s, "MONO < 80"); ) : ( acc(1); b0.h < 0.5 ? strcpy(#s, "MONO") : sprintf(#s, "SIDE -%d%%", floor(b0.h + 0.5)); );
+  text_r(866, y, #s);
+  m_cs = m_cm = 0;
+);
+// SIDEKICK : choix de la valeur de note ; la case allumée respire avec le ducking
+function rate_row() local(i, x, y, w, on, hv)
+(
+  y = row_y(1); on = row_on(1); hv = hrow == 2 && hzone == 1; gfx_setfont(1);
+  on ? ( hv ? acc(1) : col(0.88,0.88,0.89); ) : ( hv ? col(0.60,0.60,0.62) : col(0.38,0.38,0.40); );
+  text_l(450, y, "2   SIDEKICK");
+  w = (RBW - 8)/3; i = 0;
+  loop(3,
+    x = RBX + i*(w + 4);
+    floor(slider19 + 0.5) == i ? ( on ? acc(p_on ? 1 - 0.65*sk_e : 0.6) : col(0.30,0.30,0.32); ) : ( hrow == 2 && hzone == 2 && mx >= x && mx < x + w + 4 ? col(0.22,0.22,0.24) : col(0.035,0.035,0.04); );
+    rct(x, y - 8, w, 16, 1);
+    floor(slider19 + 0.5) == i ? col(0.04,0.05,0.05) : col(0.62,0.62,0.64);
+    i == 0 ? text_c(x + w*0.5, y, "1/2") : i == 1 ? text_c(x + w*0.5, y, "1/4") : text_c(x + w*0.5, y, "1/8");
+    i += 1;
+  );
+  on ? ( p_on ? acc(1) : col(0.40,0.40,0.42); text_r(866, y, "SYNC"); ) : ( col(0.45,0.45,0.47); text_r(866, y, "OFF"); );
+);
+// survol : hrow = rangée + 1, hzone = 1 nom, 2 barre, 3 valeur
+hrow = (mx >= 444 && mx < 872 && my >= 58 && my < 202) ? floor((my - 58)/24) + 1 : 0;
+hzone = hrow == 0 ? 0 : mx < RBX - 6 ? 1 : mx < RBX + RBW + 6 ? 2 : 3;
+g_c = m_ca > 0 ? lin2db_g(m_ca) - lin2db_g(m_cb) : 0;
+!p_md ? ( b0.mtr(m_0); b1.mtr(m_1); ); b2.mtr(m_2); b3.mtr(m_3); b4.mtr(m_5); b5.mtr(max(g_c, 0));
+m_0 = m_1 = m_2 = m_3 = m_5 = 0; m_ca = 0;
+g_last = now;
+p_md ? center_row() : b0.bar(0, "1   EXPANDER",  0);
+p_md ? rate_row() : b1.bar(1, "2   PICKGUARD", 6);
+b2.bar(2, "3   OPTO",      0);
+b3.bar(3, "4   DUAL BAND", 0);
+b4.bar(4, "5   SIDECHAIN", 0);
+b5.bar(5, "6   CLIP",      0);
+
+// ---- LIVE ----------------------------------------------------------------------------------
+p_lv ? acc(1) : col(0.19,0.19,0.205); rct(1068, 70, 78, 66, 1);
+p_lv ? acc(1) : col(0.04,0.04,0.045); rct(1068, 70, 78, 66, 0);
+gfx_setfont(4); p_lv ? col(0.04,0.05,0.05) : col(0.82,0.82,0.83); text_c(1107, 103, "LIVE");
+gfx_setfont(3); p_lv ? acc(1) : col(0.62,0.62,0.64);
+text_c(1107, 160, "Half"); text_c(1107, 177, "compression");
+
+// ================================== SOURIS / CLAVIER ==================================
+function md_ok() ( TP[0] == p_ver; );
+function k_set(i, v)
+(
+  v = floor(v*10 + 0.5)*0.1;
+  i >= 3 ? (
+    i = (i - 3)*4 + RO;
+    slider(i[1]) = min(max(abs(v), 0), 2*i[0]); sl_auto(i[1]);
+  ) :
+  i == 1 ? ( slider1 = min(max(v, -36), 36); slider_automate(slider1); )
+         : ( slider2 = min(max(v, -24), 24); slider_automate(slider2); );
+);
+function kb_num() local(i, n, c, v, frac, neg)
+(
+  n = strlen(#ked); i = 0; v = 0; frac = 0; neg = 0; kb_ok = 0;
+  loop(n,
+    c = str_getchar(#ked, i);
+    c == '-' ? ( neg = 1; );
+    (c == '.' || c == ',') ? ( frac = 1; );
+    (c >= '0' && c <= '9') ? (
+      kb_ok = 1;
+      frac > 0 ? ( frac *= 0.1; v += (c - '0')*frac; ) : ( v = v*10 + c - '0'; );
+    );
+    i += 1;
+  );
+  neg ? -v : v;
+);
+function kb_apply() local(v) ( v = kb_num(); kb_ok ? k_set(ked, ked >= 3 ? v/row_lv(ked - 3) : v); ked = 0; );
+
+ked > 0 ? (
+  kch = gfx_getchar();
+  while (kch > 0 && ked > 0) (
+    kch == 13 ? kb_apply() :
+    kch == 27 ? ( ked = 0; ) :
+    kch == 8 ? ( strlen(#ked) > 0 ? str_delsub(#ked, strlen(#ked) - 1, 1); ) :
+    (kch >= 32 && kch < 127 && strlen(#ked) < 10) ? ( sprintf(#kc1, "%c", kch); strcat(#ked, #kc1); );
+    kch = ked > 0 ? gfx_getchar() : 0;
+  );
+);
+
+md = mouse_cap & 1;
+hit = in_circ(KIX, KNY, KNR + 8) ? 1 : in_circ(KOX, KNY, KNR + 8) ? 2 : 0;
+hiv = in_rect(KIX - 45, 185, 90, 20) ? 1 : in_rect(KOX - 45, 185, 90, 20) ? 2 : 0;
+(md && !md_last) ? (
+  my_last = my;
+  was = ked;
+  ked > 0 ? kb_apply();
+  drag = 0;
+  // modules : nom = double-clic on/off, barre = fader, valeur = saisie
+  hrow > 0 ? (
+    fi = hrow - 1;
+    !md_ok() ? ( lr_msg = 4; lr_mt = now; ) :
+    hzone == 1 ? (
+      (clk_r == hrow && now - clk_rt < 0.4) ? (
+        row_tg(fi); clk_rt = 0;
+      ) : ( clk_r = hrow; clk_rt = now; );
+    ) :
+    p_md && fi == 1 ? (
+      (mouse_cap & 4) ? ( slider19 = 1; slider_automate(2^18); ) :
+      hzone == 2 ? ( slider19 = min(max(floor((mx - RBX)*3/RBW), 0), 2); slider_automate(2^18); );
+    ) :
+    RO[fi*4] > 0 ? (
+      (mouse_cap & 4) ? k_set(fi + 3, row_def(fi)) :
+      hzone == 2 ? ( fdrag = hrow; fd_v = row_t(fi); mx_last = mx; ) :
+      hrow + 2 != was ? ( ked = hrow + 2; strcpy(#ked, ""); );
+    );
+  ) :
+  (hiv > 0 && hiv != was) ? ( ked = hiv; strcpy(#ked, ""); ) :
+  hit > 0 ? (
+    (mouse_cap & 4) ? k_set(hit, hit == 1 && p_on ? TP[2] : 0) :
+    (hit == clk_h && now - clk_t < 0.35) ? ( ked = hit; strcpy(#ked, ""); clk_t = 0; ) :
+    ( drag = hit; dr_v = hit == 1 ? slider1 : slider2; clk_h = hit; clk_t = now; );
+  ) :
+  in_rect(62, 70, 178, 66) ? (
+    lrn == 0 ? ( lr_req = 1; lr_msg = 0; lr_cnt = 0; lr_fr = 0; lrn = 1; ) :
+    lrn == 1 ? (
+      (lr_req || lr_cnt/srate < MIN_LEARN) ? sv_fail(1) : sv_begin();
+    );
+  ) :
+  in_rect(800, 12, 224, 26) ? ( fi = mx < 912 ? 0 : 1; fi != p_md ? ( slider18 = fi; slider_automate(2^17); ); ) :
+  in_rect(1068, 70, 78, 66) ? ( slider3 = slider3 >= 0.5 ? 0 : 1; slider_automate(slider3); ) :
+  (mouse_x >= th_x0 - 6 && mouse_x <= th_x1 + 6 && mouse_y >= th_y0 - 6 && mouse_y <= th_y0 + th_h + 6) ? (
+    now - th_t < 0.4 ? ( slider17 = slider17 >= 0.5 ? 0 : 1; sliderchange(slider17); th_t = 0; ) : ( th_t = now; );
+  );
+);
+(md && drag > 0 && my != my_last) ? (
+  dr_v += (my_last - my)*((mouse_cap & 8) ? 0.02 : 0.2);
+  dr_v = min(max(dr_v, drag == 1 ? -36 : -24), drag == 1 ? 36 : 24);
+  k_set(drag, dr_v);
+);
+(md && fdrag > 0 && mx != mx_last) ? (
+  fi = fdrag - 1;
+  fd_v += (mx - mx_last)*2*RO[fi*4]/RBW/row_lv(fi)*((mouse_cap & 8) ? 0.2 : 1);
+  fd_v = min(max(fd_v, 0), 2*RO[fi*4]);
+  k_set(fdrag + 2, fd_v);
+);
+mx_last = mx;
+!md ? ( drag = 0; fdrag = 0; );
+mouse_wheel != 0 ? (
+  hit > 0 ? k_set(hit, (hit == 1 ? slider1 : slider2) + mouse_wheel/120*((mouse_cap & 8) ? 0.1 : 0.5));
+  (hit == 0 && hzone >= 2 && md_ok()) ? (
+    RO[(hrow-1)*4] > 0 ? k_set(hrow + 2, row_t(hrow - 1) + mouse_wheel/120*((mouse_cap & 8) ? 0.1 : 0.5));
+  );
+  mouse_wheel = 0;
+);
+md_last = md; my_last = my;
+
+// ---- champ de saisie ---------------------------------------------------------------------------
+ked > 0 ? (
+  kbx = ked == 1 ? KIX : ked == 2 ? KOX : 838; kby = ked < 3 ? 195 : row_y(ked - 3);
+  kbw = ked < 3 ? 90 : 62;
+  col(0.05,0.055,0.06); rct(kbx - kbw*0.5, kby - 11, kbw, 22, 1);
+  acc(1); rct(kbx - kbw*0.5, kby - 11, kbw, 22, 0);
+  strcpy(#ksh, #ked); blk ? strcat(#ksh, "_");
+  gfx_setfont(4); text_c(kbx, kby, #ksh);
+);
