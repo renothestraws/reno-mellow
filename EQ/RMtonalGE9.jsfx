@@ -1,9 +1,9 @@
 desc:RMtonalGE9 - ReNo Mellow Tuned Graphic EQ (9 bands + level)
 //tags: eq equalizer graphic pedal guitar bass tuning octave analog
 //@author ReNo Mellow
-//@version 1.0
-//@changelog First release: 9-band graphic EQ pedal whose bands follow the chosen tuning note (C to B, octaves of the equal-tempered scale), A4 reference 432-446 Hz, analog gyrator-style circuit model (proportional Q, band interaction, op-amp headroom), transparent bypass
-//@about Égaliseur graphique 9 bandes au format pédale, dont les fréquences suivent la note choisie (TUNING, de C à B) : les bandes 1 à 8 tombent sur les octaves de cette note dans la gamme tempérée (bande 1 entre 55 et 104 Hz : les notes sous A sont décalées d'une octave vers le haut), la bande 9 (AIR) est un shelf aigu qui suit la note, plafonné à 16 kHz. Diapason réglable (REF 432-446 Hz, 440 par défaut). Modèle analogique inspiré des pédales EQ graphiques à gyrateurs (MXR 10-band, Boss GE-7 ; marques citées uniquement comme référence) : Q proportionnel, interaction entre bandes, marge de l'ampli op (pédale 9 V). Faders -12/+12 dB, LEVEL -12/+12 dB, bypass transparent, latence nulle.
+//@version 1.1
+//@changelog 1.1: neutral when all faders are at 0 (7 Hz coupling high-pass filters removed: no more phase shift in the lows), 0 dBFS output clipper removed (the red light still warns above 0 dBFS, the soft op-amp headroom remains), bands no longer pile up: each fader position is solved with its neighbours so the curve follows the faders, slightly wider bells. Existing settings with several neighbouring faders raised will sound less boosted than in 1.0
+//@about Égaliseur graphique 9 bandes au format pédale, dont les fréquences suivent la note choisie (TUNING, de C à B) : les bandes 1 à 8 tombent sur les octaves de cette note dans la gamme tempérée (bande 1 entre 55 et 104 Hz : les notes sous A sont décalées d'une octave vers le haut), la bande 9 (AIR) est un shelf aigu qui suit la note, plafonné à 16 kHz. Diapason réglable (REF 432-446 Hz, 440 par défaut). Modèle analogique inspiré des pédales EQ graphiques à gyrateurs (MXR 10-band, Boss GE-7 ; marques citées uniquement comme référence) : Q proportionnel, interaction entre bandes compensée (la courbe suit les faders), marge de l'ampli op (pédale 9 V). Faders -12/+12 dB, LEVEL -12/+12 dB, neutre quand tout est à 0, bypass transparent, latence nulle.
 //
 // ---------------------------------------------------------------------------
 // Circuit (ampli op non inverseur, potentiomètres à point milieu) :
@@ -14,11 +14,12 @@ desc:RMtonalGE9 - ReNo Mellow Tuned Graphic EQ (9 bands + level)
 //   Y_i = 1 / (Rs + k_i (1 - k_i) Rp + Z_i),  k_i = position du curseur (0..1).
 //   La boucle sans retard est résolue exactement à chaque échantillon ; chaque
 //   bande est transformée (bilinéaire) avec pré-déformation à sa fréquence.
-//   Les positions k_i sont calculées pour que chaque fader seul donne son gain
-//   affiché au centre de sa bande (les autres à 0 dB).
-// Analogique : interaction entre bandes (tous les faders à +12 = plus que +12),
-//   Q qui s'élargit aux petits réglages, marge de l'ampli op (9 V, genou doux),
-//   condensateurs de liaison (7 Hz). IN CAL : niveau (dBu) pour 0 dBFS.
+//   Les positions k_i sont résolues ensemble (itérations) pour que la courbe
+//   passe par les faders ; un fader n'est jamais poussé au-delà de sa valeur
+//   affichée, et un fader à 0 laisse sa bande neutre.
+// Analogique : Q qui s'élargit aux petits réglages, marge de l'ampli op (9 V,
+//   genou doux). Pas de condensateur de liaison ni de clipper à 0 dBFS (1.1).
+//   IN CAL : niveau (dBu) pour 0 dBFS.
 // ---------------------------------------------------------------------------
 
 slider1:0<-12,12,0.1>-Thump
@@ -51,16 +52,15 @@ m_b0 = 64; m_b1 = 80; m_b2 = 96; m_a1 = 112; m_a2 = 128;
 m_wk = 144; m_wd = 160;
 m_s1l = 176; m_s2l = 192; m_s1r = 208; m_s2r = 224;
 m_sr = 240; m_si = 256;
+m_gt = 272; m_kt = 280; m_sl = 288;   // gains effectifs visés, curseurs, faders lus
 m_rsp = 300;
 // composants
-c_r = 10000; c_rs = 1500; c_rp = 50000; c_z0 = 4000;
+c_r = 10000; c_rs = 1500; c_rp = 50000; c_z0 = 3400;
 V_RAIL = 4.0;
-F_CPL = 7;
 
 function db2lin(d) ( exp(d*0.11512925464970228); );
 function lin2db(x) ( 8.685889638065035*log(max(x, EPS)); );
 function rail(u) ( u/pow(1 + pow(abs(u)/V_RAIL, 6), 1/6); );
-function bhp(x) instance(xx, yy) ( yy = cp_b0*(x - xx) - cp_a1*yy; xx = x; yy; );
 
 // admittance complexe d'une bande j à la pulsation w, curseur k -> y_re, y_im
 function yeval(j, w, k) local(rt, w0, im, d)
@@ -116,6 +116,28 @@ function kcalc(i, g) local(lo, hi, k)
     );
     0.5*(lo + hi);
   );
+);
+// une itération : rapproche la courbe des faders ; rend la plus grande variation (dB)
+function solve_step() local(i, j, w, k, nr, ni, dr, di, t, g, e, mv)
+(
+  i = 0; loop(8, m_kt[i] = kcalc(i, m_gt[i]); i += 1;);
+  mv = 0; i = 0;
+  loop(8,
+    t = min(max(slider(i + 1), -12), 12);
+    w = w_eval(i); nr = 1; ni = 0; dr = 1; di = 0; j = 0;
+    loop(8,
+      k = m_kt[j]; yeval(j, w, k);
+      nr += c_r*k*y_re; ni += c_r*k*y_im;
+      dr += c_r*(1 - k)*y_re; di += c_r*(1 - k)*y_im;
+      j += 1;
+    );
+    e = t - 4.342944819032518*log(max((nr*nr + ni*ni)/max(dr*dr + di*di, EPS), EPS));
+    g = min(max(m_gt[i] + 0.5*e, min(t, 0)), max(t, 0));
+    mv = max(mv, abs(g - m_gt[i]));
+    m_gt[i] = g;
+    i += 1;
+  );
+  mv;
 );
 // coefficients numériques de la bande i (bilinéaire, pré-déformée)
 function design(i) local(k, rt, fd, w0, kk, cc, ll, a0)
@@ -195,17 +217,27 @@ function resp_db(f) local(w, i, k, nr, ni, dr, di)
   4.342944819032518*log(max((nr*nr + ni*ni)/max(dr*dr + di*di, EPS), EPS)) + air_db(f, m_gs[8]);
 );
 
-function update_params() local(key, sm, i, tg, g, chg, w)
+function update_params() local(key, sm, i, tg, g, chg, n)
 (
   key = floor(slider11 + 0.5)*100000 + floor(slider12*10 + 0.5);
   (key != key_last || srate != sr_last) ? (
     band_freqs(); sbuild();
     key_last = key; sr_last = srate; force_d = 1;
   );
+  // cibles : reprises seulement si un fader 1..8 a bougé, puis jusqu'à convergence
+  i = 0;
+  loop(8,
+    first_run ? (m_gt[i] = min(max(slider(i + 1), -12), 12));
+    slider(i + 1) != m_sl[i] ? ( m_sl[i] = slider(i + 1); solving = 1; );
+    i += 1;
+  );
+  n = first_run ? 100 : min(max(ceil(samplesblock/128), 1), 8);
+  first_run ? (solving = 1);
+  while (solving && n > 0) ( solve_step() < 0.002 ? (solving = 0); n -= 1; );
   sm = 1 - exp(-max(samplesblock, 1)/(0.03*srate));
   chg = 0; i = 0;
   loop(9,
-    tg = min(max(slider(i + 1), -12), 12);
+    tg = i < 8 ? m_gt[i] : min(max(slider9, -12), 12);
     g = m_gs[i];
     first_run ? (g = tg) : (g += (tg - g)*sm);
     abs(tg - g) < 0.005 ? (g = tg);
@@ -221,8 +253,6 @@ function update_params() local(key, sm, i, tg, g, chg, w)
   lvl_t = db2lin(min(max(slider10, -12), 12));
   vfs = 1.0954451*db2lin(min(max(slider13, -12), 24));
   on_t = slider14 >= 0.5;
-  w = tan($pi*F_CPL/srate);
-  cp_b0 = 1/(1 + w); cp_a1 = (w - 1)/(w + 1);
   pdc_delay = 0;
 );
 k_s = 1 - exp(-1/(0.01*srate));
@@ -345,18 +375,18 @@ update_params();
 x0 = spl0; x1 = spl1;
 lvl_s += k_s*(lvl_t - lvl_s);
 on_s += k_s*(on_t - on_s);
-u0 = cpiL.bhp(x0*vfs); u1 = cpiR.bhp(x1*vfs);              // liaison d'entrée
+u0 = x0*vfs; u1 = x1*vfs;
 v0 = eq_ch(u0, m_s1l, m_s2l); v1 = eq_ch(u1, m_s1r, m_s2r);
 v0 = arL.air(v0); v1 = arR.air(v1);                        // shelf AIR
 v0 *= lvl_s; v1 *= lvl_s;
 (abs(v0) > 0.7*V_RAIL || abs(v1) > 0.7*V_RAIL) ? (sat_hit = 1);
 w0 = rail(v0); w1 = rail(v1);                              // marge de l'ampli op
-y0 = cpoL.bhp(w0)/vfs; y1 = cpoR.bhp(w1)/vfs;                // liaison de sortie
+y0 = w0/vfs; y1 = w1/vfs;
 // bypass transparent (fondu 10 ms)
 y0 = x0 + on_s*(y0 - x0); y1 = x1 + on_s*(y1 - x1);
 (abs(y0) > 1 || abs(y1) > 1) ? (clip_f = 1);
-spl0 = min(max(y0, -1), 1);
-spl1 = min(max(y1, -1), 1);
+spl0 = y0;
+spl1 = y1;
 
 @gfx 1000 412
 // thème : orange ou vert (double-clic sur le nom du plug-in), mémorisé dans slider15
