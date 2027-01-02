@@ -25,6 +25,7 @@ Glisser le fichier dans la fenêtre de REAPER pour l'installer.
 | Dynamics | RMMultidyn | 1.4 | [RMMultidyn.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMMultidyn.ReaperPkg) |
 | Dynamics | RMautobassDyn | 1.1 | [RMautobassDyn.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMautobassDyn.ReaperPkg) |
 | Dynamics | RMautodrumDyn | 1.0 | [RMautodrumDyn.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMautodrumDyn.ReaperPkg) |
+| Dynamics | RMautoguitarDyn | 1.0 | [RMautoguitarDyn.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMautoguitarDyn.ReaperPkg) |
 | Dynamics | RMautovoxComp | 1.2 | [RMautovoxComp.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMautovoxComp.ReaperPkg) |
 | Dynamics | RMdeRes | 1.2 | [RMdeRes.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMdeRes.ReaperPkg) |
 | Dynamics | RMsidekicker | 1.4 | [RMsidekicker.ReaperPkg](https://github.com/renothestraws/reno-mellow/raw/main/packages/RMsidekicker.ReaperPkg) |
